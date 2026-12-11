@@ -5,7 +5,7 @@ Repositório para replicar artigos científicos e exercícios do livro de Wooldr
 ## Organização
 
 - `artigos/<autores-ano-tema>/`: uma pasta por artigo replicado.
-- `wooldridge/<capitulo-exercicio>/`: uma pasta por exercício do livro.
+- `wooldridge/capNN-<tema>/`: uma pasta por etapa da trilha de estudo do livro de Wooldridge.
 
 O laboratório é feito para quem está aprendendo econometria. Cada pasta tem:
 
@@ -27,3 +27,11 @@ pip install -r requirements.txt
 | Pasta | Referência | Métodos ensinados | Status |
 |---|---|---|---|
 | [artigos/botelho-madeira-rangel-2015-discriminacao-notas](artigos/botelho-madeira-rangel-2015-discriminacao-notas) | Botelho, Madeira e Rangel (2015), *Racial Discrimination in Grading: Evidence from Brazil*, AEJ: Applied | Viés de variável omitida, efeitos fixos, cluster, erro de medida, IV/GMM, probabilidade linear, interações e placebos ([guia](artigos/botelho-madeira-rangel-2015-discriminacao-notas/GUIA.md)) | Replicado |
+
+## Trilha do Wooldridge
+
+Estudo guiado de *Introdução à Econometria* (7ª edição, tradução da Cengage), com as bases do próprio livro, antes do projeto final (a replicação acima). Ordem: caps. 2-3, 4, 7, 8, 9, 13-14, 15.
+
+| Pasta | Capítulos | Conteúdo | Status |
+|---|---|---|---|
+| [wooldridge/cap02-03-regressao](wooldridge/cap02-03-regressao) | 2 e 3 | Regressão simples e múltipla, MQO, R², logaritmos, viés de variável omitida ([guia](wooldridge/cap02-03-regressao/GUIA.md)) | Concluído |
