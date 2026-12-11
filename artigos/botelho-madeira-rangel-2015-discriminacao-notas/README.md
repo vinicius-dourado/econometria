@@ -5,6 +5,8 @@ Botelho, Fernando, Ricardo A. Madeira e Marcos A. Rangel. 2015. "Racial Discrimi
 - Pacote de replicação (openICPSR 113617): <https://doi.org/10.3886/E113617V1>
 - Working paper (FEA-USP, 2015/04): <https://econpapers.repec.org/paper/spawpaper/2015wpecon4.htm>
 
+> **Primeiro contato com econometria?** Comece pelo [Guia didático](GUIA.md). Ele percorre o artigo tabela por tabela e explica cada ferramenta (regressão, controles, efeitos fixos, cluster, erro de medida, variáveis instrumentais, interações) com números calculados nestes dados.
+
 **Status: replicado.** Todas as tabelas e a figura do artigo foram reproduzidas em Python. Os coeficientes, erros-padrão, testes F e estatísticas J batem com o publicado até a terceira casa decimal, com as poucas exceções listadas abaixo.
 
 ## Pergunta
@@ -41,6 +43,7 @@ A numeração dos do-files não é a mesma do artigo:
 | Tabela 3 | `replicate_table2.do` | `codigo/05_tabela3_subamostras.py` |
 | Tabela 4 | `replicate_table3.do` | `codigo/06_tabela4_aprendizado.py` |
 | Tabela A1 | `replicate_tableA1.do` | `codigo/07_tabelaA1_descritivas.py` |
+| Guia didático | (não existe no original) | `codigo/08_licoes.py` |
 
 `codigo/comum.py` traz as listas de controles do do-file mestre e os estimadores: MQO com efeito fixo via `pyfixest` e IV-GMM com efeito fixo via transformação within por turma e `linearmodels.IVGMM`, com pesos e variância agrupados por turma.
 
