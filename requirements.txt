@@ -6,3 +6,4 @@ linearmodels
 pyfixest
 pyreadstat
 matplotlib
+wooldridge

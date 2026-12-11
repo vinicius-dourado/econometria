@@ -1,0 +1,323 @@
+
+
+######## 01_regressao_simples.py ########
+
+==============================================================================
+Lição 2.1. Conhecendo os dados: salário e educação (base WAGE1)
+==============================================================================
+Pessoas na base: 526
+Salário por hora (wage): média US$ 5,90, mínimo 0,53, máximo 24,98
+Anos de estudo (educ):    média 12,56 anos, mínimo 0, máximo 18
+  -> Cada linha é um trabalhador americano entrevistado em 1976. 'wage' é quanto ele ganha
+  -> por hora, em dólares da época; 'educ' é quantos anos estudou. O trabalhador médio ganha
+  -> US$ 5,90 por hora e estudou 12,6 anos (12 anos = ensino médio completo nos EUA).
+
+==============================================================================
+Lição 2.2. Achando a reta de MQO 'na mão'
+==============================================================================
+Inclinação  b1 = soma[(x - média x)(y - média y)] / soma[(x - média x)^2] = 0,5414
+Intercepto  b0 = média y - b1 * média x = 5,896 - 0,5414 * 12,563 = -0,9049
+Conferindo com o statsmodels: intercepto -0,9049, inclinação 0,5414
+Equação estimada: salário previsto = -0,90 + 0,54 * educ
+  -> Inclinação: cada ano a mais de estudo está associado a US$ 0,54 a mais por hora, em média.
+  -> Como o salário médio é US$ 5,90, isso é cerca de 9% do salário médio por ano de estudo.
+  -> Intercepto: o salário previsto para quem tem ZERO anos de estudo seria US$ -0,90, negativo,
+  -> o que não faz sentido. Ele só existe para posicionar a reta: só 2 pessoas da base
+  -> têm educ = 0, então a reta não 'sabe' nada sobre esse ponto. Não interprete interceptos fora dos dados.
+Figura salva em resultados/fig1_reta_mqo.png
+
+==============================================================================
+Lição 2.3. Valores previstos e resíduos
+==============================================================================
+Primeira pessoa: educ = 11, salário real US$ 3,10, previsto US$ 5,05, resíduo -1,95
+  -> A reta previu US$ 5,05 para alguém com 11 anos de estudo; essa pessoa ganha
+  -> US$ 3,10. O resíduo (-1,95) é a diferença real - previsto: negativo quer dizer
+  -> que ela ganha menos do que a reta prevê para alguém com a mesma educação.
+Soma de todos os resíduos: 0,0000000000
+Correlação entre educ e resíduo: 0,0000000000
+Reta avaliada na média de educ: 5,8961  |  média do salário: 5,8961
+  -> Três propriedades que o MQO garante SEMPRE, por construção: (1) os resíduos somam zero,
+  -> (2) os resíduos não têm correlação com x, (3) a reta passa pelo ponto (média de x, média de y).
+  -> Elas não são descobertas sobre os dados: são consequência de como o MQO escolhe a reta.
+
+==============================================================================
+Lição 2.4. R²: que fração da variação a reta explica?
+==============================================================================
+SQT (variação total do salário)   = 7.160,4
+SQE (variação explicada pela reta) = 1.179,7
+SQR (variação que sobra no resíduo) = 5.980,7
+SQE + SQR = 7.160,4   R² = SQE/SQT = 0,165  (statsmodels: 0,165)
+  -> A educação 'explica' 16,5% da variação dos salários entre as pessoas. Os outros
+  -> 83,5% vêm de tudo que não está na reta: experiência, habilidade, sorte, região...
+  -> R² baixo NÃO quer dizer que a inclinação esteja errada; quer dizer só que outras coisas também importam.
+
+==============================================================================
+Lição 2.5. Mudar a unidade muda os números, não a conclusão
+==============================================================================
+Salário em dólares, educ em anos:   inclinação 0,5414  R² 0,165
+Salário em CENTAVOS, educ em anos:  inclinação 54,14  R² 0,165
+Salário em dólares, educ em MESES:  inclinação 0,0451  R² 0,165
+  -> Multiplicar y por 100 multiplica o coeficiente por 100 (54,1 centavos = US$ 0,54).
+  -> Medir x em meses divide o coeficiente por 12 (US$ 0,045 por mês de estudo).
+  -> O R² não muda: a relação entre as variáveis é a mesma, só a régua mudou. Sempre confira a unidade!
+
+==============================================================================
+Lição 2.6. Logaritmo: efeitos em porcentagem
+==============================================================================
+log(salário) = 0,584 + 0,0827 * educ     R² 0,186
+  -> Com log no y, 100 × coeficiente ≈ variação PERCENTUAL: cada ano de estudo está associado a um
+  -> salário cerca de 8,3% maior. Isso é o famoso 'retorno da educação'.
+  -> A conta exata é exp(0,0827) - 1 = 8,63%; a aproximação 100 × coef. funciona bem para coeficientes pequenos.
+  -> Diferença para a Lição 2.2: lá cada ano somava US$ 0,54 fixos; aqui cada ano soma 8,3%,
+  -> então o ganho em dólares é maior para quem já ganha mais. É um formato que costuma combinar melhor com salários.
+
+Base CEOSAL1 (209 presidentes de empresas): log(salário) = 4,822 + 0,257 * log(vendas)
+  -> Com log nos DOIS lados, o coeficiente é uma ELASTICIDADE: vendas 1% maiores estão associadas a um
+  -> salário do presidente 0,26% maior. Vendas 10% maiores: salário cerca de 2,6% maior.
+
+==============================================================================
+Lição 2.7. O MQO acerta 'em média': uma simulação
+==============================================================================
+Inclinação verdadeira: 0,500
+Média das 2000 estimativas: 0,498   desvio-padrão: 0,107
+Menor e maior estimativa: 0,108 e 0,860
+  -> Cada amostra de 100 pessoas dá uma estimativa diferente (às vezes bem longe de 0,5), mas a
+  -> MÉDIA delas fica em 0,498, praticamente o valor verdadeiro. Isso é o que significa o
+  -> MQO ser NÃO VIESADO: ele não erra sistematicamente para cima nem para baixo.
+  -> O desvio-padrão (0,107) mede o quanto uma estimativa costuma errar; numa amostra real,
+  -> ele é estimado pelo ERRO-PADRÃO que aparece na saída da regressão.
+  -> Atenção: isso só vale porque criamos um erro sem relação com x (hipótese RLS.4). A parte 4 do guia
+  -> mostra o que acontece quando essa hipótese falha.
+Figura salva em resultados/fig2_simulacao_nao_viesado.png
+
+==============================================================================
+Lição 2.8. Erro-padrão da inclinação
+==============================================================================
+sigma-chapéu (desvio-padrão estimado do erro) = raiz(SQR / (n - 2)) = 3,378
+erro-padrão da inclinação = sigma / raiz(soma[(x - média x)^2]) = 0,0532  (statsmodels: 0,0532)
+  -> sigma = 3,38: a reta costuma errar o salário de uma pessoa em cerca de US$ 3,38 por hora.
+  -> Erro-padrão = 0,053: a inclinação de US$ 0,54 poderia mudar uns US$ 0,05 com outra amostra.
+  -> Regra prática: inclinação ± 2 erros-padrão = de 0,43 a 0,65. O intervalo está longe de zero,
+  -> então a associação positiva entre estudo e salário não parece obra do acaso (o cap. 4 formaliza isso).
+  -> Pela fórmula, o erro-padrão cai quando o erro é pequeno (sigma) e quando x varia muito na amostra.
+
+
+######## 02_regressao_multipla.py ########
+
+==============================================================================
+Lição 3.1. Duas variáveis explicativas ao mesmo tempo (base GPA1)
+==============================================================================
+Alunos: 141. Médias: nota na faculdade (colGPA) 3,06, nota no ensino médio (hsGPA) 3,40, ACT 24,2
+  -> colGPA e hsGPA são médias de notas numa escala de 0 a 4 (4 = só notas máximas). ACT é um
+  -> exame nacional de admissão nos EUA, parecido com o ENEM, com escala de 1 a 36.
+
+Só com ACT:      colGPA = 2,403 + 0,0271 ACT                     R² 0,043
+Com hsGPA e ACT: colGPA = 1,286 + 0,453 hsGPA + 0,0094 ACT     R² 0,176
+  -> hsGPA: comparando dois alunos com o MESMO ACT, o que tem 1 ponto a mais de média no ensino médio
+  -> tem, em média, 0,45 ponto a mais de média na faculdade. É um efeito grande numa escala de 0 a 4.
+  -> ACT: com a MESMA nota de ensino médio, 10 pontos a mais no ACT estão associados a só 0,094
+  -> ponto a mais na faculdade. Praticamente nada.
+  -> Sozinho, o ACT parecia valer 0,0271 por ponto, 2,9 vezes mais. Por quê? Quem vai bem no ACT
+  -> também costuma ter boa nota no ensino médio. A regressão simples dava ao ACT o crédito que era do hsGPA.
+  -> Isso é o 'ceteris paribus' (tudo o mais constante): na regressão múltipla, cada coeficiente compara
+  -> pessoas iguais nas OUTRAS variáveis do modelo.
+
+==============================================================================
+Lição 3.2. O que 'manter constante' significa na conta: parcializar
+==============================================================================
+Passo 1: regredir ACT em hsGPA e guardar o resíduo (a parte do ACT que o hsGPA não prevê).
+Passo 2: regredir colGPA nesse resíduo -> inclinação = 0,0094
+Coeficiente do ACT na regressão múltipla             = 0,0094
+  -> São idênticos. O coeficiente de uma variável na regressão múltipla usa só a parte dela que NÃO
+  -> anda junto com as outras variáveis. Esse resultado tem nome: teorema de Frisch-Waugh-Lovell.
+  -> É por isso que dizemos que a regressão múltipla 'controla' pelas outras variáveis.
+
+==============================================================================
+Lição 3.3. Salário, educação, experiência e tempo de empresa (base WAGE1)
+==============================================================================
+log(salário) = 0,284 + 0,0920 educ + 0,0041 exper + 0,0221 tenure    n = 526, R² = 0,316
+  -> educ: com a mesma experiência e o mesmo tempo de empresa, 1 ano a mais de estudo está associado a um
+  -> salário cerca de 9,2% maior. Na regressão simples (Lição 2.6) eram 8,3%.
+  -> exper (anos de mercado de trabalho): 1 ano a mais, 0,41% a mais de salário, com o resto igual.
+  -> tenure (anos no emprego atual): 1 ano a mais, 2,2% a mais de salário, com o resto igual.
+  -> Quem fica mais um ano na mesma empresa ganha 1 de exper E 1 de tenure ao mesmo tempo:
+  -> 0,0041 + 0,0221 = 0,0262, ou seja, cerca de 2,6% a mais.
+  -> R² = 0,316: as três variáveis juntas explicam 32% da variação do log do salário.
+
+==============================================================================
+Lição 3.4. O R² nunca cai quando você adiciona uma variável
+==============================================================================
+R² sem a variável inventada: 0,31601    R² ajustado: 0,31208
+R² com a variável inventada: 0,31698    R² ajustado: 0,31173
+  -> Adicionamos um número sorteado ao acaso e mesmo assim o R² subiu um pouquinho. O MQO sempre
+  -> consegue usar qualquer variável nova para encaixar um pouco melhor os dados desta amostra.
+  -> Por isso, R² maior não prova que um modelo é melhor. O R² ajustado desconta o número de variáveis
+  -> e, aqui, caiu: sinal de que a variável nova não ajuda (o cap. 6 volta a esse ponto).
+
+==============================================================================
+Lição 3.5. Multicolinearidade: quando as variáveis explicativas andam juntas
+==============================================================================
+  educ: R²_j = 0,101   FIV = 1/(1 - R²_j) = 1,11   erro-padrão = 0,0073
+ exper: R²_j = 0,323   FIV = 1/(1 - R²_j) = 1,48   erro-padrão = 0,0017
+tenure: R²_j = 0,259   FIV = 1/(1 - R²_j) = 1,35   erro-padrão = 0,0031
+  -> R²_j mede o quanto uma variável explicativa é prevista pelas OUTRAS. O FIV (fator de inflação da variância; VIF em inglês) diz quantas vezes a
+  -> variância do coeficiente aumenta por causa disso. Aqui todos os FIVs estão perto de 1 ou 2: as variáveis
+  -> são parecidas o bastante para haver alguma sobreposição, mas não o suficiente para atrapalhar.
+  -> Uma referência comum (e arbitrária) é se preocupar com FIV acima de 10.
+
+Colocando educ e educ_meses (= 12 × educ) no mesmo modelo: 4 colunas, mas posto da matriz = 3
+  -> Se uma variável é combinação exata das outras (colinearidade PERFEITA), não existe 'manter as outras
+  -> constantes': mudar educ muda educ_meses junto. O MQO não consegue separar os efeitos e o modelo
+  -> precisa perder uma variável. É a violação da hipótese RLM.3 do livro.
+
+==============================================================================
+Lição 3.6. Quanto a reta erra e quanto o coeficiente pode variar
+==============================================================================
+Graus de liberdade = n - k - 1 = 526 - 3 - 1 = 522
+sigma-chapéu = raiz(SQR / gl) = 0,441
+  -> Em log, sigma = 0,44 quer dizer que o salário real costuma ficar, grosso modo, 44% acima ou
+  -> abaixo do previsto. Sobra muita variação: pessoas parecidas no papel ganham salários bem diferentes.
+  educ: coeficiente 0,0920   erro-padrão 0,0073   coef ± 2 EP: [0,0774 ; 0,1067]
+ exper: coeficiente 0,0041   erro-padrão 0,0017   coef ± 2 EP: [0,0007 ; 0,0076]
+tenure: coeficiente 0,0221   erro-padrão 0,0031   coef ± 2 EP: [0,0159 ; 0,0283]
+  -> educ: o retorno estimado de 9,2% poderia ficar, com outra amostra, entre cerca de 7,7% e 10,7%.
+  -> Nenhum dos três intervalos inclui zero. O capítulo 4 transforma essa regra prática em testes formais.
+
+
+######## 03_vies_variavel_omitida.py ########
+
+==============================================================================
+Lição 4.1. O retorno da educação muda quando controlamos pelo QI (base WAGE2)
+==============================================================================
+Homens: 935. QI médio 101,3, educação média 13,5 anos
+Regressão curta  (sem QI): log(salário) = 5,973 + 0,0598 educ
+Regressão longa  (com QI): log(salário) = 5,658 + 0,0391 educ + 0,0059 IQ
+  -> Sem o QI, cada ano de estudo parece valer 6,0% a mais de salário. Comparando homens com o
+  -> MESMO QI, vale 3,9%. Cerca de 35% do 'efeito' da educação desaparece.
+  -> QI: com a mesma educação, 10 pontos a mais de QI estão associados a um salário 5,9% maior.
+  -> O QI aqui faz o papel de 'habilidade', algo que afeta o salário E anda junto com a educação.
+
+==============================================================================
+Lição 4.2. A fórmula do viés: curta = longa + (efeito da omitida) × (relação com x)
+==============================================================================
+Regressão auxiliar: IQ = 53,69 + 3,534 educ
+  -> Cada ano de estudo a mais anda junto com 3,53 pontos de QI a mais, em média.
+
+Fórmula:  curta = longa + (coef. do IQ) × (coef. da auxiliar)
+          0,0598 = 0,0391 + 0,0059 × 3,534 = 0,0391 + 0,0207 = 0,0598
+  -> A conta fecha exatamente. A diferença entre a regressão curta e a longa é o produto de duas coisas:
+  -> (1) quanto a variável omitida afeta y (0,0059, positivo) e (2) quanto ela anda junto com x (3,53, positivo).
+  -> Positivo × positivo = viés para CIMA: a regressão curta superestima o retorno da educação em 2,1 pontos
+  -> percentuais, porque credita à educação parte do salário que vem da habilidade.
+  -> Se qualquer um dos dois fatores fosse zero, não haveria viés. Omitir uma variável só atrapalha se ela
+  -> afeta y E está correlacionada com x.
+
+==============================================================================
+Lição 4.3. Simulação: sabemos a verdade e vemos o viés aparecer
+==============================================================================
+Efeito verdadeiro de educ: 0,050  (que nós mesmos escolhemos ao criar os dados)
+Média das estimativas SEM habilidade (curta): 0,0750   viés: 0,0250
+Viés previsto pela fórmula:                    0,0250
+Média das estimativas COM habilidade (longa): 0,0499   viés: -0,0001
+  -> Sem a habilidade, o MQO erra SEMPRE para cima: a média de 1000 amostras é 0,075, não 0,05.
+  -> O erro é de 0,025, metade do efeito verdadeiro, e é exatamente o que a fórmula previa.
+  -> Mais amostras ou amostras maiores NÃO resolvem: o viés continua lá. Só incluir a variável omitida resolve
+  -> (ou outra estratégia, como as variáveis instrumentais do cap. 15).
+
+Incluindo também uma variável IRRELEVANTE (correlacionada com educ, sem efeito no salário):
+  média das estimativas: 0,0503   desvio-padrão: 0,0179
+  sem a irrelevante:     0,0499   desvio-padrão: 0,0094
+  -> Incluir uma variável que não importa NÃO cria viés: a média continua no valor verdadeiro.
+  -> Mas o desvio-padrão sobe de 0,0094 para 0,0179: as estimativas ficam mais imprecisas,
+  -> porque a variável inútil 'rouba' parte da variação de educ (multicolinearidade, Lição 3.5).
+  -> Resumo: omitir variável relevante -> viés; incluir variável irrelevante -> mais variância, sem viés.
+Figura salva em resultados/fig3_vies_variavel_omitida.png
+
+
+######## 04_exercicios_gabarito.py ########
+
+==============================================================================
+Exercício 1. Plano de previdência 401(k): adesão e contrapartida da empresa (base 401K; exercício em computador C1 do cap. 2)
+==============================================================================
+(a) Planos: 1534. Média de prate: 87,36%. Média de mrate: 0,732
+  -> Em média, 87,4% dos funcionários aderem. A empresa deposita, em média, US$ 0,73
+  -> para cada US$ 1 que o funcionário poupa no plano.
+(b) prate = 83,08 + 5,86 mrate     n = 1534, R² = 0,075
+  -> Intercepto: num plano em que a empresa não coloca nada (mrate = 0), a adesão prevista é 83,1%.
+  -> Inclinação: cada US$ 1 a mais de contrapartida por US$ 1 poupado está associado a 5,9 pontos
+  -> percentuais a mais de adesão. Aumentar mrate de 0,50 para 0,60 (+0,10) -> +0,59 ponto percentual.
+(c) Previsão para mrate = 3,5: 103,6%
+  -> Uma adesão de 103,6% é impossível (máximo é 100%). A reta não sabe que existe um teto: ela foi
+  -> ajustada onde há muitos dados (mrate quase sempre abaixo de 1) e extrapolar longe disso dá absurdos.
+(d) R² = 0,075
+  -> A contrapartida explica só 7,5% da variação da adesão entre os planos. Muitas outras coisas importam.
+
+==============================================================================
+Exercício 2. Trabalho e sono (base SLEEP75; C3 do cap. 2)
+==============================================================================
+(a) sleep = 3.586,4 + (-0,1507) totwrk     n = 706, R² = 0,103
+  -> As duas variáveis estão em MINUTOS POR SEMANA.
+  -> Intercepto: quem não trabalha dorme, previsto, 3.586 minutos por semana = 8,5 horas por noite.
+  -> Inclinação: cada minuto a mais de trabalho está associado a 0,15 minuto a menos de sono.
+(b) Trabalhar 2 horas (120 min) a mais por semana: -18,1 minutos de sono por semana
+  -> Isso é cerca de 18 minutos a menos por SEMANA, uns 2,6 minutos por noite. Um efeito pequeno.
+  -> Trabalhar 1 hora a mais 'custa' uns 9 minutos de sono; o resto do tempo sai de outras atividades.
+
+==============================================================================
+Exercício 3. QI e salário (base WAGE2; C4 do cap. 2)
+==============================================================================
+(a) Salário mensal médio: US$ 957,95. QI médio: 101,28, desvio-padrão 15,05
+(b) wage = 116,99 + 8,303 IQ     R² = 0,096
+  -> 15 pontos de QI a mais (1 desvio-padrão) -> salário mensal US$ 124,55 maior, em média.
+  -> R² = 0,096: o QI explica menos de 10% da variação dos salários.
+(c) log(wage) = 5,887 + 0,0088 IQ
+  -> Cada ponto de QI -> salário 0,88% maior. 15 pontos -> cerca de 13,2% maior.
+
+==============================================================================
+Exercício 4. Cigarro na gravidez e peso ao nascer (base BWGHT; C1 do cap. 3)
+==============================================================================
+(a) Curta: bwght = 119,77 + (-0,5138) cigs
+    Longa: bwght = 116,97 + (-0,4634) cigs + 0,0928 faminc
+  -> bwght está em onças (1 onça ≈ 28,35 g); cigs é cigarros por dia na gravidez; faminc é renda familiar em mil dólares.
+  -> Com a mesma renda, cada cigarro por dia está associado a 0,46 onça (13,1 g) a menos ao nascer.
+  -> Um maço por dia (20 cigarros): 9,3 onças ≈ 263 g a menos.
+(b) Correlação entre cigs e faminc: -0,173
+  -> Famílias mais ricas fumam menos (correlação negativa) e renda maior anda com bebês mais pesados (coef. positivo).
+  -> Positivo × negativo = viés NEGATIVO ao omitir a renda: a regressão curta exagera o efeito do cigarro.
+  -> De fato: -0,514 (curta) é mais negativo que -0,463 (longa). Mas a diferença é pequena.
+(c) R² curta 0,023, R² longa 0,030
+  -> Os dois R² são baixíssimos: o peso ao nascer depende de muita coisa que não está no modelo.
+  -> Isso não invalida a estimativa do efeito do cigarro (o que importa para isso é a hipótese RLM.4).
+
+==============================================================================
+Exercício 5. Preço de casas (base HPRICE1; C2 do cap. 3)
+==============================================================================
+(a) price = -19,31 + 0,1284 sqrft + 15,20 bdrms     n = 88, R² = 0,632
+  -> price está em MIL dólares; sqrft é a área em pés quadrados (1 pé² ≈ 0,093 m²); bdrms é o número de quartos.
+(b) Um quarto a mais, mesma área: +15,20 mil dólares
+  -> Transformar uma sala em quarto, sem mudar a área, está associado a US$ 15.198 a mais no preço.
+(c) Um quarto novo de 140 pés²: 15,20 + 140 × 0,1284 = 33,18 mil dólares
+  -> Agora a casa ganha um quarto E área, então somamos os dois efeitos: o valor mais que dobra.
+(d) R² = 0,632
+  -> Área e quartos explicam 63% da variação dos preços.
+(e) Primeira casa: preço 300,0, previsto 354,61, resíduo -54,61
+  -> O comprador pagou US$ 54.605 a menos do que o modelo prevê: pela régua do modelo, pagou barato.
+  -> Mas o resíduo também inclui tudo que o modelo ignora (localização, estado de conservação...).
+
+==============================================================================
+Exercício 6. Parcializar à mão (base WAGE1; extra, sobre a seção 3.2)
+==============================================================================
+Coef. de educ na regressão múltipla: 0,092029   inclinação em r_educ: 0,092029
+  -> Iguais: o coeficiente da múltipla é o efeito da parte de educ que exper e tenure não explicam.
+
+==============================================================================
+Exercício 7. Unidades (base CEOSAL1; extra, sobre a seção 2.4)
+==============================================================================
+(a) salary (mil US$) = 963,19 + 18,501 roe (%)
+  -> Rentabilidade (retorno sobre o patrimônio) 1 ponto percentual maior -> salário US$ 18.501 maior por ano.
+(b) salário (US$) = 963.191 + 1.850.119 roe (decimal)
+  -> Salário ×1000 multiplica os dois coeficientes por 1000. roe ÷100 multiplica a inclinação por 100.
+  -> No total, a inclinação fica 100.000 vezes maior. Leitura: roe passar de 0 para 1 (de 0% para 100%) somaria
+  -> US$ 1.850.119; 0,01 a mais (1 ponto percentual) soma US$ 18.501, o mesmo de (a).
+(c) R² nos dois casos: 0,0132 e 0,0132
+  -> Iguais. E baixíssimo: a rentabilidade explica só 1,3% da variação do salário dos presidentes.
