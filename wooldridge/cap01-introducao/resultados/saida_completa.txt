@@ -1,0 +1,326 @@
+
+
+######## 01_tipos_de_dados.py ########
+
+==============================================================================
+Lição 1.1. Corte transversal: trabalhadores em 1976 (base WAGE1, como na Tabela 1.1)
+==============================================================================
+       wage  educ  exper  female  married
+obsno                                    
+1      3,10    11      2       1        0
+2      3,24    12     22       1        1
+3      3,00    11      2       0        0
+4      6,00     8     44       0        1
+5      5,30    12      7       0        1
+6      8,75    16      9       0        1
+
+Linhas (observações): 526   Colunas (variáveis): 24
+  -> Cada LINHA é uma pessoa diferente, observada uma única vez (em 1976). Cada COLUNA é uma
+  -> característica: wage = salário por hora em US$; educ = anos de estudo; exper = anos de experiência;
+  -> female = 1 se mulher, 0 se homem; married = 1 se casado(a). Variáveis 0/1 se chamam binárias (dummies).
+  -> Leitura da linha 1: uma mulher (female = 1), não casada (married = 0), com 11 anos de estudo,
+  -> 2 anos de experiência, que ganha US$ 3,10 por hora.
+
+Média do salário na ordem original: 5,8961  |  com as linhas embaralhadas: 5,8961
+  -> A ordem das linhas não importa num corte transversal: embaralhar não muda nenhuma conta.
+  -> O que importa é que as pessoas tenham sido sorteadas da população (amostragem aleatória).
+Proporção de mulheres: 47,9%   Proporção de casados: 60,8%
+  -> A média de uma variável 0/1 é a proporção de 1s. Média de female = proporção de mulheres na amostra.
+
+==============================================================================
+Lição 1.2. Série temporal: salário mínimo e desemprego em Porto Rico (base PRMINWGE, como na Tabela 1.3)
+==============================================================================
+       year  avgmin  avgcov  prunemp    prgnp
+obsno                                        
+1      1950    0,20    0,20    15,40   878,70
+2      1951    0,21    0,21    16,00   925,00
+3      1952    0,22    0,23    14,80 1.015,90
+4      1953    0,31    0,23    14,50 1.081,30
+5      1954    0,31    0,22    15,30 1.104,40
+
+Anos: de 1950 a 1987, 38 observações (uma por ano)
+  -> Agora cada LINHA é um ANO, não uma pessoa. É sempre a mesma unidade (Porto Rico) acompanhada no tempo.
+  -> avgmin = salário mínimo médio, em US$ por hora; avgcov = fração dos trabalhadores cobertos pela lei do
+  -> mínimo (0,20 = 20%); prunemp = taxa de desemprego, em %; prgnp = PNB de Porto Rico, em milhões de dólares.
+  -> Leitura de 1950: o mínimo médio era US$ 0,198 por hora, cobria 20% dos trabalhadores,
+  -> e o desemprego era 15,4%.
+Correlação entre o desemprego de um ano e o do ano anterior: 0,91
+  -> Quase 1: o desemprego deste ano é muito parecido com o do ano passado. Numa série temporal as
+  -> observações NÃO são independentes entre si, e a ORDEM das linhas carrega informação. Embaralhar os anos
+  -> destruiria a série. Por isso séries temporais têm capítulos próprios no livro (10 a 12).
+Figura salva em resultados/fig1_serie_temporal_porto_rico.png
+Correlação entre cobertura do mínimo e desemprego, 1950-1987: 0,59
+  1950 -> 1970: cobertura 0,20 -> 0,46, desemprego 15,4% -> 10,7%
+  1970 -> 1982: cobertura 0,46 -> 0,58, desemprego 10,7% -> 22,8%
+  -> A correlação no período todo é positiva (0,59): mais cobertura do mínimo, mais desemprego. Mas olhe
+  -> os subperíodos: de 1950 a 1970 a cobertura mais que dobrou e o desemprego CAIU; depois de 1970 os dois
+  -> subiram, numa época de choques do petróleo e recessões que atingiram toda a economia. Uma correlação
+  -> calculada sobre uma série inteira pode refletir esses outros acontecimentos, não o efeito do mínimo.
+  -> Medir o efeito ceteris paribus exige controlar por eles: é o que o capítulo 10 faz com esta mesma base.
+
+==============================================================================
+Lição 1.3. Cortes transversais agrupados: vendas de casas em 1978 e 1981 (base HPRICE3)
+==============================================================================
+      casas vendidas  preço médio (US$)
+year                                   
+1978             179          76.628,04
+1981             142         120.647,13
+  -> Duas amostras de casas vendidas, uma em 1978 e outra em 1981, empilhadas numa só tabela, com a
+  -> coluna 'year' dizendo de que ano é cada linha. São casas DIFERENTES em cada ano: não seguimos a mesma
+  -> casa no tempo. Por isso os dois anos têm números de observações diferentes.
+  -> O preço médio passou de US$ 76.628 para US$ 120.647, alta de 57%. Juntar os anos
+  -> permite ver como algo mudou entre os períodos. O livro usa esta base no capítulo 13 para medir o efeito
+  -> de um incinerador de lixo, construído a partir de 1981, sobre o preço das casas próximas.
+
+==============================================================================
+Lição 1.4. Dados em painel: os mesmos trabalhadores de 1980 a 1987 (base WAGEPAN)
+==============================================================================
+    nr  year  lwage  educ  exper  union
+1   13  1980   1,20    14      1      0
+2   13  1981   1,85    14      2      1
+3   13  1982   1,34    14      3      0
+4   13  1983   1,43    14      4      0
+5   13  1984   1,57    14      5      0
+6   13  1985   1,70    14      6      0
+7   13  1986  -0,72    14      7      0
+8   13  1987   1,67    14      8      0
+9   17  1980   1,68    13      4      0
+10  17  1981   1,52    13      5      0
+
+Pessoas diferentes: 545   Anos: 1980 a 1987 (8 anos)   Linhas: 4360 = 545 x 8
+  -> Num painel, a MESMA unidade aparece várias vezes, uma por período. A coluna 'nr' identifica a pessoa:
+  -> as 8 primeiras linhas são todas da pessoa nr = 13, de 1980 a 1987. lwage = log do salário por hora;
+  -> union = 1 se sindicalizado naquele ano.
+  -> Repare: educ fica constante (14) para a pessoa 13, mas exper sobe 1 por ano e union muda (vale 1 só
+  -> em 1981). Painéis permitem comparar a pessoa com ela mesma: o que muda quando ela entra no sindicato?
+  -> Tudo que é fixo nela (habilidade, por exemplo) fica automaticamente 'constante'. Capítulos 13 e 14.
+
+Outro painel, CRIME2 (Exemplo 1.5): 92 linhas = 46 cidades x 2 anos (82, 87)
+   year  crmrte  polpc  unem
+0    82   74,66   1,42  8,20
+1    87   70,12   1,30  3,70
+2    82   92,93   1,99  8,10
+3    87   89,97   1,93  5,40
+  -> As linhas 0 e 1 são a mesma cidade em 1982 e 1987. crmrte = crimes por mil habitantes; polpc = policiais
+  -> por mil habitantes; unem = desemprego, em %. Aqui não há coluna de identificação: a cidade é dada pela
+  -> posição (cada par de linhas). Em painéis, ordenar por unidade e depois por ano é a convenção.
+
+==============================================================================
+Lição 1.5. Como descobrir o tipo de uma base com o pandas
+==============================================================================
+WAGE1      linhas   526   tempo: None   id: None  -> corte transversal (sem coluna de tempo)
+PRMINWGE   linhas    38   tempo: year   id: None  -> série temporal (um valor por período)
+HPRICE3    linhas   321   tempo: year   id: None  -> cortes agrupados ou painel: veja se há como identificar a unidade
+WAGEPAN    linhas  4360   tempo: year   id: nr    -> painel (a mesma unidade em vários períodos)
+  -> Duas perguntas resolvem quase sempre: (1) há uma coluna de tempo? (2) a mesma unidade (pessoa, firma,
+  -> cidade) aparece mais de uma vez? Sem tempo: corte transversal. Tempo sem repetição de período: série
+  -> temporal. Tempo e unidade repetida: painel. Tempo, mas unidades diferentes em cada período: cortes agrupados.
+  -> A HPRICE3 cai no caso ambíguo porque a base não traz um código da casa; a documentação diz que são vendas
+  -> diferentes em cada ano. Sempre leia a descrição: wooldridge.data('hprice3', description=True).
+
+
+######## 02_causalidade_ceteris_paribus.py ########
+
+==============================================================================
+Lição 2.1. Mais polícia, mais crime? (base CRIME2, Exemplo 1.5)
+==============================================================================
+Cidades em 1987: 46
+Crimes por mil habitantes: média 103,9   Policiais por mil habitantes: média 2,28
+Correlação entre policiais por habitante e crimes por habitante: 0,37
+Crimes por mil hab. nas 23 cidades com MAIS policiais: 112,8   nas 23 com MENOS: 94,9
+  -> As cidades com mais policiais têm MAIS crimes (112,8 contra 94,9 por mil habitantes),
+  -> e a correlação é positiva (0,37). Ler isso como 'a polícia causa crime' seria um erro grosseiro.
+  -> O mais provável é o caminho inverso: cidades com muito crime CONTRATAM mais policiais. Isso se chama
+  -> causalidade reversa (ou simultaneidade). A pergunta causal do Exemplo 1.5 é outra: se pegarmos UMA
+  -> cidade e colocarmos mais policiais nela, mantendo tudo o mais igual (ceteris paribus), o crime cai?
+  -> A correlação entre cidades não responde a isso. O capítulo 16 trata de simultaneidade.
+
+==============================================================================
+Lição 2.2. Educação e salário: comparando pessoas parecidas (base WAGE2, Exemplo 1.4)
+==============================================================================
+Salário mensal médio, 12 anos de estudo (ensino médio): US$ 863  (n = 393)
+Salário mensal médio, 16 anos de estudo (faculdade):     US$ 1.109  (n = 150)
+Diferença bruta: US$ 246 por mês
+  -> Quem tem faculdade ganha, em média, US$ 246 a mais por mês do que quem parou no ensino
+  -> médio. Mas isso é o efeito da faculdade? Só se os dois grupos forem iguais em todo o resto.
+
+QI médio: 12 anos de estudo 96,4   16 anos de estudo 110,8
+  -> Não são: quem foi à faculdade tem QI médio bem maior. Parte da diferença de salário pode vir dessa
+  -> habilidade, não do diploma. O QI é um FATOR OBSERVADO que precisamos manter constante.
+
+Diferença de salário (16 anos − 12 anos), DENTRO de cada faixa de QI:
+faixa de QI        12 anos   (n)   16 anos   (n)  diferença
+QI baixo               793   133     1.024    10        231
+QI médio-baixo         861   126       954    20         93
+QI médio-alto          958    95     1.166    48        207
+QI alto                873    39     1.125    72        253
+Média simples das 4 diferenças dentro das faixas: US$ 196   (bruta era US$ 246)
+  -> Agora comparamos pessoas com QI parecido: é uma forma simples de 'manter o QI constante'.
+  -> A diferença cai de US$ 246 para cerca de US$ 196: uns 20% da diferença bruta
+  -> vinham do QI, não do estudo. O que sobra é mais próximo de um efeito ceteris paribus, mas ainda não é
+  -> garantido: há fatores NÃO OBSERVADOS (motivação, contatos da família) que também podem diferir.
+  -> A regressão múltipla (capítulo 3) faz essa conta de forma sistemática, com várias variáveis ao mesmo tempo.
+
+==============================================================================
+Lição 2.3. Um experimento de verdade: treinamento profissional (base JTRAIN2, Exemplo 1.2)
+==============================================================================
+Homens no experimento: 445   sorteados para o treinamento: 185   não sorteados: 260
+                                      treinados  não treinados
+idade (anos)                              25,82          25,05
+anos de estudo                            10,35          10,09
+proporção de negros                        0,84           0,83
+renda em 1975, ANTES (mil US$)             1,53           1,27
+renda em 1978, DEPOIS (mil US$)            6,35           4,55
+Diferença em 1978: 1,79 mil dólares de 1982
+  -> A participação no treinamento foi decidida por SORTEIO. Por isso, antes do programa, os dois grupos
+  -> eram parecidos em idade, estudo, raça e renda de 1975 (as quatro primeiras linhas quase iguais).
+  -> Depois do programa, os treinados ganhavam US$ 1.794 a mais por ano, em dólares de 1982.
+  -> Como a renda média dos não treinados era só US$ 4.555, isso é 39% a mais.
+  -> Como o sorteio tornou os grupos iguais em tudo (até no que não medimos, como motivação), a diferença
+  -> de 1978 pode ser atribuída ao treinamento: é uma estimativa do efeito causal. É o ideal do ceteris paribus.
+
+==============================================================================
+Lição 2.4. O mesmo programa, sem sorteio (base JTRAIN3)
+==============================================================================
+Treinados: 185 (os mesmos de antes)   grupo de comparação: 2490 homens de uma pesquisa domiciliar
+                                      treinados  comparação
+idade (anos)                              25,82       34,85
+anos de estudo                            10,35       12,12
+proporção de negros                        0,84        0,25
+renda em 1975, ANTES (mil US$)             1,53       19,06
+renda em 1978, DEPOIS (mil US$)            6,35       21,55
+Diferença em 1978: -15,20 mil dólares de 1982
+  -> Agora o grupo de comparação NÃO foi sorteado: são homens comuns de uma pesquisa domiciliar. Eles já eram
+  -> muito diferentes antes do programa: ganhavam US$ 19.063 em 1975, contra US$ 1.532 dos treinados.
+  -> A diferença em 1978 vira -15,20 mil: o treinamento pareceria REDUZIR a renda em uns US$ 15.205.
+  -> Os treinados são os mesmos; só mudou com quem comparamos. O número negativo não mede o treinamento,
+  -> mede o fato de o programa ter atendido pessoas muito mais pobres. É o problema central do capítulo 1:
+  -> sem ceteris paribus, uma diferença de médias mistura o efeito da política com as diferenças entre grupos.
+Figura salva em resultados/fig2_experimento_vs_observacional.png
+
+==============================================================================
+Lição 2.5. Simulação: adubo e colheita (Exemplo 1.3)
+==============================================================================
+(a) adubo decidido por SORTEIO     diferença de colheita   10,7 sacas   diferença de qualidade da terra  0,03
+(b) adubo nas terras melhores      diferença de colheita   31,9 sacas   diferença de qualidade da terra  1,45
+Efeito verdadeiro do adubo (nós criamos os dados): 10,0 sacas por hectare
+  -> Numa simulação nós mesmos escrevemos a regra que gera a colheita, então sabemos o efeito verdadeiro: 10.
+  -> (a) Com sorteio, as terras adubadas e não adubadas têm a mesma qualidade média (diferença perto de 0),
+  -> e a diferença de colheita fica perto de 10: o sorteio isola o efeito do adubo.
+  -> (b) Se o agricultor aduba justamente a terra boa, a diferença de colheita soma dois efeitos: o do adubo
+  -> e o da terra melhor. O resultado fica muito acima de 10 e qualquer conclusão sobre o adubo sai errada.
+  -> Isso é viés de variável omitida (capítulo 3) antes de ter nome: a qualidade da terra está no erro e anda
+  -> junto com o adubo.
+
+
+######## 03_exercicios_gabarito.py ########
+
+==============================================================================
+Exercício 1 (C1). Escolaridade e salário (base WAGE1)
+==============================================================================
+(i)  Anos de estudo: média 12,56, mínimo 0, máximo 18
+  -> O trabalhador médio estudou 12,6 anos: um pouco mais que o ensino médio completo nos EUA (12).
+  -> Há quem não tenha estudado nada (2 pessoas com 0) e quem tenha pós-graduação (18).
+(ii) Salário por hora médio: US$ 5,90
+  -> Parece baixíssimo para quem pensa em salários de hoje. É porque está em dólares de 1976: os preços
+  -> eram muito menores. Comparar valores de épocas diferentes exige corrigir pela inflação.
+(iii) IPC dos EUA: 1976 = 56,9, 2013 = 232,957. Fator: 232,957 / 56,9 = 4,09
+(iv) Salário médio em dólares de 2013: 5,90 x 4,09 = US$ 24,14 por hora
+  -> Os preços em 2013 eram 4,1 vezes os de 1976. Corrigido, o salário médio vira US$ 24,14
+  -> por hora: agora parece um salário razoável. O IPC (índice de preços ao consumidor) mede o custo de uma
+  -> cesta fixa de compras; dividir dois IPCs diz quantas vezes os preços subiram entre as duas datas.
+(v)  Mulheres: 252   Homens: 274   (total 526)
+  -> Amostra quase meio a meio: 47,9% de mulheres. Como female é 0/1, somar a coluna conta as mulheres.
+
+==============================================================================
+Exercício 2 (C2). Cigarro na gravidez (base BWGHT)
+==============================================================================
+(i)   Mulheres: 1388   Fumaram durante a gravidez: 212 (15,3%)
+(ii)  Cigarros por dia, média de todas: 2,09
+      Mediana: 0   Proporção que fumou zero: 84,7%
+  -> A média (2,1 cigarros por dia) NÃO descreve a mulher típica: 85% não fumaram nada
+  -> (a mediana é 0). A média mistura muitos zeros com poucas fumantes que fumam bastante.
+(iii) Cigarros por dia entre as que fumaram: 13,67
+  -> Entre as fumantes, a média é 13,7 cigarros por dia, bem mais de meio maço (um maço = 20).
+  -> Ela é maior que a de (ii) porque exclui os zeros. Escolher a população certa muda a resposta.
+(iv)  Anos de estudo do pai: média 13,19   observações com o dado: 1192 de 1388
+  -> Só 1192 das 1388 mães informaram a escolaridade do pai: o dado está faltando (missing)
+  -> nas outras. O pandas ignora os valores faltantes ao calcular a média, por isso a conta usa menos linhas.
+(v)   Renda familiar: média US$ 29.027, desvio-padrão US$ 18.739
+  -> faminc está em MIL dólares de 1988; multiplicando por 1000 fica em dólares. O desvio-padrão grande
+  -> (US$ 18.739) mostra que as famílias são muito desiguais em renda.
+
+==============================================================================
+Exercício 3 (C3). Escolas de Michigan (base MEAP01)
+==============================================================================
+(i)   math4: máximo 100,0, mínimo 0,0
+  -> math4 é a PORCENTAGEM de alunos do 4º ano com desempenho satisfatório em matemática. Vai de 0 a 100,
+  -> então esses extremos fazem sentido: há escolas em que ninguém passou e escolas em que todos passaram.
+(ii)  Escolas com 100% de aprovação em matemática: 38 (2,1% de 1823)
+(iii) Escolas com exatamente 50%: 17
+(iv)  Média de aprovação: matemática 71,91%   leitura 60,06%
+  -> Em média, a aprovação é maior em matemática: o teste de LEITURA é o mais difícil de passar.
+(v)   Correlação entre math4 e read4: 0,843
+  -> Alta e positiva: escolas que vão bem em matemática tendem a ir bem em leitura. Faz sentido: as duas
+  -> dependem das mesmas coisas (renda das famílias, qualidade da escola).
+(vi)  Gasto por aluno (exppp): média US$ 5.194,87, desvio-padrão US$ 1.091,89
+  -> O desvio-padrão é cerca de 21% da média: há variação, mas a maioria das escolas gasta
+  -> entre US$ 4.103 e US$ 6.287 (média ± 1 DP). Não é uma diferença gigantesca.
+(vii) Escola A gasta 6.000 e B, 5.500. Diferença exata: 100 x (6000/5500 - 1) = 9,09%
+      Aproximação com log: 100 x [log(6000) - log(5500)] = 8,70%
+  -> A gasta 9,1% a mais que B. A diferença de logs × 100 dá 8,7%, perto do valor exato.
+  -> A aproximação 'diferença de log ≈ variação percentual' é boa para variações pequenas e piora para
+  -> as grandes. Ela será usada o tempo todo a partir do capítulo 2.
+
+==============================================================================
+Exercício 4 (C4). Treinamento profissional (base JTRAIN2)
+==============================================================================
+(i)   Fração que recebeu treinamento: 0,416 (185 de 445)
+(ii)  re78 médio: treinados 6,349, não treinados 4,555 (mil US$ de 1982)
+      Diferença: 1,794 mil = US$ 1.794 por ano
+  -> É uma diferença economicamente GRANDE: 39% a mais que a renda média de quem não foi treinado.
+(iii) Desempregados o ano todo de 1978: treinados 24,3%, não treinados 35,4%
+  -> Entre os treinados, 24% ficaram desempregados o ano inteiro; entre os outros, 35%.
+  -> Uma diferença de 11 pontos percentuais, também grande.
+(iv)  O programa parece eficaz: mais renda e menos desemprego entre os treinados.
+  -> Para ser mais convincente: (1) conferir que os grupos eram parecidos ANTES (re74, re75, idade, estudo),
+  -> o que a Lição 2.3 fez; (2) medir se as diferenças podem ser fruto do acaso (testes, capítulo 4);
+  -> (3) saber como os participantes foram escolhidos. Aqui houve sorteio, o que dá força causal às diferenças.
+
+==============================================================================
+Exercício 5 (C5). Fecundidade em Botsuana (base FERTIL2)
+==============================================================================
+(i)   Filhos por mulher: mínimo 0, máximo 13, média 2,27
+  -> As 4361 mulheres têm, em média, 2,3 filhos vivos; há quem não tenha nenhum e quem tenha 13.
+(ii)  Casas com eletricidade: 14,0% (dado faltando para 3 mulheres)
+(iii) Filhos, média: com eletricidade 1,899   sem eletricidade 2,328
+  -> Quem tem luz elétrica em casa tem, em média, 0,43 filho a menos.
+      Idade média: com eletricidade 28,4   sem 27,2
+      Anos de estudo médios: com eletricidade 8,8   sem 5,4
+      Moram em cidade: com eletricidade 86%   sem 46%
+(iv)  Isso prova que a eletricidade CAUSA menos filhos? Não.
+  -> As mulheres com luz em casa estudaram muito mais (8,8 contra 5,4 anos) e quase todas moram em cidades.
+  -> Mais estudo e vida urbana reduzem o número de filhos por conta própria, com ou sem eletricidade.
+  -> A diferença de médias mistura o efeito da eletricidade com essas outras diferenças. Repare que a idade
+  -> vai no sentido contrário (as mulheres com luz são um pouco MAIS velhas, o que puxaria para mais filhos).
+  -> Para chegar perto do efeito ceteris paribus, é preciso comparar mulheres iguais em idade, estudo e
+  -> local de moradia (regressão múltipla, capítulo 3).
+
+==============================================================================
+Exercício 6 (C6). Homicídios e execuções nos condados americanos, 1996 (base COUNTYMURDERS)
+==============================================================================
+(i)   Condados: 2197   com zero homicídios: 1051 (48%)
+      com ao menos uma execução: 31   maior número de execuções num condado: 3
+  -> Metade dos condados não teve nenhum homicídio em 1996, e execuções são raríssimas: só 31 condados.
+(ii)  Homicídios: média 6,39, desvio-padrão 39,76
+      Execuções:  média 0,016, desvio-padrão 0,142
+  -> O desvio-padrão dos homicídios é seis vezes a média: a distribuição é muito concentrada. A maioria dos
+  -> condados tem 0 ou poucos casos, e uns poucos condados grandes têm centenas (o maior: 1403).
+  -> Execuções: quase sempre zero. Médias assim enganam; olhar mínimo, máximo e mediana ajuda.
+(iii) Correlação entre homicídios e execuções: 0,210
+  -> Positiva: condados com mais execuções têm MAIS homicídios.
+(iv)  Isso mostra que a pena de morte não reduz homicídios? Não.
+  -> Como na Lição 2.1 (polícia e crime), a causalidade pode ir no sentido inverso: onde há mais homicídios
+  -> há mais condenações à morte. E condados grandes têm mais dos dois, só pelo tamanho da população.
+  -> Para estudar o efeito dissuasório seria preciso comparar condados iguais em tudo menos nas execuções,
+  -> ou acompanhar o mesmo condado no tempo (dados em painel, que esta base permite: capítulos 13 e 14).

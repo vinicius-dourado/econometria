@@ -1,6 +1,6 @@
 # Guia de estudo: regressão simples e múltipla (Wooldridge, capítulos 2 e 3)
 
-Este é o primeiro passo da trilha do laboratório. Ele cobre os capítulos 2 e 3 de *Introdução à Econometria: Uma Abordagem Moderna*, de Jeffrey Wooldridge (7ª edição, tradução da Cengage), e usa as bases de dados do próprio livro. Não é preciso saber nada de econometria para começar: todo termo é explicado na primeira vez que aparece e todo número vem com o que ele quer dizer.
+Este é o segundo passo da trilha do laboratório, depois do [capítulo 1](../cap01-introducao/GUIA.md) (tipos de dados, causalidade e *ceteris paribus*). Ele cobre os capítulos 2 e 3 de *Introdução à Econometria: Uma Abordagem Moderna*, de Jeffrey Wooldridge (7ª edição, tradução da Cengage), e usa as bases de dados do próprio livro. Não é preciso saber nada de econometria para começar: todo termo é explicado na primeira vez que aparece e todo número vem com o que ele quer dizer.
 
 **Como usar.** Leia o capítulo do livro e este guia lado a lado. Cada seção do guia mostra a saída de um script e explica cada número. Rode os scripts e confira:
 

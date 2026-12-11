@@ -30,8 +30,9 @@ pip install -r requirements.txt
 
 ## Trilha do Wooldridge
 
-Estudo guiado de *Introdução à Econometria* (7ª edição, tradução da Cengage), com as bases do próprio livro, antes do projeto final (a replicação acima). Ordem: caps. 2-3, 4, 7, 8, 9, 13-14, 15.
+Estudo guiado de *Introdução à Econometria* (7ª edição, tradução da Cengage), com as bases do próprio livro, antes do projeto final (a replicação acima). Ordem: caps. 1, 2-3, 4, 7, 8, 9, 13-14, 15.
 
 | Pasta | Capítulos | Conteúdo | Status |
 |---|---|---|---|
+| [wooldridge/cap01-introducao](wooldridge/cap01-introducao) | 1 | O que é econometria, tipos de dados (corte transversal, série temporal, cortes agrupados, painel), causalidade e *ceteris paribus* ([guia](wooldridge/cap01-introducao/GUIA.md)) | Concluído |
 | [wooldridge/cap02-03-regressao](wooldridge/cap02-03-regressao) | 2 e 3 | Regressão simples e múltipla, MQO, R², logaritmos, viés de variável omitida ([guia](wooldridge/cap02-03-regressao/GUIA.md)) | Concluído |
