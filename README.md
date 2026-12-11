@@ -21,4 +21,4 @@ pip install -r requirements.txt
 
 | Pasta | Referência | Status |
 |---|---|---|
-| [artigos/botelho-madeira-rangel-2015-discriminacao-notas](artigos/botelho-madeira-rangel-2015-discriminacao-notas) | Botelho, Madeira e Rangel (2015), *Racial Discrimination in Grading: Evidence from Brazil*, AEJ: Applied | Aguardando dados |
+| [artigos/botelho-madeira-rangel-2015-discriminacao-notas](artigos/botelho-madeira-rangel-2015-discriminacao-notas) | Botelho, Madeira e Rangel (2015), *Racial Discrimination in Grading: Evidence from Brazil*, AEJ: Applied | Replicado |
