@@ -358,6 +358,20 @@ Regressão longa  (com QI): log(salário) = 5,658 + 0,0391 educ + 0,0059 IQ
 | **0,0391** | Comparando homens com o **mesmo QI**, cada ano de estudo vale **3,9%**. Cerca de 35% do "efeito" sumiu. |
 | 0,0059 | Com a mesma educação, cada ponto de QI → salário 0,59% maior; 10 pontos → 5,9% |
 
+**"Levar em conta o QI" na fórmula.** A diferença entre as duas regressões é só se o QI entra como variável:
+
+| | Regressão curta | Regressão longa |
+|---|---|---|
+| Fórmula | log(salário) = β₀ + β₁·educ + u | log(salário) = β₀ + β₁·educ + β₂·QI + u |
+| No Python | `lwage ~ educ` | `lwage ~ educ + IQ` |
+| Onde está o QI | escondido dentro do u, junto com tudo que não medimos | fora do u, com coeficiente próprio (β₂) |
+| β₁ estimado | 0,0598 | 0,0391 |
+| Que comparação β₁ faz | pessoas com mais e menos estudo, sejam quais forem os QIs. Como quem estuda mais tem, em média, QI maior, mistura as duas coisas | pessoas com o **mesmo QI** e estudo diferente |
+
+Um exemplo: duas pessoas, com 12 e 16 anos de estudo. Pela regressão curta, a segunda ganha cerca de 4 × 6,0% = **24%** a mais, mas parte disso vem do QI provavelmente maior. Pela longa, se as duas têm QI 100, a segunda ganha cerca de 4 × 3,9% = **16%** a mais: o ganho atribuído só ao estudo.
+
+Como a conta "mantém o QI igual"? É a Lição 3.2 (parcializar): na regressão longa, o MQO tira da educação a parte prevista pelo QI e usa só o que sobra, ou seja, as diferenças de estudo entre pessoas de QI parecido.
+
 ### Lição 4.2: a fórmula do viés
 
 Por que o coeficiente mudou? Porque o QI (1) afeta o salário e (2) anda junto com a educação. O livro mostra que:
