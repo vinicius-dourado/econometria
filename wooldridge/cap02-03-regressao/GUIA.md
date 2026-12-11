@@ -102,7 +102,28 @@ Equação estimada: salário previsto = -0,90 + 0,54 * educ
 
 Cada ponto da figura é uma pessoa. A reta vermelha é a de MQO. Ela passa pelo meio da nuvem e pelo ponto preto, o ponto das médias (12,56 anos; US$ 5,90).
 
-**Cuidado com a palavra "efeito".** A inclinação diz que pessoas com mais estudo ganham mais. Ela só mede o efeito *causal* do estudo se o erro u não tiver relação com x (hipótese RLS.4, seção 5). Aqui, a habilidade está em u e provavelmente anda junto com a educação. A seção 4 mostra o tamanho desse problema.
+### Cuidado com a palavra "efeito": o que quer dizer "u não ter relação com x"
+
+A inclinação diz que pessoas com mais estudo ganham mais. Isso não garante que *estudar* faça a pessoa ganhar mais. Para entender a diferença, olhe de novo para o u.
+
+**O que é o u.** Na fórmula salário = β₀ + β₁·educ + u, o u é uma "caixa" com tudo que afeta o salário e não é educação: habilidade, esforço, contatos da família, sorte, a cidade onde a pessoa mora. Nós não vemos o que está dentro dessa caixa.
+
+**O que a regressão faz.** Ela compara pessoas com pouco estudo e pessoas com muito estudo, e atribui a diferença de salário à educação. Essa comparação só é justa se os dois grupos forem parecidos em todo o resto, ou seja, no que está dentro do u.
+
+**Quando dá errado.** Imagine um mundo em que estudar não aumenta o salário em nada. Mesmo assim, as pessoas mais habilidosas tendem a estudar mais (acham a escola mais fácil) e também a ganhar mais (por serem habilidosas). Quem tem 16 anos de estudo ganha mais do que quem tem 8, mas não por causa do estudo: esse grupo tem, em média, mais habilidade. A regressão encontra uma inclinação positiva e dá o crédito à educação, quando ele é da habilidade.
+
+É isso que quer dizer "u tem relação com x": o que está escondido no erro (habilidade) muda junto com a variável estudada (educação). Quando isso acontece, a inclinação mistura o efeito da educação com o efeito do que veio junto com ela.
+
+**Quando dá certo.** Agora imagine que os anos de estudo fossem decididos no cara ou coroa. Quem estudou 16 anos e quem estudou 8 teriam, em média, a mesma habilidade, a mesma família e a mesma sorte, porque a moeda não escolhe pessoas habilidosas. O u não teria relação com x, e a diferença de salário seria só da educação. Por isso experimentos com sorteio são o padrão-ouro.
+
+| Situação | Quem tem mais estudo também tem... | A inclinação mede |
+|---|---|---|
+| Estudo decidido por sorteio | a mesma habilidade média que os outros | só o efeito da educação |
+| Estudo escolhido pelas pessoas | mais habilidade, em média | efeito da educação + efeito da habilidade que veio junto |
+
+O livro escreve essa condição como E(u | x) = 0: "a média do u é a mesma para qualquer valor de x". É a **hipótese RLS.4** (seção 5). Ela nunca pode ser conferida nos dados, porque não vemos o u; só dá para argumentar sobre ela.
+
+**Nos números deste guia.** Na Lição 4.1, sem levar em conta o QI, cada ano de estudo parece valer 6,0% de salário. Comparando pessoas com o mesmo QI, vale 3,9%. Os 2,1 pontos de diferença eram habilidade "disfarçada" de educação: o QI estava dentro do u e andava junto com a educação. A seção 4 mostra como medir o tamanho desse problema.
 
 ### Lição 2.3: valores previstos e resíduos
 
