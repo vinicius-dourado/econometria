@@ -1,6 +1,6 @@
 # Wooldridge, capítulos 2 e 3: regressão simples e múltipla
 
-Primeira etapa da trilha de estudo do laboratório. Cobre os capítulos 2 e 3 de Jeffrey Wooldridge, *Introdução à Econometria: Uma Abordagem Moderna* (7ª edição, tradução da Cengage).
+Segunda etapa da trilha de estudo do laboratório, depois do [capítulo 1](../cap01-introducao). Cobre os capítulos 2 e 3 de Jeffrey Wooldridge, *Introdução à Econometria: Uma Abordagem Moderna* (7ª edição, tradução da Cengage).
 
 **Comece pelo [GUIA.md](GUIA.md)**: ele explica cada termo e cada número, na ordem do livro.
 
