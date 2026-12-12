@@ -6,19 +6,23 @@
 Montando o painel deputado × ano
 ==============================================================================
 Votações: 11464 linhas deputado × ano × governo, 1758 deputados
-Empenhos de emendas individuais ligados a um deputado: 79,9% do valor (o resto é sobretudo de senadores, que não estão na Câmara, e de nomes ambíguos)
+Empenhado RP-6 (SIGA) ligado a um deputado federal: 81,0% (o resto é de senadores)
 Painel gravado em dados/painel_deputado_ano.parquet: 11464 linhas
-                 count      mean     min       max
-ano            11464.0  2016.537  2007.0  2026.000
-n_votos        11464.0   123.558     1.0   595.000
-apoio_gov      11464.0     0.776     0.0     1.000
-n_div          11464.0    21.020     0.0   412.000
-apoio_div       8224.0     0.135     0.0     1.000
-na_base        11464.0     0.508     0.0     1.000
-lider          11464.0     0.059     0.0     1.000
-pres_comissao  11464.0     0.061     0.0     1.000
-emendas_mi      7117.0     5.697     0.0    40.252
-autor_ligado    7117.0     0.970     0.0     1.000
+                 count      mean      min       max
+ano            11464.0  2016.537  2007.00  2026.000
+n_votos        11464.0   123.558     1.00   595.000
+apoio_gov      11464.0     0.776     0.00     1.000
+n_div          11464.0    21.020     0.00   412.000
+apoio_div       8224.0     0.135     0.00     1.000
+na_base        11464.0     0.508     0.00     1.000
+lider          11464.0     0.059     0.00     1.000
+pres_comissao  11464.0     0.061     0.00     1.000
+autorizado_mi   7117.0    18.496     0.00    40.252
+emendas_mi      7117.0    16.988     0.00    40.290
+pago_mi         7117.0    15.262     0.00    40.252
+apoios_rp8      2245.0     3.795     0.00    15.000
+apoios_rp9      1637.0     0.927     0.00    31.000
+exec_emp        5839.0     0.899     0.11     1.002
 
 
 ######## 01_apoio_antes_depois.py ########
@@ -86,194 +90,216 @@ Figura gravada em resultados/fig1_apoio_por_ano.png
 
 
 ######## 02_emendas_e_apoio.py ########
-Amostra: 6568 deputado × ano, 1100 deputados, 2015-2026
+Amostra: 5569 deputado × ano com emenda autorizada, 1071 deputados
 
 ==============================================================================
-2.1 Regressão simples: apoio_gov = b0 + b1·emendas_mi + u
+2.1 A cota é fixa? Autorizado e execução por deputado, por ano
+==============================================================================
+      autorizado_medio  autorizado_dp  frac_empenhada  frac_empenhada_dp  frac_paga  frac_paga_dp
+ano                                                                                              
+2015            16.324          0.014           0.438              0.062      0.363         0.089
+2016            15.351          0.134           0.801              0.083      0.691         0.127
+2017            15.350          0.706           0.788              0.047      0.692         0.101
+2018            14.802          0.672           0.963              0.057      0.857         0.109
+2019            15.420          0.007           0.955              0.068      0.868         0.110
+2020            15.940          0.004           0.975              0.042      0.880         0.104
+2021            16.280          0.002           0.976              0.044      0.923         0.085
+2022            18.401          0.000           0.981              0.040      0.949         0.080
+2023            32.103          0.001           0.988              0.028      0.963         0.058
+2024            37.872          0.000           0.985              0.045      0.948         0.084
+2025            37.274          0.029           0.986              0.035      0.921         0.101
+2026            40.247          0.027           0.911              0.093      0.676         0.202
+  -> Desde 2019 o autorizado é o mesmo para todos os deputados (desvio-padrão perto de zero; R$ 37,9 milhões em 2024). O governo não escolhe QUANTO cada um tem.
+  -> A fração empenhada sobe de 43,8% (2015) para mais de 95% a partir de 2018, com desvio-padrão de 3 a 7 pontos: quase todo mundo tem a cota inteira empenhada.
+  -> O que ainda varia é a fração PAGA dentro do ano (desvio-padrão de 6 a 20 pontos). É ela o x deste experimento.
+
+==============================================================================
+2.2 Regressão simples: apoio_gov = b0 + b1·frac_paga + u
 ==============================================================================
                                      simples
-Intercept                             0,7681
-emendas_mi                           -0,0010
-R²                                     0,000
-n                                       6568
-  -> b1 = -0,0010: cada R$ 1 milhão a mais empenhado nas emendas do deputado no ano anda junto com -0,10 p.p. de apoio ao governo. Para R$ 5 milhões (perto da média), -0,5 p.p.
-  -> R² = 0,000: as emendas, sozinhas, quase não explicam quem apoia o governo.
+Intercept                             0,6971
+exec_pag                              0,0816
+R²                                     0,004
+n                                       5569
+  -> b1 = 0,082: um deputado com 10 pontos percentuais a mais da cota paga no ano vota com o governo 0,8 p.p. a mais. Entre o que recebeu 70% e o que recebeu 100% da cota, 2,4 p.p.
+  -> R² = 0,004.
+  -> A inclinação de MQO é cov(x, y) ÷ var(x) (cap. 2). Com a fração EMPENHADA, cuja variância quase desaparece depois de 2018, não haveria o que comparar: um x que não varia não explica nada.
 
 ==============================================================================
-2.2 Forma funcional nível-log: apoio_gov = b0 + b1·log(emendas_mi) + u (só quem tem emenda > 0)
+2.3 Regressão múltipla: base, cargos e uma dummy por ano
 ==============================================================================
-                                   nível-log
-Intercept                             0,7567
-log_emendas                           0,0042
-R²                                     0,000
-n                                       5535
-  -> Em nível-log, b1/100 é a variação de y para 1% a mais de x: 10% a mais de emendas andam junto com 0,04 p.p. de apoio (b1 × 0,10).
+                                     simples + base e cargos           + ano
+exec_pag                              0,0816          0,1676          0,1961
+na_base                                               0,2264          0,2738
+lider                                                 0,0515          0,0452
+pres_comissao                                         0,0002          0,0025
+R²                                     0,004           0,196           0,280
+n                                       5569            5569            5569
+  -> Com base e cargos constantes, b1 vai de 0,082 para 0,168. Correlação entre frac_paga e na_base: -0,149.
+  -> Viés de variável omitida: na_base aumenta o apoio e anda contra a fração paga, então a regressão simples tinha viés para baixo (Tabela 3.2 do livro).
+  -> Dentro do mesmo ano (dummies de ano, prévia do cap. 7), b1 = 0,196: 10 pontos a mais da cota paga andam junto com 2,0 p.p. de apoio. Estar na base vale 27,4 p.p.
 
 ==============================================================================
-2.3 Regressão múltipla: mantendo base, liderança e comissão constantes
+2.4 Parcialização (Frisch-Waugh-Lovell)
 ==============================================================================
-                                     simples          + base        + cargos
-emendas_mi                           -0,0010         -0,0026         -0,0026
-na_base                                               0,2090          0,2112
-lider                                                                 0,0521
-pres_comissao                                                         0,0039
-R²                                     0,000           0,172           0,175
-n                                       6568            6568            6568
-  -> Com a base constante, o coeficiente das emendas passa de -0,0010 para -0,0026.
-  -> Correlação entre emendas e na_base: 0,085. Se ela é positiva e na_base aumenta o apoio, a regressão simples dá às emendas um pouco do efeito de estar na base (viés para cima); se negativa, o contrário.
+b1 da múltipla com ano (2.3):                 0,196051
+b1 de apoio_gov ~ resíduo de frac_paga:        0,196051
+  -> Iguais. A múltipla só usa a parte da fração paga que base, cargos e ano não explicam.
 
 ==============================================================================
-2.4 O problema do tempo: anos com mais emendas são anos de menos apoio?
+2.5 A relação mudou entre governos? A mesma regressão em cada um
 ==============================================================================
-      apoio_gov  emendas_mi
-ano                        
-2015      0.668       2.062
-2016      0.819       5.846
-2017      0.828       5.215
-2018      0.839       4.945
-2019      0.808       2.694
-2020      0.756       4.567
-2021      0.760       4.002
-2022      0.762       5.178
-2023      0.753       5.246
-2024      0.729       7.486
-2025      0.670      11.964
-2026      0.723      11.851
-  -> Correlação entre as médias anuais: -0,373. Em 2025 e 2026 o valor empenhado dobra (cota maior e carga mais completa dos dados) e o apoio ao governo Lula 3 cai. A regressão simples mistura a comparação entre deputados com essa comparação entre anos.
+                                       Temer       Bolsonaro          Lula 3
+exec_pag                              0,0660          0,3663          0,2287
+na_base                               0,2734          0,2541          0,2788
+lider                                 0,0709         -0,0260          0,1227
+pres_comissao                         0,0064         -0,0216          0,0206
+R²                                     0,400           0,096           0,310
+n                                       1767            1773            1756
+  -> Temer: 10 pontos a mais da cota paga, 0,7 p.p. de apoio; na base, 27,3 p.p.
+  -> Bolsonaro: 10 pontos a mais da cota paga, 3,7 p.p. de apoio; na base, 25,4 p.p.
+  -> Lula 3: 10 pontos a mais da cota paga, 2,3 p.p. de apoio; na base, 27,9 p.p.
+  -> Sem erros-padrão (cap. 4) não sabemos se as diferenças entre colunas são maiores que o ruído.
 
 ==============================================================================
-2.5 Comparando deputados dentro do mesmo ano (uma dummy por ano, prévia do cap. 7)
+2.6 A moeda discricionária: apoiar emenda de relator (2020-22) ou de comissão (2023-26)
 ==============================================================================
-                                    + cargos           + ano
-emendas_mi                           -0,0026          0,0014
-na_base                               0,2112          0,2731
-lider                                 0,0521          0,0457
-pres_comissao                         0,0039         -0,0009
-R²                                     0,175           0,281
-n                                       6568            6568
-  -> Dentro do mesmo ano, R$ 1 milhão a mais anda junto com 0,14 p.p. de apoio, com base, liderança e comissão constantes. Isto ainda é correlação: a direção pode ser a inversa (o governo paga quem já apoia), e falta a ideologia do deputado.
+                                RP-9 2020-22    RP-8 2023-26
+apoiou_rp9                            0,0557                
+apoiou_rp8                                            0,1789
+exec_pag                              0,3164          0,1188
+na_base                               0,2458          0,2443
+lider                                -0,0399          0,0953
+R²                                     0,107           0,385
+n                                       1529            1756
+  -> 27,3% dos deputados aparecem como apoiadores de alguma emenda de relator em 2020-22; 74,5%, de alguma emenda de comissão em 2023-26.
+  -> Com x binário, o coeficiente é a diferença média de apoio entre quem apoiou e quem não apoiou, com o resto constante: 5,6 p.p. no RP-9 (Bolsonaro) e 17,9 p.p. no RP-8 (Lula 3).
+  -> A lista de apoiadores do RP-9 só foi publicada depois da ordem do STF e é incompleta: quem não aparece pode ter recebido sem registro. Isso é erro de medida no x (cap. 9).
 
 ==============================================================================
-2.6 Parcialização (Frisch-Waugh-Lovell): o b1 da múltipla é uma regressão simples
+2.7 Quem não apoia emenda de comissão? Comparando dentro do mesmo partido
 ==============================================================================
-b1 da múltipla (2.5):                       0,001417
-b1 de apoio_gov ~ resíduo das emendas:       0,001417
-  -> Os dois são iguais. O resíduo é a parte das emendas que NÃO é explicada por base, cargos e ano. A múltipla usa só essa parte para estimar o efeito: é isso que 'manter o resto constante' quer dizer.
-
-==============================================================================
-2.7 Só nas votações em que partido e governo divergem (apoio_div)
-==============================================================================
-                                   apoio_div
-emendas_mi                            0,0023
-na_base                               0,0089
-lider                                -0,0577
-pres_comissao                        -0,0096
-R²                                     0,052
-n                                       3477
-  -> Na votação divergente, seguir o governo é desobedecer o partido. Média de apoio_div: 12,4%. Coeficiente das emendas: 0,23 p.p. por R$ 1 milhão.
+                n  apoiou  apoio
+partido                         
+PSOL           43    0.09   0.85
+PL            326    0.41   0.36
+PSD           154    0.83   0.78
+UNIÃO         184    0.83   0.67
+REPUBLICANOS  144    0.84   0.78
+PSDB           53    0.85   0.73
+PDT            60    0.85   0.91
+MDB           137    0.85   0.76
+PODE           53    0.87   0.78
+PT            239    0.90   0.98
+PP            166    0.90   0.71
+PSB            52    0.92   0.92
+  -> No PL, principal partido de oposição, só 41,4% dos deputados apoiaram emenda de comissão (no PSOL, 9,3%); nos outros partidos grandes, de 83% a 92%. Quem não apoia é sobretudo a oposição, que vota contra o governo por outros motivos. na_base não capta isso inteiro (o PL nunca teve ministério, mas o União e o PP tiveram e votam bem menos com o governo).
+  -> Com uma dummy por partido, o coeficiente de apoiou_rp8 cai de 17,9 p.p. para 8,2 p.p.: boa parte da diferença era o partido.
 Figura gravada em resultados/fig2_parcializacao.png
 
 
 ######## 03_quem_recebe.py ########
 
 ==============================================================================
-3.1 A cota fixa iguala os deputados? Dispersão das emendas executadas por ano
+3.1 A desigualdade da fração paga entre deputados, por ano
 ==============================================================================
-       media     dp  coef_variacao
-ano                               
-2016   6.257  2.387          0.382
-2017   5.629  2.161          0.384
-2018   5.184  2.126          0.410
-2020   4.747  2.703          0.569
-2021   4.159  2.601          0.625
-2022   5.442  3.272          0.601
-2024   7.817  6.460          0.826
-2025  12.755  6.857          0.538
-2026  12.257  6.664          0.544
-  -> O coeficiente de variação (desvio-padrão ÷ média) mede a desigualdade entre deputados sem depender do nível. Se a cota impositiva igualasse a execução, ele deveria ser pequeno e estável.
-  -> Ele vai de 0,39 (média 2016-18) para 0,60 (2020-22) e 0,64 (2024-26). Parte disso pode ser a carga incompleta do detalhe dos empenhos, que não é igual entre anos.
+      media     dp  coef_variacao
+ano                              
+2015  0.363  0.089          0.245
+2016  0.691  0.127          0.184
+2017  0.692  0.101          0.146
+2018  0.857  0.109          0.127
+2019  0.868  0.110          0.127
+2020  0.880  0.104          0.119
+2021  0.923  0.085          0.092
+2022  0.949  0.080          0.084
+2023  0.963  0.058          0.060
+2024  0.948  0.084          0.088
+2025  0.921  0.101          0.109
+2026  0.676  0.202          0.299
+  -> Coeficiente de variação = desvio-padrão ÷ média. Ele compara a desigualdade entre anos com médias diferentes.
+  -> Ele cai de 0,15 (média 2016-18) para 0,10 (2020-22) e 0,09 (2023-25): com a impositividade amadurecendo, quase todos recebem quase tudo dentro do ano. 2026 ainda está em curso, por isso a fração paga é menor e mais desigual.
 
 ==============================================================================
-3.2 emendas_mi = b0 + b1·na_base + b2·lider + b3·pres_comissao + b4·apoio_gov + u, por período
+3.2 frac_paga = b0 + b1·na_base + b2·lider + b3·pres_comissao + b4·apoio_gov + dummies de ano + u
 ==============================================================================
-                             Dilma 2 / Temer       Bolsonaro          Lula 3
-Intercept                             5,0894          4,0776          7,0996
-na_base                               0,1787         -0,3114         -0,3940
-lider                                -0,2409          0,1222         -1,2182
-pres_comissao                         0,9579          0,6002          0,2758
-apoio_gov                             0,7341          0,5989          0,9055
-R²                                     0,039           0,031           0,086
-n                                       1856            1594            1549
-(cada modelo tem também uma dummy por ano, omitida da tabela)
-  -> Dilma 2 / Temer: estar na base o ano todo anda junto com R$ 0,18 mi; ser líder, R$ -0,24 mi; votar 100% com o governo em vez de 0%, R$ 0,73 mi.
-  -> Bolsonaro: estar na base o ano todo anda junto com R$ -0,31 mi; ser líder, R$ 0,12 mi; votar 100% com o governo em vez de 0%, R$ 0,60 mi.
-  -> Lula 3: estar na base o ano todo anda junto com R$ -0,39 mi; ser líder, R$ -1,22 mi; votar 100% com o governo em vez de 0%, R$ 0,91 mi.
-  -> Ler a coluna como 'para quem o governo executa mais'. Se a impositividade tirou do governo o controle da execução, esses coeficientes deveriam ser próximos de zero. Se o governo passou a negociar com outros (hipótese B) ou com os líderes (hipótese D), o padrão muda entre colunas.
-  -> Cuidado: o pagamento também depende da prefeitura (plano de trabalho, impedimento técnico) e da área (saúde paga fundo a fundo e rápido). Essas variáveis estão no 'tudo o mais'.
+                                       Temer       Bolsonaro          Lula 3
+na_base                               0,0074          0,0070         -0,0013
+lider                                 0,0010         -0,0044          0,0137
+pres_comissao                         0,0098          0,0073          0,0130
+apoio_gov                             0,0357          0,0463          0,0884
+R²                                     0,295           0,108           0,453
+n                                       1767            1529            1473
+  -> Temer: votar 100% com o governo em vez de 0% anda junto com 3,6 p.p. a mais da cota paga no ano; estar na base, 0,7 p.p.; ser líder, 0,1 p.p.
+  -> Bolsonaro: votar 100% com o governo em vez de 0% anda junto com 4,6 p.p. a mais da cota paga no ano; estar na base, 0,7 p.p.; ser líder, -0,4 p.p.
+  -> Lula 3: votar 100% com o governo em vez de 0% anda junto com 8,8 p.p. a mais da cota paga no ano; estar na base, -0,1 p.p.; ser líder, 1,4 p.p.
+  -> Cuidado com o Lula 3: sem 2026 (ano em curso, com o pagamento ainda acontecendo), o coeficiente de apoio_gov vira -0,3 p.p. e o R² cai para 0,024. O padrão da coluna vem quase todo de 2026: até a data da extração, quem vota com o governo tinha recebido uma fração maior da cota no ano eleitoral. Isso aponta para o canal do MOMENTO do pagamento (desenho 6-c.1), que a fração anual mal capta.
+  -> Se a impositividade tirou do governo o controle do ritmo, esses coeficientes deveriam encolher com o tempo.
+  -> O pagamento também depende da prefeitura (plano de trabalho, impedimento técnico) e da área (saúde paga fundo a fundo e rápido): são variáveis do 'tudo o mais' que não estão no modelo.
 
 ==============================================================================
-3.3 Quanto a política explica? R² de cada período
+3.3 Quem entra nas moedas discricionárias? y binário: apoiou alguma emenda de relator ou de comissão
 ==============================================================================
-Dilma 2 / Temer  R² = 0,039  n = 1856
-Bolsonaro        R² = 0,031  n = 1594
-Lula 3           R² = 0,086  n = 1549
-  -> O R² inclui as dummies de ano, que só tiram diferenças de nível entre anos. Um R² baixo quer dizer que base, liderança e voto explicam pouco da diferença de execução entre deputados.
+                              RP-9 (2020-22)  RP-8 (2023-26)
+Intercept                             0,0914         -0,0914
+na_base                               0,0956          0,0099
+lider                                 0,1241          0,1255
+pres_comissao                         0,1130          0,0744
+apoio_gov                             0,1835          0,6161
+R²                                     0,044           0,233
+n                                       1624            2178
+  -> Com y binário (0 ou 1), a regressão de MQO é o 'modelo de probabilidade linear' (cap. 7): cada coeficiente é a mudança na PROBABILIDADE de o deputado aparecer como apoiador.
+  -> RP-9: ser líder muda a probabilidade em 12,4 p.p.; presidir comissão, 11,3 p.p.; estar na base, 9,6 p.p.; votar 100% com o governo em vez de 0%, 18,4 p.p.
+  -> RP-8: ser líder muda a probabilidade em 12,6 p.p.; presidir comissão, 7,4 p.p.; estar na base, 1,0 p.p.; votar 100% com o governo em vez de 0%, 61,6 p.p.
+  -> Hipótese D (líderes): se a moeda discricionária passa pelos caciques, lider e pres_comissao têm de pesar. Hipótese B (com quem negocia): compare o peso de na_base e de apoio_gov entre RP-9 e RP-8.
+
+==============================================================================
+3.4 Quanto a política explica? R² de cada modelo
+==============================================================================
+Temer        R² = 0,295  n = 1767
+Bolsonaro    R² = 0,108  n = 1529
+Lula 3       R² = 0,453  n = 1473
+RP-9         R² = 0,044  n = 1624
+RP-8         R² = 0,233  n = 2178
+  -> O R² inclui as dummies de ano. Um R² baixo quer dizer que base, cargos e voto explicam pouco de quem recebe mais.
 Figura gravada em resultados/fig3_dispersao_emendas.png
 
 
 ######## 04_outras_moedas.py ########
 
 ==============================================================================
-4.1 Quanto foi empenhado em cada moeda (R$ bilhões correntes)
+4.1 Empenhado por tipo de emenda (R$ bilhões correntes, SIGA Brasil)
 ==============================================================================
-      individual  bancada  rp8_autorizado  rp8_empenhado          gabinete  prop_v1
-ano                                                                                
-2015        1.85     0.00             NaN            NaN         Dilma 2-1    77.38
-2016        3.70     0.00             NaN            NaN           Temer-1    85.08
-2017        3.35     2.26             NaN            NaN           Temer-2    73.28
-2018        3.08     1.35             NaN            NaN           Temer-3    65.70
-2019        3.51     2.37             NaN            NaN       Bolsonaro-1    12.40
-2020        2.81     3.62            0.64           0.58       Bolsonaro-3     0.00
-2021        2.49     2.67             NaN            NaN       Bolsonaro-5     8.28
-2022        3.33     2.47            0.33           0.31       Bolsonaro-7    17.31
-2023        7.63     2.46            6.90           6.87          Lula 3-1    74.21
-2024        5.46     3.09           14.24          11.73  Lula 3-4 (ponte)    71.07
-2025        8.66     5.53           11.50          11.25          Lula 3-8    75.94
-2026        8.04     3.29           12.12           7.71         Lula 3-14    72.42
-  -> individual e bancada: empenhos com detalhe no Portal. Estão INCOMPLETOS (a carga do detalhe não terminou; ver emendas-parlamentares, docs/MODELO_DIMENSIONAL.md §8.3) e servem para ver a forma da série, não o total.
-  -> rp8: emendas de comissão no SIGA Brasil. O arquivo só traz anos de 2020 em diante, e 2020-2022 quase vazios. O RP-9 (relator, 2020-2022) não está em nenhuma base deste repositório: é a maior lacuna para a hipótese C.
-  -> O RP-8 autorizado salta de R$ 0,33 bi em 2022 para R$ 6,90 bi em 2023 e R$ 14,24 bi em 2024, logo depois que o STF derrubou o RP-9. É o padrão que a hipótese C prevê (a negociação migra para a moeda que continuou discricionária), mas sem o RP-9 medido não dá para dizer quanto do RP-9 virou RP-8.
+      individual (RP-6)  bancada (RP-7)  comissão (RP-8)  relator (RP-9)  total  discricionárias (RP-8 + RP-9)  % discricionárias          gabinete  prop_v1
+ano                                                                                                                                                         
+2015               3.43            0.00             0.00            0.00   3.43                           0.00               0.00         Dilma 2-1    77.38
+2016               7.27            0.00             0.00            0.00   7.27                           0.00               0.00           Temer-1    85.08
+2017               7.16            3.58             0.00            0.00  10.74                           0.00               0.00           Temer-2    73.28
+2018               8.46            2.85             0.00            0.00  11.31                           0.00               0.00           Temer-3    65.70
+2019               8.54            4.43             0.00            0.00  12.97                           0.00               0.00       Bolsonaro-1    12.40
+2020               9.23            5.86             0.58           19.74  35.41                          20.32               0.57       Bolsonaro-3     0.00
+2021               9.46            7.22             0.00           16.72  33.40                          16.72               0.50       Bolsonaro-5     8.28
+2022              10.72            5.79             0.31            8.64  25.46                           8.95               0.35       Bolsonaro-7    17.31
+2023              20.89            7.62             6.87            0.00  35.38                           6.87               0.19          Lula 3-1    74.21
+2024              24.69            8.48            11.73            0.00  44.90                          11.73               0.26  Lula 3-4 (ponte)    71.07
+2025              24.28           11.55            11.25            0.00  47.08                          11.25               0.24          Lula 3-8    75.94
+2026              24.14            7.74            10.11            0.00  41.99                          10.11               0.24         Lula 3-14    72.42
+  -> Valores nominais, sem descontar a inflação; servem para ver a composição em cada ano.
+  -> O RP-9 aparece de 2020 a 2022: R$ 19,7 bi em 2020, mais do que o dobro das individuais (9,2 bi). As discricionárias foram 57,4% do empenhado em emendas em 2020.
+  -> Com o fim do RP-9 (STF, dez./2022), o RP-8 sobe de R$ 0,31 bi (2022) para R$ 6,9 bi (2023) e R$ 11,7 bi (2024). A fatia discricionária cai para 19,4% em 2023 e fica perto de 24,7% depois: a moeda migrou, mas não por inteiro, porque a EC 126/2022 mandou metade do antigo RP-9 para as individuais.
+  -> As individuais dobram em 2023 (R$ 10,7 → 20,9 bi). Mais dinheiro passou para a moeda impositiva, que o governo não controla.
+  -> Os anos Bolsonaro juntam proporcionalidade das pastas perto de zero e a maior fatia discricionária da série. É o padrão da hipótese C: sem pastas para os partidos, a coalizão foi paga com outra moeda.
 
 ==============================================================================
-4.2 Pastas: proporcionalidade do gabinete e apoio médio por ano (2007-2026)
+4.2 Regressões anuais: apoio médio contra pastas (2007-2026) e contra a fatia discricionária (2015-2026)
 ==============================================================================
-      apoio_gov          gabinete  prop_v1
-ano                                       
-2007      0.816          Lula 2-2   83.266
-2008      0.837          Lula 2-2   83.266
-2009      0.820          Lula 2-2   83.266
-2010      0.837          Lula 2-4   81.878
-2011      0.832         Dilma 1-1   83.401
-2012      0.779         Dilma 1-3   81.817
-2013      0.755         Dilma 1-4   79.007
-2014      0.710         Dilma 1-5   78.938
-2015      0.669         Dilma 2-1   77.385
-2016      0.820           Temer-1   85.075
-2017      0.829           Temer-2   73.277
-2018      0.838           Temer-3   65.704
-2019      0.809       Bolsonaro-1   12.403
-2020      0.758       Bolsonaro-3    0.000
-2021      0.762       Bolsonaro-5    8.281
-2022      0.764       Bolsonaro-7   17.314
-2023      0.754          Lula 3-1   74.214
-2024      0.729  Lula 3-4 (ponte)   71.069
-2025      0.672          Lula 3-8   75.935
-2026      0.724         Lula 3-14   72.416
-                                       anual
-Intercept                             0,7659
-prop_v1                               0,0002
-R²                                     0,006
-n                                         20
-  -> b1 = 0,0002: 10 pontos a mais no índice de proporcionalidade andam junto com 0,2 p.p. de apoio médio no ano. R² = 0,006.
-  -> Com n = 20 anos, um ou dois anos atípicos (2015, a crise de Dilma; 2019, Bolsonaro sem coalizão) mudam muito a reta. E os anos não são independentes entre si (série temporal, caps. 10-12). Este número é um ponto de partida, não um resultado.
+                                      pastas discricionárias         as duas
+Intercept                             0,7659          0,7775          0,8529
+prop_v1                               0,0002                         -0,0010
+frac_discr                                           -0,0858         -0,1894
+R²                                     0,006           0,096           0,312
+n                                         20              12              12
+  -> Pastas: 10 pontos a mais no índice andam junto com 0,2 p.p. de apoio médio no ano (R² = 0,006, n = 20).
+  -> Discricionárias: 10 pontos percentuais a mais de RP-8 + RP-9 no total de emendas andam junto com -0,9 p.p. de apoio (R² = 0,096, n = 12).
+  -> Juntas (n = 12): pastas -0,0010, discricionárias -0,189. Com tão poucos anos, um ano atípico (2015, a crise de Dilma) move a reta, e os anos não são independentes entre si (série temporal, caps. 10 a 12). São pontos de partida, não resultados.
 Figura gravada em resultados/fig4_moedas.png

@@ -7,3 +7,6 @@ pyfixest
 pyreadstat
 matplotlib
 wooldridge
+pyarrow
+duckdb
+gcsfs

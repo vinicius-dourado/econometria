@@ -1,8 +1,9 @@
-"""Experimento 2 (hipóteses A e B): deputados com mais emendas executadas votam mais com o governo?
+"""Experimento 2 (hipóteses A, B e C): deputados com mais emendas pagas votam mais com o governo?
 
-Ferramentas: regressão simples em nível e em log (cap. 2), regressão múltipla, viés de variável
-omitida e a "parcialização" (teorema de Frisch-Waugh-Lovell, cap. 3).
-Unidade: deputado × ano, 2015 a 2026, só deputados com código de autor ligado.
+Ferramentas: regressão simples (cap. 2), a variância de x na fórmula da inclinação, regressão
+múltipla, viés de variável omitida, parcialização (Frisch-Waugh-Lovell) e uma variável binária
+como x (cap. 3).
+Unidade: deputado × ano, 2015 a 2026. Emendas pelo SIGA Brasil, via gold do emendas-parlamentares.
 """
 import matplotlib.pyplot as plt
 import numpy as np
@@ -10,74 +11,104 @@ import numpy as np
 import comum
 from comum import br, leia, pct, pp, titulo
 
+CONTROLES = "na_base + lider + pres_comissao"
+GOVERNOS = {"Temer": (2016, 2018), "Bolsonaro": (2019, 2022), "Lula 3": (2023, 2026)}
+
 
 def main():
     d = comum.carregar_painel()
-    d = d[(d["ano"] >= comum.ANO_EC86) & (d["n_votos"] >= comum.MIN_VOTOS_ANO) & (d["autor_ligado"] == 1)].copy()
-    print(f"Amostra: {len(d)} deputado × ano, {d['deputado_id'].nunique()} deputados, 2015-2026")
+    d = d[(d["ano"] >= comum.ANO_EC86) & (d["n_votos"] >= comum.MIN_VOTOS_ANO) & (d["autorizado_mi"] > 0)].copy()
+    d["exec_pag"] = d["pago_mi"] / d["autorizado_mi"]
+    print(f"Amostra: {len(d)} deputado × ano com emenda autorizada, {d['deputado_id'].nunique()} deputados")
 
-    titulo("2.1 Regressão simples: apoio_gov = b0 + b1·emendas_mi + u")
-    s = comum.mqo("apoio_gov ~ emendas_mi", d)
-    print(comum.tabela_coef({"simples": s}, ["Intercept", "emendas_mi"]))
-    b1 = s.params["emendas_mi"]
-    leia(f"b1 = {br(b1, 4)}: cada R$ 1 milhão a mais empenhado nas emendas do deputado no ano anda junto com "
-         f"{pp(b1, 2)} de apoio ao governo. Para R$ 5 milhões (perto da média), {pp(5 * b1, 1)}.")
-    leia(f"R² = {br(s.rsquared)}: as emendas, sozinhas, quase não explicam quem apoia o governo.")
+    titulo("2.1 A cota é fixa? Autorizado e execução por deputado, por ano")
+    t = d.groupby("ano").agg(autorizado_medio=("autorizado_mi", "mean"), autorizado_dp=("autorizado_mi", "std"),
+                             frac_empenhada=("exec_emp", "mean"), frac_empenhada_dp=("exec_emp", "std"),
+                             frac_paga=("exec_pag", "mean"), frac_paga_dp=("exec_pag", "std"))
+    print(t.round(3).to_string())
+    leia(f"Desde 2019 o autorizado é o mesmo para todos os deputados (desvio-padrão perto de zero; "
+         f"R$ {br(t.loc[2024, 'autorizado_medio'], 1)} milhões em 2024). O governo não escolhe QUANTO cada um tem.")
+    leia(f"A fração empenhada sobe de {pct(t.loc[2015, 'frac_empenhada'])} (2015) para mais de 95% a partir de 2018, "
+         f"com desvio-padrão de 3 a 7 pontos: quase todo mundo tem a cota inteira empenhada.")
+    leia("O que ainda varia é a fração PAGA dentro do ano (desvio-padrão de 6 a 20 pontos). É ela o x deste experimento.")
 
-    titulo("2.2 Forma funcional nível-log: apoio_gov = b0 + b1·log(emendas_mi) + u (só quem tem emenda > 0)")
-    d1 = d[d["emendas_mi"] > 0].copy()
-    d1["log_emendas"] = np.log(d1["emendas_mi"])
-    sl = comum.mqo("apoio_gov ~ log_emendas", d1)
-    print(comum.tabela_coef({"nível-log": sl}, ["Intercept", "log_emendas"]))
-    leia(f"Em nível-log, b1/100 é a variação de y para 1% a mais de x: 10% a mais de emendas andam junto com "
-         f"{pp(sl.params['log_emendas'] * 0.10, 2)} de apoio (b1 × 0,10).")
+    titulo("2.2 Regressão simples: apoio_gov = b0 + b1·frac_paga + u")
+    s = comum.mqo("apoio_gov ~ exec_pag", d)
+    print(comum.tabela_coef({"simples": s}, ["Intercept", "exec_pag"]))
+    b1 = s.params["exec_pag"]
+    leia(f"b1 = {br(b1)}: um deputado com 10 pontos percentuais a mais da cota paga no ano vota com o governo "
+         f"{pp(b1 * 0.10)} a mais. Entre o que recebeu 70% e o que recebeu 100% da cota, {pp(b1 * 0.30)}.")
+    leia(f"R² = {br(s.rsquared)}.")
+    leia(f"A inclinação de MQO é cov(x, y) ÷ var(x) (cap. 2). Com a fração EMPENHADA, cuja variância quase "
+         "desaparece depois de 2018, não haveria o que comparar: um x que não varia não explica nada.")
 
-    titulo("2.3 Regressão múltipla: mantendo base, liderança e comissão constantes")
-    m1 = comum.mqo("apoio_gov ~ emendas_mi + na_base", d)
-    m2 = comum.mqo("apoio_gov ~ emendas_mi + na_base + lider + pres_comissao", d)
-    termos = ["emendas_mi", "na_base", "lider", "pres_comissao"]
-    print(comum.tabela_coef({"simples": s, "+ base": m1, "+ cargos": m2}, termos))
-    leia(f"Com a base constante, o coeficiente das emendas passa de {br(b1, 4)} para {br(m1.params['emendas_mi'], 4)}.")
-    corr = d[["emendas_mi", "na_base"]].corr().iloc[0, 1]
-    leia(f"Correlação entre emendas e na_base: {br(corr)}. Se ela é positiva e na_base aumenta o apoio, a "
-         "regressão simples dá às emendas um pouco do efeito de estar na base (viés para cima); se negativa, o contrário.")
+    titulo("2.3 Regressão múltipla: base, cargos e uma dummy por ano")
+    m1 = comum.mqo(f"apoio_gov ~ exec_pag + {CONTROLES}", d)
+    m2 = comum.mqo(f"apoio_gov ~ exec_pag + {CONTROLES} + C(ano)", d)
+    termos = ["exec_pag", "na_base", "lider", "pres_comissao"]
+    print(comum.tabela_coef({"simples": s, "+ base e cargos": m1, "+ ano": m2}, termos))
+    c = d[["exec_pag", "na_base"]].corr().iloc[0, 1]
+    leia(f"Com base e cargos constantes, b1 vai de {br(b1)} para {br(m1.params['exec_pag'])}. Correlação entre "
+         f"frac_paga e na_base: {br(c)}.")
+    leia("Viés de variável omitida: na_base aumenta o apoio e anda " + ("contra" if c < 0 else "junto com") +
+         " a fração paga, então a regressão simples tinha viés " + ("para baixo" if c < 0 else "para cima") +
+         " (Tabela 3.2 do livro).")
+    leia(f"Dentro do mesmo ano (dummies de ano, prévia do cap. 7), b1 = {br(m2.params['exec_pag'])}: 10 pontos a "
+         f"mais da cota paga andam junto com {pp(m2.params['exec_pag'] * 0.10)} de apoio. Estar na base vale "
+         f"{pp(m2.params['na_base'])}.")
 
-    titulo("2.4 O problema do tempo: anos com mais emendas são anos de menos apoio?")
-    a = d.groupby("ano")[["apoio_gov", "emendas_mi"]].mean()
-    print(a.round(3).to_string())
-    leia(f"Correlação entre as médias anuais: {br(a.corr().iloc[0, 1])}. Em 2025 e 2026 o valor empenhado "
-         "dobra (cota maior e carga mais completa dos dados) e o apoio ao governo Lula 3 cai. A regressão "
-         "simples mistura a comparação entre deputados com essa comparação entre anos.")
+    titulo("2.4 Parcialização (Frisch-Waugh-Lovell)")
+    r = comum.mqo(f"exec_pag ~ {CONTROLES} + C(ano)", d)
+    d["exec_resid"] = r.resid
+    fwl = comum.mqo("apoio_gov ~ exec_resid", d)
+    print(f"b1 da múltipla com ano (2.3):                 {br(m2.params['exec_pag'], 6)}")
+    print(f"b1 de apoio_gov ~ resíduo de frac_paga:        {br(fwl.params['exec_resid'], 6)}")
+    leia("Iguais. A múltipla só usa a parte da fração paga que base, cargos e ano não explicam.")
 
-    titulo("2.5 Comparando deputados dentro do mesmo ano (uma dummy por ano, prévia do cap. 7)")
-    m3 = comum.mqo("apoio_gov ~ emendas_mi + na_base + lider + pres_comissao + C(ano)", d)
-    print(comum.tabela_coef({"+ cargos": m2, "+ ano": m3}, termos))
-    b3 = m3.params["emendas_mi"]
-    leia(f"Dentro do mesmo ano, R$ 1 milhão a mais anda junto com {pp(b3, 2)} de apoio, com base, liderança e "
-         "comissão constantes. Isto ainda é correlação: a direção pode ser a inversa (o governo paga quem "
-         "já apoia), e falta a ideologia do deputado.")
+    titulo("2.5 A relação mudou entre governos? A mesma regressão em cada um")
+    mods = {g: comum.mqo(f"apoio_gov ~ exec_pag + {CONTROLES} + C(ano)", d[d["ano"].between(a, b)])
+            for g, (a, b) in GOVERNOS.items()}
+    print(comum.tabela_coef(mods, termos))
+    for g, m in mods.items():
+        leia(f"{g}: 10 pontos a mais da cota paga, {pp(m.params['exec_pag'] * 0.10)} de apoio; "
+             f"na base, {pp(m.params['na_base'])}.")
+    leia("Sem erros-padrão (cap. 4) não sabemos se as diferenças entre colunas são maiores que o ruído.")
 
-    titulo("2.6 Parcialização (Frisch-Waugh-Lovell): o b1 da múltipla é uma regressão simples")
-    r = comum.mqo("emendas_mi ~ na_base + lider + pres_comissao + C(ano)", d)
-    d["emendas_resid"] = r.resid
-    fwl = comum.mqo("apoio_gov ~ emendas_resid", d)
-    print(f"b1 da múltipla (2.5):                       {br(b3, 6)}")
-    print(f"b1 de apoio_gov ~ resíduo das emendas:       {br(fwl.params['emendas_resid'], 6)}")
-    leia("Os dois são iguais. O resíduo é a parte das emendas que NÃO é explicada por base, cargos e ano. A "
-         "múltipla usa só essa parte para estimar o efeito: é isso que 'manter o resto constante' quer dizer.")
+    titulo("2.6 A moeda discricionária: apoiar emenda de relator (2020-22) ou de comissão (2023-26)")
+    d9 = d[d["ano"].between(*comum.ANOS_RP9)].copy()
+    d9["apoiou_rp9"] = (d9["apoios_rp9"] > 0).astype(int)
+    d8 = d[d["ano"].between(2023, 2026)].copy()
+    d8["apoiou_rp8"] = (d8["apoios_rp8"] > 0).astype(int)
+    m9 = comum.mqo(f"apoio_gov ~ apoiou_rp9 + exec_pag + {CONTROLES} + C(ano)", d9)
+    m8 = comum.mqo(f"apoio_gov ~ apoiou_rp8 + exec_pag + {CONTROLES} + C(ano)", d8)
+    print(comum.tabela_coef({"RP-9 2020-22": m9, "RP-8 2023-26": m8},
+                            ["apoiou_rp9", "apoiou_rp8", "exec_pag", "na_base", "lider"]))
+    leia(f"{pct(d9['apoiou_rp9'].mean())} dos deputados aparecem como apoiadores de alguma emenda de relator em "
+         f"2020-22; {pct(d8['apoiou_rp8'].mean())}, de alguma emenda de comissão em 2023-26.")
+    leia(f"Com x binário, o coeficiente é a diferença média de apoio entre quem apoiou e quem não apoiou, com o "
+         f"resto constante: {pp(m9.params['apoiou_rp9'])} no RP-9 (Bolsonaro) e {pp(m8.params['apoiou_rp8'])} "
+         "no RP-8 (Lula 3).")
+    leia("A lista de apoiadores do RP-9 só foi publicada depois da ordem do STF e é incompleta: quem não aparece "
+         "pode ter recebido sem registro. Isso é erro de medida no x (cap. 9).")
 
-    titulo("2.7 Só nas votações em que partido e governo divergem (apoio_div)")
-    dd = d[d["n_div"] >= comum.MIN_VOTOS_ANO // 2]
-    m4 = comum.mqo("apoio_div ~ emendas_mi + na_base + lider + pres_comissao + C(ano)", dd)
-    print(comum.tabela_coef({"apoio_div": m4}, termos))
-    leia(f"Na votação divergente, seguir o governo é desobedecer o partido. Média de apoio_div: "
-         f"{pct(dd['apoio_div'].mean())}. Coeficiente das emendas: {pp(m4.params['emendas_mi'], 2)} por R$ 1 milhão.")
+    titulo("2.7 Quem não apoia emenda de comissão? Comparando dentro do mesmo partido")
+    p = d8.groupby("partido").agg(n=("apoiou_rp8", "size"), apoiou=("apoiou_rp8", "mean"), apoio=("apoio_gov", "mean"))
+    print(p[p["n"] >= 40].sort_values("apoiou").round(2).to_string())
+    m8p = comum.mqo(f"apoio_gov ~ apoiou_rp8 + exec_pag + {CONTROLES} + C(ano) + C(partido)", d8)
+    outros = p[(p["n"] >= 40) & ~p.index.isin(["PL", "PSOL"])]["apoiou"]
+    leia(f"No PL, principal partido de oposição, só {pct(p.loc['PL', 'apoiou'])} dos deputados apoiaram emenda de "
+         f"comissão (no PSOL, {pct(p.loc['PSOL', 'apoiou'])}); nos outros partidos grandes, de {pct(outros.min(), 0)} "
+         f"a {pct(outros.max(), 0)}. Quem não apoia é sobretudo a oposição, que vota "
+         "contra o governo por outros motivos. na_base não capta isso inteiro (o PL nunca teve ministério, mas o "
+         "União e o PP tiveram e votam bem menos com o governo).")
+    leia(f"Com uma dummy por partido, o coeficiente de apoiou_rp8 cai de {pp(m8.params['apoiou_rp8'])} para "
+         f"{pp(m8p.params['apoiou_rp8'])}: boa parte da diferença era o partido.")
 
     fig, ax = plt.subplots(figsize=(7, 4.5))
-    ax.scatter(d["emendas_resid"], d["apoio_gov"], s=4, alpha=0.25)
-    xs = np.linspace(d["emendas_resid"].min(), d["emendas_resid"].max(), 50)
-    ax.plot(xs, fwl.params["Intercept"] + fwl.params["emendas_resid"] * xs, color="tab:red")
-    ax.set_xlabel("emendas (R$ mi) depois de tirar base, cargos e ano (resíduo)")
+    ax.scatter(d["exec_resid"], d["apoio_gov"], s=4, alpha=0.25)
+    xs = np.linspace(d["exec_resid"].min(), d["exec_resid"].max(), 50)
+    ax.plot(xs, fwl.params["Intercept"] + fwl.params["exec_resid"] * xs, color="tab:red")
+    ax.set_xlabel("fração da cota paga, depois de tirar base, cargos e ano (resíduo)")
     ax.set_ylabel("apoio ao governo")
     ax.set_title("Parcialização: a inclinação é o b1 da regressão múltipla")
     fig.tight_layout()

@@ -40,8 +40,8 @@ Estudo guiado de *Introdução à Econometria* (7ª edição, tradução da Ceng
 
 ## Projeto de mestrado
 
-Aplicações dos métodos da trilha à pergunta do mestrado, com os dados de votações e emendas do repositório `chamberofdeputiesBrazil`.
+Aplicações dos métodos da trilha à pergunta do mestrado, com as votações do `chamberofdeputiesBrazil` e as emendas do gold do `emendas-parlamentares`.
 
 | Pasta | Capítulos usados | Conteúdo | Status |
 |---|---|---|---|
-| [projeto-mestrado/01-experimentos-caps-02-03](projeto-mestrado/01-experimentos-caps-02-03) | 2 e 3 | Apoio ao governo antes e depois da EC 86, emendas e apoio, quem recebe emendas, outras moedas ([guia](projeto-mestrado/01-experimentos-caps-02-03/GUIA.md)) | Exploratório |
+| [projeto-mestrado/01-experimentos-caps-02-03](projeto-mestrado/01-experimentos-caps-02-03) | 2 e 3 | Apoio ao governo antes e depois da EC 86, ritmo de pagamento das emendas e apoio, quem entra no RP-8/RP-9, outras moedas (dados do gold do emendas-parlamentares) ([guia](projeto-mestrado/01-experimentos-caps-02-03/GUIA.md)) | Exploratório |
