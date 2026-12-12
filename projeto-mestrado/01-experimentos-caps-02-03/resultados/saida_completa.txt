@@ -1,0 +1,279 @@
+
+
+######## 00_montar_painel.py ########
+
+==============================================================================
+Montando o painel deputado × ano
+==============================================================================
+Votações: 11464 linhas deputado × ano × governo, 1758 deputados
+Empenhos de emendas individuais ligados a um deputado: 79,9% do valor (o resto é sobretudo de senadores, que não estão na Câmara, e de nomes ambíguos)
+Painel gravado em dados/painel_deputado_ano.parquet: 11464 linhas
+                 count      mean     min       max
+ano            11464.0  2016.537  2007.0  2026.000
+n_votos        11464.0   123.558     1.0   595.000
+apoio_gov      11464.0     0.776     0.0     1.000
+n_div          11464.0    21.020     0.0   412.000
+apoio_div       8224.0     0.135     0.0     1.000
+na_base        11464.0     0.508     0.0     1.000
+lider          11464.0     0.059     0.0     1.000
+pres_comissao  11464.0     0.061     0.0     1.000
+emendas_mi      7117.0     5.697     0.0    40.252
+autor_ligado    7117.0     0.970     0.0     1.000
+
+
+######## 01_apoio_antes_depois.py ########
+
+==============================================================================
+1.1 Médias de apoio ao governo antes e depois da EC 86
+==============================================================================
+            mean  size
+pos_ec86              
+2007-2014  0.799  3907
+2015-2026  0.763  6742
+  -> Antes de 2015, o deputado médio votou com o governo em 79,9% das votações; depois, em 76,3%. A diferença bruta é -3,6 p.p.
+
+==============================================================================
+1.2 A mesma diferença como regressão simples: apoio_gov = b0 + b1·pos_ec86 + u
+==============================================================================
+                                     simples
+Intercept                             0,7989
+pos_ec86                             -0,0359
+R²                                     0,006
+n                                      10649
+  -> b0 = 0,799 é a média de antes (pos_ec86 = 0).
+  -> b1 = -0,036 é a diferença depois − antes: -3,6 p.p. Com x binário, a reta de MQO só liga duas médias.
+  -> R² = 0,006: o período explica 0,6% da variação do apoio entre deputados e anos. Quase toda a variação está dentro de cada período.
+
+==============================================================================
+1.3 Regressão múltipla: mantendo constante se o partido estava na base
+==============================================================================
+                                     simples        múltipla
+Intercept                             0,7989          0,6532
+pos_ec86                             -0,0359          0,0122
+na_base                                               0,2279
+R²                                     0,006           0,244
+n                                      10649           10649
+  -> na_base = 0,228: um deputado cujo partido tem ministério o ano todo (na_base = 1) vota com o governo 22,8 p.p. a mais do que um de partido fora do gabinete, no mesmo período.
+  -> Com a base constante, a diferença depois − antes vira 1,2 p.p. (era -3,6 p.p.).
+
+==============================================================================
+1.4 A fórmula do viés de variável omitida, conferida nos números
+==============================================================================
+b1 simples                          = -0,0359
+b1 múltipla                         = 0,0122
+b2 (na_base) × delta (na_base ~ pos) = 0,2279 × -0,2113 = -0,0481
+soma b1 múltipla + b2·delta          = -0,0359
+  -> delta = -0,211: depois de 2015, a fração média de votos com o partido na base caiu 21,1 p.p. (o governo Bolsonaro quase não teve partidos no ministério).
+  -> A regressão simples atribuía à EC 86 uma parte da queda que vem de haver menos deputados da base. Como b2 > 0 e delta < 0, o viés da simples é negativo: ela exagera a queda.
+
+==============================================================================
+1.5 O que a variável pos_ec86 realmente mistura: médias por governo
+==============================================================================
+                anos  apoio  na_base     n
+governo                                   
+Lula 3     2023-2026  0.720    0.553  2178
+Dilma 2    2015-2016  0.707    0.580   860
+Temer      2016-2018  0.840    0.599  1552
+Dilma 1    2011-2014  0.771    0.603  1947
+Bolsonaro  2019-2022  0.773    0.117  2152
+Lula 2     2007-2010  0.827    0.675  1960
+  -> Todo governo depois de 2015 está inteiro no 'depois', e todo governo antes, no 'antes'. Por isso não dá para separar a EC 86 da troca de governo: com uma dummy por governo, pos_ec86 seria uma combinação exata delas (colinearidade perfeita, hipótese RLM.3). O 'efeito' do período é, no máximo, uma descrição.
+
+==============================================================================
+1.6 Figura: apoio médio por ano, com os choques
+==============================================================================
+Figura gravada em resultados/fig1_apoio_por_ano.png
+
+
+######## 02_emendas_e_apoio.py ########
+Amostra: 6568 deputado × ano, 1100 deputados, 2015-2026
+
+==============================================================================
+2.1 Regressão simples: apoio_gov = b0 + b1·emendas_mi + u
+==============================================================================
+                                     simples
+Intercept                             0,7681
+emendas_mi                           -0,0010
+R²                                     0,000
+n                                       6568
+  -> b1 = -0,0010: cada R$ 1 milhão a mais empenhado nas emendas do deputado no ano anda junto com -0,10 p.p. de apoio ao governo. Para R$ 5 milhões (perto da média), -0,5 p.p.
+  -> R² = 0,000: as emendas, sozinhas, quase não explicam quem apoia o governo.
+
+==============================================================================
+2.2 Forma funcional nível-log: apoio_gov = b0 + b1·log(emendas_mi) + u (só quem tem emenda > 0)
+==============================================================================
+                                   nível-log
+Intercept                             0,7567
+log_emendas                           0,0042
+R²                                     0,000
+n                                       5535
+  -> Em nível-log, b1/100 é a variação de y para 1% a mais de x: 10% a mais de emendas andam junto com 0,04 p.p. de apoio (b1 × 0,10).
+
+==============================================================================
+2.3 Regressão múltipla: mantendo base, liderança e comissão constantes
+==============================================================================
+                                     simples          + base        + cargos
+emendas_mi                           -0,0010         -0,0026         -0,0026
+na_base                                               0,2090          0,2112
+lider                                                                 0,0521
+pres_comissao                                                         0,0039
+R²                                     0,000           0,172           0,175
+n                                       6568            6568            6568
+  -> Com a base constante, o coeficiente das emendas passa de -0,0010 para -0,0026.
+  -> Correlação entre emendas e na_base: 0,085. Se ela é positiva e na_base aumenta o apoio, a regressão simples dá às emendas um pouco do efeito de estar na base (viés para cima); se negativa, o contrário.
+
+==============================================================================
+2.4 O problema do tempo: anos com mais emendas são anos de menos apoio?
+==============================================================================
+      apoio_gov  emendas_mi
+ano                        
+2015      0.668       2.062
+2016      0.819       5.846
+2017      0.828       5.215
+2018      0.839       4.945
+2019      0.808       2.694
+2020      0.756       4.567
+2021      0.760       4.002
+2022      0.762       5.178
+2023      0.753       5.246
+2024      0.729       7.486
+2025      0.670      11.964
+2026      0.723      11.851
+  -> Correlação entre as médias anuais: -0,373. Em 2025 e 2026 o valor empenhado dobra (cota maior e carga mais completa dos dados) e o apoio ao governo Lula 3 cai. A regressão simples mistura a comparação entre deputados com essa comparação entre anos.
+
+==============================================================================
+2.5 Comparando deputados dentro do mesmo ano (uma dummy por ano, prévia do cap. 7)
+==============================================================================
+                                    + cargos           + ano
+emendas_mi                           -0,0026          0,0014
+na_base                               0,2112          0,2731
+lider                                 0,0521          0,0457
+pres_comissao                         0,0039         -0,0009
+R²                                     0,175           0,281
+n                                       6568            6568
+  -> Dentro do mesmo ano, R$ 1 milhão a mais anda junto com 0,14 p.p. de apoio, com base, liderança e comissão constantes. Isto ainda é correlação: a direção pode ser a inversa (o governo paga quem já apoia), e falta a ideologia do deputado.
+
+==============================================================================
+2.6 Parcialização (Frisch-Waugh-Lovell): o b1 da múltipla é uma regressão simples
+==============================================================================
+b1 da múltipla (2.5):                       0,001417
+b1 de apoio_gov ~ resíduo das emendas:       0,001417
+  -> Os dois são iguais. O resíduo é a parte das emendas que NÃO é explicada por base, cargos e ano. A múltipla usa só essa parte para estimar o efeito: é isso que 'manter o resto constante' quer dizer.
+
+==============================================================================
+2.7 Só nas votações em que partido e governo divergem (apoio_div)
+==============================================================================
+                                   apoio_div
+emendas_mi                            0,0023
+na_base                               0,0089
+lider                                -0,0577
+pres_comissao                        -0,0096
+R²                                     0,052
+n                                       3477
+  -> Na votação divergente, seguir o governo é desobedecer o partido. Média de apoio_div: 12,4%. Coeficiente das emendas: 0,23 p.p. por R$ 1 milhão.
+Figura gravada em resultados/fig2_parcializacao.png
+
+
+######## 03_quem_recebe.py ########
+
+==============================================================================
+3.1 A cota fixa iguala os deputados? Dispersão das emendas executadas por ano
+==============================================================================
+       media     dp  coef_variacao
+ano                               
+2016   6.257  2.387          0.382
+2017   5.629  2.161          0.384
+2018   5.184  2.126          0.410
+2020   4.747  2.703          0.569
+2021   4.159  2.601          0.625
+2022   5.442  3.272          0.601
+2024   7.817  6.460          0.826
+2025  12.755  6.857          0.538
+2026  12.257  6.664          0.544
+  -> O coeficiente de variação (desvio-padrão ÷ média) mede a desigualdade entre deputados sem depender do nível. Se a cota impositiva igualasse a execução, ele deveria ser pequeno e estável.
+  -> Ele vai de 0,39 (média 2016-18) para 0,60 (2020-22) e 0,64 (2024-26). Parte disso pode ser a carga incompleta do detalhe dos empenhos, que não é igual entre anos.
+
+==============================================================================
+3.2 emendas_mi = b0 + b1·na_base + b2·lider + b3·pres_comissao + b4·apoio_gov + u, por período
+==============================================================================
+                             Dilma 2 / Temer       Bolsonaro          Lula 3
+Intercept                             5,0894          4,0776          7,0996
+na_base                               0,1787         -0,3114         -0,3940
+lider                                -0,2409          0,1222         -1,2182
+pres_comissao                         0,9579          0,6002          0,2758
+apoio_gov                             0,7341          0,5989          0,9055
+R²                                     0,039           0,031           0,086
+n                                       1856            1594            1549
+(cada modelo tem também uma dummy por ano, omitida da tabela)
+  -> Dilma 2 / Temer: estar na base o ano todo anda junto com R$ 0,18 mi; ser líder, R$ -0,24 mi; votar 100% com o governo em vez de 0%, R$ 0,73 mi.
+  -> Bolsonaro: estar na base o ano todo anda junto com R$ -0,31 mi; ser líder, R$ 0,12 mi; votar 100% com o governo em vez de 0%, R$ 0,60 mi.
+  -> Lula 3: estar na base o ano todo anda junto com R$ -0,39 mi; ser líder, R$ -1,22 mi; votar 100% com o governo em vez de 0%, R$ 0,91 mi.
+  -> Ler a coluna como 'para quem o governo executa mais'. Se a impositividade tirou do governo o controle da execução, esses coeficientes deveriam ser próximos de zero. Se o governo passou a negociar com outros (hipótese B) ou com os líderes (hipótese D), o padrão muda entre colunas.
+  -> Cuidado: o pagamento também depende da prefeitura (plano de trabalho, impedimento técnico) e da área (saúde paga fundo a fundo e rápido). Essas variáveis estão no 'tudo o mais'.
+
+==============================================================================
+3.3 Quanto a política explica? R² de cada período
+==============================================================================
+Dilma 2 / Temer  R² = 0,039  n = 1856
+Bolsonaro        R² = 0,031  n = 1594
+Lula 3           R² = 0,086  n = 1549
+  -> O R² inclui as dummies de ano, que só tiram diferenças de nível entre anos. Um R² baixo quer dizer que base, liderança e voto explicam pouco da diferença de execução entre deputados.
+Figura gravada em resultados/fig3_dispersao_emendas.png
+
+
+######## 04_outras_moedas.py ########
+
+==============================================================================
+4.1 Quanto foi empenhado em cada moeda (R$ bilhões correntes)
+==============================================================================
+      individual  bancada  rp8_autorizado  rp8_empenhado          gabinete  prop_v1
+ano                                                                                
+2015        1.85     0.00             NaN            NaN         Dilma 2-1    77.38
+2016        3.70     0.00             NaN            NaN           Temer-1    85.08
+2017        3.35     2.26             NaN            NaN           Temer-2    73.28
+2018        3.08     1.35             NaN            NaN           Temer-3    65.70
+2019        3.51     2.37             NaN            NaN       Bolsonaro-1    12.40
+2020        2.81     3.62            0.64           0.58       Bolsonaro-3     0.00
+2021        2.49     2.67             NaN            NaN       Bolsonaro-5     8.28
+2022        3.33     2.47            0.33           0.31       Bolsonaro-7    17.31
+2023        7.63     2.46            6.90           6.87          Lula 3-1    74.21
+2024        5.46     3.09           14.24          11.73  Lula 3-4 (ponte)    71.07
+2025        8.66     5.53           11.50          11.25          Lula 3-8    75.94
+2026        8.04     3.29           12.12           7.71         Lula 3-14    72.42
+  -> individual e bancada: empenhos com detalhe no Portal. Estão INCOMPLETOS (a carga do detalhe não terminou; ver emendas-parlamentares, docs/MODELO_DIMENSIONAL.md §8.3) e servem para ver a forma da série, não o total.
+  -> rp8: emendas de comissão no SIGA Brasil. O arquivo só traz anos de 2020 em diante, e 2020-2022 quase vazios. O RP-9 (relator, 2020-2022) não está em nenhuma base deste repositório: é a maior lacuna para a hipótese C.
+  -> O RP-8 autorizado salta de R$ 0,33 bi em 2022 para R$ 6,90 bi em 2023 e R$ 14,24 bi em 2024, logo depois que o STF derrubou o RP-9. É o padrão que a hipótese C prevê (a negociação migra para a moeda que continuou discricionária), mas sem o RP-9 medido não dá para dizer quanto do RP-9 virou RP-8.
+
+==============================================================================
+4.2 Pastas: proporcionalidade do gabinete e apoio médio por ano (2007-2026)
+==============================================================================
+      apoio_gov          gabinete  prop_v1
+ano                                       
+2007      0.816          Lula 2-2   83.266
+2008      0.837          Lula 2-2   83.266
+2009      0.820          Lula 2-2   83.266
+2010      0.837          Lula 2-4   81.878
+2011      0.832         Dilma 1-1   83.401
+2012      0.779         Dilma 1-3   81.817
+2013      0.755         Dilma 1-4   79.007
+2014      0.710         Dilma 1-5   78.938
+2015      0.669         Dilma 2-1   77.385
+2016      0.820           Temer-1   85.075
+2017      0.829           Temer-2   73.277
+2018      0.838           Temer-3   65.704
+2019      0.809       Bolsonaro-1   12.403
+2020      0.758       Bolsonaro-3    0.000
+2021      0.762       Bolsonaro-5    8.281
+2022      0.764       Bolsonaro-7   17.314
+2023      0.754          Lula 3-1   74.214
+2024      0.729  Lula 3-4 (ponte)   71.069
+2025      0.672          Lula 3-8   75.935
+2026      0.724         Lula 3-14   72.416
+                                       anual
+Intercept                             0,7659
+prop_v1                               0,0002
+R²                                     0,006
+n                                         20
+  -> b1 = 0,0002: 10 pontos a mais no índice de proporcionalidade andam junto com 0,2 p.p. de apoio médio no ano. R² = 0,006.
+  -> Com n = 20 anos, um ou dois anos atípicos (2015, a crise de Dilma; 2019, Bolsonaro sem coalizão) mudam muito a reta. E os anos não são independentes entre si (série temporal, caps. 10-12). Este número é um ponto de partida, não um resultado.
+Figura gravada em resultados/fig4_moedas.png

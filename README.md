@@ -6,6 +6,7 @@ Repositório para replicar artigos científicos e exercícios do livro de Wooldr
 
 - `artigos/<autores-ano-tema>/`: uma pasta por artigo replicado.
 - `wooldridge/capNN-<tema>/`: uma pasta por etapa da trilha de estudo do livro de Wooldridge.
+- `projeto-mestrado/NN-<tema>/`: aplicações da trilha à pesquisa de mestrado (emendas parlamentares e gestão de coalizão).
 
 O laboratório é feito para quem está aprendendo econometria. Cada pasta tem:
 
@@ -36,3 +37,11 @@ Estudo guiado de *Introdução à Econometria* (7ª edição, tradução da Ceng
 |---|---|---|---|
 | [wooldridge/cap01-introducao](wooldridge/cap01-introducao) | 1 | O que é econometria, tipos de dados (corte transversal, série temporal, cortes agrupados, painel), causalidade e *ceteris paribus* ([guia](wooldridge/cap01-introducao/GUIA.md)) | Concluído |
 | [wooldridge/cap02-03-regressao](wooldridge/cap02-03-regressao) | 2 e 3 | Regressão simples e múltipla, MQO, R², logaritmos, viés de variável omitida ([guia](wooldridge/cap02-03-regressao/GUIA.md)) | Concluído |
+
+## Projeto de mestrado
+
+Aplicações dos métodos da trilha à pergunta do mestrado, com os dados de votações e emendas do repositório `chamberofdeputiesBrazil`.
+
+| Pasta | Capítulos usados | Conteúdo | Status |
+|---|---|---|---|
+| [projeto-mestrado/01-experimentos-caps-02-03](projeto-mestrado/01-experimentos-caps-02-03) | 2 e 3 | Apoio ao governo antes e depois da EC 86, emendas e apoio, quem recebe emendas, outras moedas ([guia](projeto-mestrado/01-experimentos-caps-02-03/GUIA.md)) | Exploratório |
