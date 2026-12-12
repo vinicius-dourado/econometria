@@ -1,8 +1,10 @@
 """Funções usadas por todos os experimentos desta pasta.
 
-Os dados vêm do repositório `chamberofdeputiesBrazil` (votações da Câmara, gabinetes e, em
-`dados/emendas/bronze`, os empenhos de emendas do Portal da Transparência). Clone-o ao lado deste
-repositório ou aponte a variável de ambiente CHAMBER_DIR para ele.
+Duas fontes:
+- votações, gabinetes e cargos: repositório `chamberofdeputiesBrazil`. Clone-o ao lado deste
+  repositório ou aponte a variável de ambiente CHAMBER_DIR para ele;
+- emendas: o gold do `emendas-parlamentares`, no bucket gs://dados-emendas-parlamentares/data/gold.
+  O acesso usa a conta de serviço só de leitura da variável GCS_SA_KEY_JSON (ou GOLD_DIR, uma cópia local).
 """
 import os
 import sys
@@ -38,6 +40,42 @@ def usar_chamber():
         sys.exit(f"Não achei o chamberofdeputiesBrazil em {CHAMBER}. Clone-o ou defina CHAMBER_DIR.")
     if str(CHAMBER) not in sys.path:
         sys.path.insert(0, str(CHAMBER))
+
+
+BUCKET_GOLD = os.environ.get("GOLD_BUCKET", "dados-emendas-parlamentares/data/gold")
+GOLD_LOCAL = Path(os.environ["GOLD_DIR"]) if os.environ.get("GOLD_DIR") else DADOS / "gold"
+
+
+def _credencial_gcs():
+    """Credencial da conta de serviço só de leitura, guardada na variável de ambiente GCS_SA_KEY_JSON
+    (o JSON inteiro). Sem ela, usa o login padrão do gcloud (ADC), se houver."""
+    import json
+    v = os.environ.get("GCS_SA_KEY_JSON", "").strip()
+    if not v:
+        return None
+    if v[:1] in "'\"" and v[-1:] == v[:1]:
+        v = v[1:-1]
+    return json.loads(v)
+
+
+def gold(tabela: str) -> pd.DataFrame:
+    """Lê uma tabela do gold do emendas-parlamentares (ex.: 'emendas/dim_emenda', 'dimensoes/deputado').
+
+    Usa a cópia local em dados/gold/ se existir; senão baixa do bucket e guarda a cópia. O gold não vai
+    para o Git (é dado do lake, regenerado pelo pipeline do emendas-parlamentares)."""
+    destino = GOLD_LOCAL / tabela
+    if not (destino.exists() and any(destino.glob("*.parquet"))):
+        import gcsfs
+        fs = gcsfs.GCSFileSystem(token=_credencial_gcs())
+        origem = f"{BUCKET_GOLD}/{tabela}"
+        arquivos = [origem + ".parquet"] if fs.exists(origem + ".parquet") else \
+            [f for f in fs.find(origem) if f.endswith(".parquet")]
+        if not arquivos:
+            sys.exit(f"Tabela {tabela} não encontrada em gs://{BUCKET_GOLD}")
+        destino.mkdir(parents=True, exist_ok=True)
+        for i, f in enumerate(arquivos):
+            fs.get(f, str(destino / f"{i}.parquet"))
+    return pd.concat([pd.read_parquet(f) for f in sorted(destino.glob("*.parquet"))], ignore_index=True)
 
 
 def carregar_painel() -> pd.DataFrame:

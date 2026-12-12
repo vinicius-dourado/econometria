@@ -17,10 +17,6 @@ Transparência). O autor da emenda é um código de 4 dígitos com nome ("2732 -
 ligação com o deputado é pelo nome normalizado, comparado com o nome parlamentar e o nome civil dos
 deputados da legislatura em que a emenda foi apresentada (a do ano anterior ao empenho); nomes que casam com mais de um deputado ficam de fora.
 """
-import re
-import unicodedata
-
-import duckdb
 import numpy as np
 import pandas as pd
 
@@ -31,14 +27,6 @@ from analises.comum import config, p1  # noqa: E402
 
 LEGS = (53, 54, 55, 56, 57)
 LEG_DO_ANO = {a: 53 + (a - 2007) // 4 for a in range(2007, 2027)}
-# A emenda executada no ano t foi apresentada no ano t-1, ao orçamento de t. Por isso o autor é
-# procurado na legislatura de t-1: em 2019, as emendas pagas são de quem era deputado em 2018.
-LEG_DO_AUTOR = {a: LEG_DO_ANO[a - 1] for a in range(2008, 2027)}
-
-
-def txt(s):
-    s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode()
-    return re.sub(r"[^A-Z ]", "", s.upper()).strip()
 
 
 # ---------------------------------------------------------------- 1. votações (P1)
@@ -84,42 +72,27 @@ def cargos():
     return lid, com
 
 
-# ---------------------------------------------------------------- 3. emendas (empenhos)
-def empenhos():
-    pasta = comum.CHAMBER / "dados/emendas/bronze/portal_transparencia_detalhe_empenho"
-    con = duckdb.connect()
-    con.sql("""create macro valor_br(x) as cast(replace(replace(replace(x, ' ', ''), '.', ''), ',', '.') as double)""")
-    e = con.sql(f"""
-        select autor, cast(substr(data_documento, 7, 4) as int) ano, valor_br(valor) valor, codigo_documento
-        from read_parquet('{pasta.as_posix()}/*/*.parquet', hive_partitioning=0)
-        where fase = 'Empenho'""").df()
-    e = e.drop_duplicates("codigo_documento")   # a mesma NE aparece em mais de um ano de extração
-    e["autor_cod"] = e["autor"].str.extract(r"^(\d{4})", expand=False)
-    e["autor_nome"] = e["autor"].str.extract(r"^\d{4} - (.*)$", expand=False)
-    cod = pd.to_numeric(e["autor_cod"], errors="coerce")
-    e["tipo"] = np.select(
-        [cod.between(1000, 4999) | cod.between(9000, 9999), cod.between(7100, 7199),
-         cod.between(5000, 6999), cod.between(8100, 8199)],
-        ["individual", "bancada", "comissao", "relator"], default="sem_autor")
-    return e
+# ---------------------------------------------------------------- 3. emendas (gold)
+def emendas_por_deputado():
+    """Deputado × exercício: autorizado, empenhado e pago das emendas RP-6 (SIGA, via gold)."""
+    e = comum.gold("emendas/dim_emenda")
+    p = comum.gold("emendas/ponte_autor_ano")[["autor_cod", "ano", "deputado_id"]].dropna()
+    ind = e[e["rp"].eq(6)].merge(p, on=["autor_cod", "ano"], how="left")
+    taxa = ind.loc[ind["deputado_id"].notna(), "valor_empenhado"].sum() / ind["valor_empenhado"].sum()
+    print(f"Empenhado RP-6 (SIGA) ligado a um deputado federal: {comum.pct(taxa)} "
+          "(o resto é de senadores)")
+    g = (ind.dropna(subset=["deputado_id"]).groupby(["deputado_id", "ano"])
+         [["valor_autorizado", "valor_empenhado", "valor_pago"]].sum() / 1e6)
+    g.columns = ["autorizado_mi", "emendas_mi", "pago_mi"]
+    return g.reset_index(), e
 
 
-def ligar_autores(e):
-    """autor_cod × legislatura -> deputado_id, por nome normalizado (só casamentos únicos)."""
-    autores = (e[e["tipo"].eq("individual")][["autor_cod", "autor_nome", "ano"]]
-               .assign(leg=lambda d: d["ano"].map(LEG_DO_AUTOR)).dropna(subset=["leg"])
-               .drop_duplicates(["autor_cod", "autor_nome", "leg"]))
-    autores["nome_txt"] = autores["autor_nome"].map(txt)
-    deps = []
-    for leg in LEGS:
-        d = pd.read_parquet(comum.CHAMBER / f"dados/leg{leg}/deputados.parquet")
-        for col in ("nome", "nomeCivil"):
-            deps.append(pd.DataFrame({"leg": leg, "deputado_id": d["id"].astype(str), "nome_txt": d[col].map(txt)}))
-    deps = pd.concat(deps).drop_duplicates()
-    m = autores.merge(deps, on=["leg", "nome_txt"], how="inner")
-    m = m.groupby(["autor_cod", "leg"])["deputado_id"].agg(lambda s: s.unique().tolist()).reset_index()
-    m = m[m["deputado_id"].map(len).eq(1)].assign(deputado_id=lambda d: d["deputado_id"].str[0])
-    return m[["autor_cod", "leg", "deputado_id"]]
+def apoios_por_deputado():
+    a = comum.gold("emendas/ponte_emenda_apoiador")
+    a = a[a["casa"].eq("camara") & a["parlamentar_id"].notna()]
+    n = a.groupby(["parlamentar_id", "ano_emenda", "rp"])["codigo_emenda"].nunique().unstack("rp", fill_value=0)
+    n = n.rename(columns={8: "apoios_rp8", 9: "apoios_rp9"}).reset_index()
+    return n.rename(columns={"parlamentar_id": "deputado_id", "ano_emenda": "ano"})
 
 
 def main():
@@ -131,24 +104,29 @@ def main():
     d = d.merge(lid, on=["deputado_id", "ano"], how="left").merge(com, on=["deputado_id", "ano"], how="left")
     d[["lider", "pres_comissao"]] = d[["lider", "pres_comissao"]].fillna(0).astype(int)
 
-    e = empenhos()
-    lig = ligar_autores(e)
-    ind = e[e["tipo"].eq("individual")].assign(leg=lambda x: x["ano"].map(LEG_DO_AUTOR))
-    ind = ind.merge(lig, on=["autor_cod", "leg"], how="left")
-    taxa = ind.loc[ind["deputado_id"].notna(), "valor"].sum() / ind["valor"].sum()
-    print(f"Empenhos de emendas individuais ligados a um deputado: {comum.pct(taxa)} do valor "
-          "(o resto é sobretudo de senadores, que não estão na Câmara, e de nomes ambíguos)")
-    por_dep = (ind.dropna(subset=["deputado_id"]).groupby(["deputado_id", "ano"])["valor"].sum() / 1e6).rename("emendas_mi")
-    d = d.merge(por_dep.reset_index(), on=["deputado_id", "ano"], how="left")
+    em, e = emendas_por_deputado()
+    em["deputado_id"] = em["deputado_id"].astype(str)
+    d = d.merge(em, on=["deputado_id", "ano"], how="left")
+    ap = apoios_por_deputado()
+    ap["deputado_id"] = ap["deputado_id"].astype(str)
+    d = d.merge(ap, on=["deputado_id", "ano"], how="left")
+
     tem_emendas = d["ano"] >= comum.ANO_EC86
-    d.loc[tem_emendas, "emendas_mi"] = d.loc[tem_emendas, "emendas_mi"].fillna(0.0)
-    # autor_ligado: o deputado tem ao menos um código de autor ligado (só faz sentido de 2015 em diante)
-    d["autor_ligado"] = np.where(tem_emendas, d["deputado_id"].isin(set(lig["deputado_id"])), np.nan)
+    for c in ("autorizado_mi", "emendas_mi", "pago_mi"):
+        d.loc[tem_emendas, c] = d.loc[tem_emendas, c].fillna(0.0)
+    d["exec_emp"] = np.where(d["autorizado_mi"] > 0, d["emendas_mi"] / d["autorizado_mi"], np.nan)
+    for c, (ini, fim) in {"apoios_rp9": comum.ANOS_RP9, "apoios_rp8": (2023, 2026)}.items():
+        if c not in d:
+            d[c] = np.nan
+        dentro = d["ano"].between(ini, fim)
+        d.loc[dentro, c] = d.loc[dentro, c].fillna(0)
+        d.loc[~dentro, c] = np.nan
 
     d.to_parquet(comum.PAINEL, index=False)
-    # série anual por tipo de emenda (para o experimento 4)
-    serie = e[e["ano"].between(2015, 2026)].groupby(["ano", "tipo"])["valor"].sum().unstack(fill_value=0) / 1e9
-    serie.to_csv(comum.DADOS / "empenhos_por_tipo_ano.csv")
+    # série anual por RP (SIGA, todas as emendas, inclusive senadores, bancadas, comissões e relator)
+    serie = (e[e["ano"].between(2015, 2026)].groupby(["ano", "rp"])
+             [["valor_autorizado", "valor_empenhado", "valor_pago"]].sum() / 1e9).reset_index()
+    serie.to_csv(comum.DADOS / "siga_por_rp_ano.csv", index=False)
     print(f"Painel gravado em {comum.PAINEL.relative_to(comum.PASTA)}: {len(d)} linhas")
     print(d.describe().T[["count", "mean", "min", "max"]].round(3).to_string())
 
