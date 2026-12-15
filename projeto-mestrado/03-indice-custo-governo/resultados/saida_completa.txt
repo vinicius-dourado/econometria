@@ -1,0 +1,186 @@
+
+##### 01_dados_autores.py
+==========================================================================================
+DADOS DOS AUTORES (pacote de replicação de Pereira, Bertholini e Melo 2022, Harvard Dataverse)
+==========================================================================================
+Componentes: 1995-01 a 2017-09 (273 meses).
+Escores publicados do ICG: 1995-01 a 2016-12 (264 meses).
+
+Totais por ano (R$ bilhões de 2014; ministérios = média dos 12 meses):
+      ministerios  gasto_bi  emendas_bi  meses_com_emendas  previdencia_bi
+ano                                                                       
+1995        22.00    359.77        0.00                  0          161.15
+1996        22.75    371.97        0.00                  0          174.85
+1997        23.75    385.07        1.79                 12          179.46
+1998        24.00    404.25        2.05                 12          202.16
+1999        25.08    417.88     1024.98                 12          210.59
+2000        26.00    517.32     1533.40                 12          223.77
+2001        26.83    560.52     1651.20                 12          240.23
+2002        27.00    585.19       19.41                 12          256.05
+2003        31.83    553.32       25.16                 12          260.41
+2004        33.42    614.16       44.06                 12          279.04
+2005        34.50    666.65       49.97                 12          302.55
+2006        35.00    731.31        1.08                 12          329.46
+2007        36.25    811.87        1.77                 12          349.82
+2008        37.00    850.44        0.88                 12          363.38
+2009        37.00    948.04        1.26                 12          390.88
+2010        37.00   1011.28        2.13                 12          418.72
+2011        37.83   1041.86        2.48                 12          433.41
+2012        38.00   1009.78        1.01                 12          460.98
+2013        38.75   1115.00        1.20                 12          487.24
+2014        39.00   1179.78        1.79                 12          502.73
+2015        37.75    995.35        1.67                 12          511.51
+2016        31.58    525.48        2.92                 12           28.46
+2017        30.00    712.65        0.74                  9            0.00
+
+PROBLEMA 1. Emendas sem dado em 1995 e 1996: a série dos autores começa em janeiro de 1997.
+  -> O artigo diz que o índice cobre 1995-2013; nesses dois anos o componente de emendas não existe.
+
+PROBLEMA 2. Unidade das emendas muda no meio da série:
+  1997-1998: R$ 1,9 bi/ano; 1999-2001: R$ 1.403 bi/ano; 2002-2005: R$ 34,7 bi/ano; 2006-2013: R$ 1,5 bi/ano.
+  -> Em 1999-2001 o valor é ~1.000 vezes maior que antes e depois (e maior que todo o orçamento),
+     em 2002-2005 ~20 vezes maior. É erro de unidade ou de deflação na planilha, não gasto de verdade.
+     Como o índice usa o logaritmo, isso vira um salto de ~7 unidades de log nesses anos.
+
+PROBLEMA 3. A Previdência sai do gasto ministerial entre o fim de 2015 e 2016:
+  gasto total médio por mês: jan-set/2015 R$ 90 bi; out/2015-dez/2016 R$ 47 bi; 2017 R$ 79 bi.
+  gasto da Previdência por mês: 2015 R$ 43 bi; fev-dez/2016 R$ 0,0 bi.
+  -> Em out/2015 a Previdência foi fundida ao Trabalho (MTPS); em 2016 foi para a Fazenda e o INSS para o
+     MDS. A planilha não acompanhou as mudanças: o maior gasto da Esplanada (as aposentadorias) some da
+     soma. Parte da queda do ICG no fim de Dilma 2 e em Temer, nos dados dos autores, é esse buraco.
+
+##### 02_replica_rap.py
+==========================================================================================
+RÉPLICA DO ICG DA RAP COM OS DADOS DOS AUTORES (1995-01 a 2013-12, 228 meses)
+==========================================================================================
+
+1. Componentes (média e desvio-padrão no período):
+   ministerios  média   31,26  dp   5,96
+   gasto        média   24,65  dp   0,46
+   emendas      média   20,32  dp   2,73
+   -> ministérios: número de pastas; gasto e emendas: log de reais de 2014. Padronizar (subtrair a
+      média e dividir pelo dp) põe as três na mesma régua: 1 = um desvio-padrão acima da média.
+
+2. Primeiro componente principal (matriz de correlação):
+                 nossa carga  carga na RAP
+   ministerios         0,651         0,619
+   gasto               0,603         0,608
+   emendas            -0,462         0,497
+   variância explicada: 68,4% (RAP: 70,8%)
+   -> Os tamanhos batem (0,65/0,60/0,46 contra 0,62/0,61/0,50) e a variância explicada também,
+      mas a carga das EMENDAS sai NEGATIVA: com os dados da planilha, mês com mais emenda é mês de
+      índice MENOR. O motivo é o problema 2 do passo 1: em 1999-2005 as emendas estão infladas
+      (erro de unidade) justamente quando havia menos ministérios. A RAP publica as cargas todas
+      positivas; o mais provável é que tenha reportado o tamanho (valor absoluto) das cargas.
+
+3. Médias por mandato (pontos do ICG, 0 a 100):
+         publicado na RAP  pesos da RAP  cargas estimadas (emenda negativa)  sem emendas  série dos autores (2022)  publicado em 2022
+mandato                                                                                                                              
+FHC 1                14.1          15.2                                19.7         14.6                      36.8               36.0
+FHC 2                37.2          48.5                                20.1         30.2                      58.1               59.5
+Lula 1               63.3          59.5                                50.1         52.3                      90.4               90.6
+Lula 2               69.1          67.7                                72.1         68.8                      95.2               95.2
+Dilma 1              76.0          76.0                                79.3         76.8                      88.0               88.1
+
+   -> Com os pesos da RAP, FHC 1, Lula 2 e Dilma 1 ficam a menos de 1,5 ponto do publicado; Lula 1 fica
+      3,8 pontos abaixo e FHC 2 11,3 pontos acima. FHC 2 (1999-2002) é
+      exatamente onde as emendas estão infladas 1.000 vezes: o índice sobe por causa do erro de unidade.
+      A ordem dos mandatos (FHC 1 < FHC 2 < Lula 1 < Lula 2 < Dilma 1) é a mesma do artigo.
+
+4. Correlação mês a mês com a série que os autores publicaram em 2022 (ICG_scores.rds):
+   pesos da RAP                           0,90
+   cargas estimadas (emenda negativa)     0,87
+   sem emendas                            0,92
+   -> A série de 2022 é outra safra (escala refeita com 1995-2016 e outros ajustes), por isso as médias
+      dela (36, 59, 90...) não são as da RAP (14, 37, 63...). Mesmo assim a correlação passa de 0,8.
+
+Figura: resultados/fig1_replica.png
+
+##### 03_componentes_publicos.py
+==========================================================================================
+COMPONENTES EMENDADOS E TRATADOS, 1995-01 a 2026-11 (383 meses)
+==========================================================================================
+
+Gasto: razão média planilha/Portal em 2014-01 a 2015-09 = 1,214 (sem a Previdência: 1,303)
+  -> A planilha soma 21% a mais que o Portal sem a Fazenda. Multiplicamos o Portal
+     por essa razão para continuar no mesmo nível; no log, isso só desloca a série.
+  correlação mês a mês do log nas duas fontes: 0,39 (andam juntas no ano, não no mês).
+
+Emendas: fev/1999-dez/2001 divididas por 1.000; 1995-1996 e 2002-2005 faltantes.
+  soma anual corrigida (R$ bi de 2014): 1998 2,0; 1999 1,1; 2000 1,5; 2001 1,7; 2006 1,1
+  -> Depois da divisão, 1999-2001 fica no mesmo patamar de 1997-1998 e de 2006: o erro era só a unidade.
+
+Por ano (ministérios = média dos meses; % do PIB = média mensal):
+      ministérios  ministérios de aliados  gasto (R$ bi de 2014)  gasto sem Previdência (% do PIB)  emendas RP-6 (R$ bi de 2014)  emendas discricionárias (R$ bi de 2014)
+ano                                                                                                                                                                      
+1995         22.0                     7.0                  359.8                               8.1                           NaN                                      NaN
+1996         22.8                     8.3                  372.0                               7.5                           NaN                                      NaN
+1997         23.8                     9.0                  385.1                               7.7                           1.8                                      1.8
+1998         24.0                     9.0                  404.2                               7.4                           2.0                                      2.0
+1999         25.1                    10.2                  417.9                               7.3                           1.1                                      1.1
+2000         26.0                    10.0                  517.3                              10.1                           1.5                                      1.5
+2001         26.8                     9.2                  560.5                              10.8                           1.7                                      1.7
+2002         27.0                     5.7                  585.2                              10.6                           NaN                                      NaN
+2003         31.8                     7.0                  553.3                               9.4                           NaN                                      NaN
+2004         33.4                     8.8                  614.2                              10.0                           NaN                                      NaN
+2005         34.5                     9.4                  666.7                              10.4                           NaN                                      NaN
+2006         35.0                    10.0                  731.3                              10.8                           1.1                                      1.1
+2007         36.2                    13.0                  811.9                              11.4                           1.8                                      1.8
+2008         37.0                    15.0                  850.4                              11.2                           0.9                                      0.9
+2009         37.0                    14.8                  948.0                              12.4                           1.3                                      1.3
+2010         37.0                    13.2                 1011.3                              11.9                           2.1                                      2.1
+2011         37.8                    11.2                 1041.9                              11.6                           2.5                                      2.5
+2012         38.0                    10.8                 1009.8                              10.1                           1.0                                      1.0
+2013         38.8                    11.8                 1115.0                              11.0                           1.2                                      1.2
+2014         39.0                    11.0                 1185.1                              12.0                           1.8                                      NaN
+2015         37.8                    14.0                 1150.5                              11.9                           1.7                                      NaN
+2016         31.6                    11.8                 1151.2                              11.7                           3.3                                      NaN
+2017         29.5                    11.2                 1194.4                              11.7                           3.7                                      2.4
+2018         28.9                     7.5                 1218.1                              11.8                           6.3                                      2.0
+2019         22.0                     0.0                 1267.3                              12.2                           5.7                                      2.9
+2020         22.6                     0.0                 1586.1                              18.1                           6.4                                     12.7
+2021         22.6                     2.0                 1266.8                              11.1                           6.1                                      9.3
+2022         23.0                     3.5                 1290.2                              10.9                           6.6                                      5.2
+2023         37.3                    16.3                 1378.8                              11.4                          12.6                                      2.4
+2024         38.0                    16.0                 1449.8                              11.8                          12.6                                      5.6
+2025         38.0                    16.0                 1497.0                              11.7                          13.0                                      3.8
+2026         38.0                    16.0                 1462.7                              12.5                          11.1                                      2.6
+
+##### 04_serie_estendida.py
+==========================================================================================
+ICG RECONSTRUÍDO: 01/2007 a 11/2026 (régua de 2007-2026)
+==========================================================================================
+
+1. Diagnóstico: cargas do 1º componente principal estimado com 2007-2026 (NÃO usadas como pesos):
+   original               ministérios -0,409, log gasto real 0,695, log emendas pagas 0,592; 48,2%
+   ajustado               ministérios -0,352, log gasto sem Previdência (% PIB) 0,694, log emendas pagas 0,628; 45,9%
+   ajustado sem emendas   ministérios -0,000, log gasto sem Previdência (% PIB) 0,000; 58,1%
+   coalizão               ministérios de aliados -0,603, log gasto sem Previdência (% PIB) 0,443, log emendas discricionárias 0,663; 56,6%
+   -> Em 2007-2026 os componentes não sobem e descem juntos, como em 1995-2013. Ministérios saem com
+      carga negativa: o número de pastas caiu (Temer, Bolsonaro) enquanto gasto e emendas subiam. Na
+      versão de duas variáveis a correlação é quase nula e o sinal fica indefinido. Usar essas cargas
+      faria 'mais ministérios' contar como 'governo mais barato'. Por isso o índice usa os pesos da RAP
+      (todos positivos, quase iguais: na prática, uma média dos componentes padronizados).
+
+2. Médias por mandato (0 = mês mais barato e 100 = mais caro de 2007-2026, antes de suavizar):
+           original  ajustado  ajustado sem emendas  coalizão
+mandato                                                      
+Lula 2         39.8      52.9                  45.2      35.2
+Dilma 1        51.6      55.7                  48.6      31.5
+Dilma 2        47.4      52.5                  48.8      49.7
+Temer          41.7      45.4                  33.6      36.2
+Bolsonaro      36.0      38.2                  24.2      33.9
+Lula 3         70.1      64.3                  50.7      57.5
+   original: do mais caro ao mais barato -> Lula 3 (70,1), Dilma 1 (51,6), Dilma 2 (47,4), Temer (41,7), Lula 2 (39,8), Bolsonaro (36,0)
+   ajustado: do mais caro ao mais barato -> Lula 3 (64,3), Dilma 1 (55,7), Lula 2 (52,9), Dilma 2 (52,5), Temer (45,4), Bolsonaro (38,2)
+   ajustado sem emendas: do mais caro ao mais barato -> Lula 3 (50,7), Dilma 2 (48,8), Dilma 1 (48,6), Lula 2 (45,2), Temer (33,6), Bolsonaro (24,2)
+   coalizão: do mais caro ao mais barato -> Lula 3 (57,5), Dilma 2 (49,7), Temer (36,2), Lula 2 (35,2), Bolsonaro (33,9), Dilma 1 (31,5)
+
+3. Dilma 1, 2011-2013 × 2014 (primeiro ano de execução obrigatória):
+   original               50,0 -> 56,5
+   ajustado               54,1 -> 60,6
+   ajustado sem emendas   46,5 -> 55,0
+   coalizão               27,6 -> 43,2
+   -> Um ano só, sem grupo de comparação: é descrição, não efeito da regra.
+
+Arquivos: resultados/icg_mensal.csv, icg_medias_mandato.md, fig2_icg_estendido.png, fig3_componentes.png

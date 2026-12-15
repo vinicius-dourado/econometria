@@ -10,3 +10,6 @@ wooldridge
 pyarrow
 duckdb
 gcsfs
+pyreadr
+openpyxl
+requests
