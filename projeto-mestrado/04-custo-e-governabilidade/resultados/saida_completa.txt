@@ -1,0 +1,207 @@
+
+##### 00_montar_painel.py
+
+==============================================================================
+PASSO 0: MONTAR O PAINEL DEPUTADO × MÊS E O CUSTO MENSAL
+==============================================================================
+Votos individuais usados: 1.416.470 em 3.660 votações nominais de Plenário, de 02/2007 a 10/2026.
+
+Painel: 99.780 deputado-meses, 1.758 deputados, 201 meses com votação.
+Com pelo menos 5 votações no mês: 71.278 deputado-meses (71,4%).
+Da base (partido com ministério): 48,0% dos deputado-meses.
+
+Apoio médio ao governo (% das votações), por governo, fora e dentro da base:
+  governo      fora da base    na base  diferença   deputado-meses na base
+  Lula 2               60,3       92,9       32,6                     8060
+  Dilma 1              64,8       85,8       21,0                     4706
+  Dilma 2              51,3       77,1       25,8                     3250
+  Temer                68,9       93,3       24,4                     5930
+  Bolsonaro            74,6       93,3       18,7                     2322
+  Lula 3               57,7       83,3       25,7                     9916
+  -> A base vota com o governo bem mais do que quem está fora dela, em todos os governos. Bolsonaro tem pouca gente 'na base' por esta régua: até 2020 quase não deu ministério a partidos (os ministros eram sem partido pela convenção do Ipea).
+
+Custo mensal: 01/2007 a 11/2026; emendas discricionárias faltam em 36 meses (2014-2016).
+
+##### 01_series_no_tempo.py
+
+==============================================================================
+1. ENTRE GOVERNOS: APOIO DA BASE × ICG MÉDIO DO MANDATO
+==============================================================================
+           apoio_base  icg_ajustado  icg_coalizao  meses
+mandato                                                 
+Lula 2           92.7          52.3          34.6     31
+Dilma 1          85.0          56.4          31.9     25
+Dilma 2          77.2          52.8          50.4     11
+Temer            93.3          45.8          37.7     23
+Bolsonaro        94.2          34.4          28.8     28
+Lula 3           83.4          64.7          58.1     37
+
+Correlação entre as 6 médias (apoio da base × ICG ajustado): -0,63
+  -> Os governos mais caros NÃO tiveram a base mais fiel: a correlação é -0,63. Temer e Bolsonaro custaram menos e tiveram a base votando com o governo em 93-94% das vezes; Lula 3 e Dilma 1, os mais caros, ficaram em 83-85%. Mas são 6 pontos, cada um com seu presidente, sua agenda e sua conjuntura: não dá para separar o custo de todo o resto. Uma leitura possível é a causalidade ao contrário: governo com base indócil PAGA MAIS para tentar segurá-la, e o custo alto é sintoma, não remédio.
+
+==============================================================================
+2. SÉRIE MENSAL: APOIO DA BASE (%) SOBRE O ICG (em desvios-padrão)
+==============================================================================
+155 meses com pelo menos 20 deputados da base votando.
+
+  a) ICG com média móvel, MQO                 -3,86*** (EP 0,63; IC95 -5,08 a -2,63; p = 0,000)
+  a') = a, EP de Newey-West (6 meses)         -3,86*** (EP 0,63; IC95 -5,09 a -2,63; p = 0,000)
+  b) ICG do mês (sem média móvel)             -2,96*** (EP 0,75; IC95 -4,42 a -1,50; p = 0,000)
+  c) + tendência linear                       -2,72*** (EP 0,75; IC95 -4,19 a -1,24; p = 0,000)
+  d) + efeito fixo de governo                 -0,66    (EP 0,86; IC95 -2,34 a 1,02; p = 0,444)
+  e) = d, EP de Newey-West (6 meses)          -0,66    (EP 0,84; IC95 -2,31 a 0,99; p = 0,433)
+  -> (a) Com a série suavizada, cada desvio-padrão a mais de ICG vem com -3,9 p.p. de apoio da base. Mas o índice suavizado de um mês carrega os 6 meses seguintes (a média móvel é centrada): ele mede em parte o FUTURO do custo. E as duas séries têm tendência própria. (a') mostra que o erro-padrão de Newey-West fica em 0,63: aqui o problema não é a precisão, é o que se está medindo.
+  -> (b) Sem a média móvel o coeficiente encolhe para -3,0 p.p.
+  -> (d) Comparando só meses do MESMO governo, fica -0,7 p.p. (EP 0,9).
+  -> (e) O erro-padrão de Newey-West, que admite que meses vizinhos se parecem, é 0,84, contra 0,86 no MQO. Quase igual: nesta série o apoio mensal da base oscila muito de um mês para o outro (depende de quais votações houve), então a autocorrelação dos resíduos é fraca. Não é regra: confira sempre.
+
+==============================================================================
+3. A MESMA CONTA EM PRIMEIRAS DIFERENÇAS (variação de um mês para o outro)
+==============================================================================
+  Δapoio sobre ΔICG (mesmo governo)            1,87*   (EP 1,05; IC95 -0,19 a 3,94; p = 0,075)
+  -> Diferenciar tira a tendência: pergunta se, no mês em que o custo SOBE, o apoio também sobe. O sinal vira positivo (1,9 p.p. por desvio-padrão de variação), mas o intervalo de 95% inclui o zero. Os níveis (d) e as variações apontam em sentidos opostos e nenhum é preciso: a série não sustenta relação dentro do governo. E a média agregada mistura deputados que entram e saem da base; o passo 2 acompanha cada deputado.
+
+Figura: resultados/fig1_apoio_e_custo.png
+
+##### 02_painel_efeitos_fixos.py
+Amostra: 34.184 deputado-meses da base, 1.319 deputados, 156 meses. Apoio médio: 87,7% (DP 18,7).
+
+==============================================================================
+1. A ESCADA: DO MQO EMPILHADO AO EFEITO FIXO DE DEPUTADO × GOVERNO (ICG ajustado, em DP)
+==============================================================================
+  (1) MQO empilhado                           -2,78*** (EP 0,98; IC95 -4,71 a -0,85; p = 0,005)
+  (2) + EF deputado                           -2,02**  (EP 0,99; IC95 -3,96 a -0,08; p = 0,043)
+  (3) + EF governo e mês do ano               -1,62    (EP 1,24; IC95 -4,04 a 0,81; p = 0,194)
+  (4) EF deputado × governo                   -1,52    (EP 1,23; IC95 -3,92 a 0,89; p = 0,218)
+  -> Empilhando tudo (1), 1 desvio-padrão a mais de ICG vem com -2,8 p.p. de apoio. É a comparação entre governos do passo 1 de novo: governos caros com base menos fiel.
+  -> Comparando cada deputado consigo mesmo no mesmo governo (4), sobra -1,5 p.p., com IC de 95% de -3,9 a 0,9. Não dá para distinguir de zero. Mas o intervalo também diz algo útil: ele EXCLUI que um mês 1 DP mais caro venha com a base votando mais de 0,9 p.p. a mais com o governo. Para ter escala, o apoio de um deputado-mês para outro varia com DP de 19 p.p.
+
+==============================================================================
+2. O MESMO COEFICIENTE, CINCO ERROS-PADRÃO (especificação 4)
+==============================================================================
+  homocedástico (iid)            EP =  0,16   p = 0,000
+  robusto (HC1)                  EP =  0,16   p = 0,000
+  agrupado por deputado          EP =  0,16   p = 0,000
+  agrupado por mês               EP =  1,27   p = 0,233
+  agrupado por deputado e mês    EP =  1,23   p = 0,218
+  -> O ICG é um número por mês. Tratar os ~34 mil deputado-meses como independentes (iid, HC1, ou agrupar só por deputado) finge que temos 34 mil 'sorteios' do custo, quando temos 156 meses. Agrupar por mês reconhece isso, e o erro-padrão fica 8 vezes maior: o coeficiente que parecia 'altamente significativo' deixa de ser. É a mesma lição do cap. 4 / pasta 02 (erros agrupados): quem decide o agrupamento é o nível em que a variável explicativa varia.
+
+==============================================================================
+3. VERSÕES DO ÍNDICE E ROBUSTEZ (especificação 4)
+==============================================================================
+  ICG ajustado                                -1,52    (EP 1,23; IC95 -3,92 a 0,89; p = 0,218)
+  ICG ajustado sem emendas                    -1,16    (EP 1,49; IC95 -4,07 a 1,76; p = 0,439)
+  ICG de coalizão                              0,01    (EP 1,12; IC95 -2,19 a 2,20; p = 0,995)
+  ICG ajustado COM média móvel                -4,63*** (EP 1,51; IC95 -7,60 a -1,66; p = 0,003)
+  -> Nenhuma versão do índice construída mês a mês tem relação clara com o apoio da base dentro do governo. A versão de coalizão (a que mais interessa à pergunta: ministérios de aliados e emendas que o governo ainda escolhe) fica praticamente em zero.
+  -> A série COM média móvel dá -4,6 p.p. e 'significativa'. Não use: a média móvel centrada põe no mês de hoje o custo dos 6 meses seguintes, e o resultado pode estar dizendo que o governo PASSA A GASTAR MAIS DEPOIS de meses de apoio fraco (ver passo 4).
+
+  Só votações partido × governo               -0,06    (EP 0,78; IC95 -1,59 a 1,47; p = 0,938)
+  -> Nas votações em que o partido do deputado orientou contra o governo (2.595 deputado-meses com pelo menos 3 delas), o teste mais duro de fidelidade ao governo, o coeficiente é praticamente zero e o intervalo é estreito (cerca de ±1,5 p.p.).
+  Ponderado pelo nº de votações               -2,27*   (EP 1,21; IC95 -4,64 a 0,10; p = 0,062)
+  -> Dando mais peso aos deputado-meses com mais votações (taxas mais precisas), o coeficiente fica -2,3 p.p. (p = 0,06): mais negativo, nunca positivo. A conclusão não muda: custo maior no mês não vem com base mais fiel.
+
+Tabela: resultados/tab2_painel.md
+
+##### 03_componentes.py
+
+==============================================================================
+1. UM COMPONENTE DE CADA VEZ (em DP; EF deputado × governo)
+==============================================================================
+  nº de ministérios                          -13,32*** (EP 3,76; IC95 -20,69 a -5,95; p = 0,001)
+     + tendência por governo                  -6,86    (EP 5,00; IC95 -16,67 a 2,95; p = 0,172)
+     (-2,15 p.p. por ministério a mais; DP do componente = 6,21; n = 34.129)
+  ministérios de aliados                       0,11    (EP 2,12; IC95 -4,05 a 4,26; p = 0,960)
+     + tendência por governo                  -1,04    (EP 2,33; IC95 -5,61 a 3,53; p = 0,656)
+     (0,02 p.p. por ministério a mais; DP do componente = 5,30; n = 34.129)
+  log do gasto sem Previdência (% PIB)         0,17    (EP 1,03; IC95 -1,84 a 2,18; p = 0,868)
+     + tendência por governo                   1,72    (EP 1,09; IC95 -0,41 a 3,85; p = 0,116)
+     (0,06 p.p. para 10% a mais; DP do componente = 0,28; n = 34.129)
+  log das emendas individuais pagas           -0,70    (EP 0,75; IC95 -2,17 a 0,76; p = 0,347)
+     + tendência por governo                  -0,47    (EP 0,77; IC95 -1,97 a 1,04; p = 0,543)
+     (-0,05 p.p. para 10% a mais; DP do componente = 1,47; n = 34.129)
+  log das emendas discricionárias              0,63    (EP 1,12; IC95 -1,56 a 2,82; p = 0,574)
+     + tendência por governo                   0,03    (EP 1,05; IC95 -2,04 a 2,10; p = 0,977)
+     (0,08 p.p. para 10% a mais; DP do componente = 0,75; n = 27.859)
+  -> Só os MINISTÉRIOS aparecem com coeficiente grande e 'significativo' sem tendência, e com sinal NEGATIVO: mais pastas no mesmo governo, base menos fiel. Com a tendência de cada governo ele encolhe e perde a significância. Gasto, emendas individuais e emendas discricionárias: nada distinguível de zero.
+
+==============================================================================
+2. DE ONDE VEM O COEFICIENTE DOS MINISTÉRIOS: AS MUDANÇAS DENTRO DE CADA GOVERNO
+==============================================================================
+  05/2007  Lula 2     35 -> 36 ministérios (aliados: 12)
+  06/2007  Lula 2     36 -> 37 ministérios (aliados: 12)
+  03/2011  Dilma 1    37 -> 38 ministérios (aliados: 12)
+  04/2013  Dilma 1    38 -> 39 ministérios (aliados: 11)
+  10/2015  Dilma 2    39 -> 34 ministérios (aliados: 14)
+  08/2016  Temer      31 -> 30 ministérios (aliados: 12)
+  10/2017  Temer      30 -> 28 ministérios (aliados: 11)
+  02/2018  Temer      28 -> 29 ministérios (aliados: 8)
+  06/2020  Bolsonaro  22 -> 23 ministérios (aliados: 0)
+  03/2021  Bolsonaro  23 -> 22 ministérios (aliados: 1)
+  08/2021  Bolsonaro  22 -> 23 ministérios (aliados: 3)
+  09/2023  Lula 3     37 -> 38 ministérios (aliados: 17)
+  -> São 12 mudanças em 20 anos. O efeito fixo de deputado × governo faz o coeficiente vir só delas: compara meses antes e depois de cada reforma ministerial, no mesmo governo. Poucas, e coincidindo com outras coisas (a de 04/2013 veio antes das manifestações de junho; a de 10/2015 é a reforma de Dilma 2 em plena crise; a de 10/2017 veio depois das denúncias contra Temer). Com tão poucos eventos, um coeficiente 'significativo' pode ser coincidência de calendário, e é isso que a tendência por governo sugere.
+
+==============================================================================
+3. TODOS JUNTOS (sem as emendas discricionárias, que faltam em 2014-2016)
+==============================================================================
+  [sem tendência]
+    nº de ministérios                        -15,36*** (EP 4,08; IC95 -23,35 a -7,37; p = 0,000)
+    ministérios de aliados                     3,79*   (EP 2,23; IC95 -0,58 a 8,16; p = 0,091)
+    log do gasto sem Previdência (% PIB)       0,34    (EP 1,00; IC95 -1,62 a 2,30; p = 0,736)
+    log das emendas individuais pagas         -0,65    (EP 0,73; IC95 -2,08 a 0,78; p = 0,375)
+  [com tendência por governo]
+    nº de ministérios                         -6,94    (EP 5,61; IC95 -17,94 a 4,05; p = 0,217)
+    ministérios de aliados                     0,72    (EP 2,62; IC95 -4,42 a 5,86; p = 0,785)
+    log do gasto sem Previdência (% PIB)       1,65    (EP 1,09; IC95 -0,48 a 3,78; p = 0,130)
+    log das emendas individuais pagas         -0,47    (EP 0,78; IC95 -2,00 a 1,07; p = 0,552)
+  -> Juntos, ministérios e ministérios de aliados se separam: com o total de pastas fixo, trocar uma pasta de ministro sem partido (ou do partido do presidente) por um aliado vem com sinal positivo, mas impreciso; com a tendência por governo, nada se sustenta.
+
+Tabela: resultados/tab3_componentes.md; figura: resultados/fig2_componentes.png
+
+##### 04_direcao_e_comparacoes.py
+
+==============================================================================
+1. APOIO DE HOJE SOBRE O CUSTO DE OUTROS MESES (ICG ajustado, em DP; EF deputado × governo)
+==============================================================================
+  custo de 6 meses DEPOIS (placebo)           -2,39*   (EP 1,23; IC95 -4,81 a 0,03; p = 0,055)
+     + tendência por governo                  -1,45    (EP 1,17; IC95 -3,74 a 0,83; p = 0,214)
+  custo de 3 meses DEPOIS (placebo)           -0,75    (EP 1,21; IC95 -3,12 a 1,63; p = 0,538)
+     + tendência por governo                   1,55    (EP 1,20; IC95 -0,81 a 3,91; p = 0,201)
+  custo de 2 meses DEPOIS (placebo)           -0,53    (EP 1,13; IC95 -2,75 a 1,69; p = 0,639)
+     + tendência por governo                   1,57    (EP 1,05; IC95 -0,49 a 3,62; p = 0,138)
+  custo de 1 mês DEPOIS (placebo)              0,73    (EP 1,01; IC95 -1,24 a 2,70; p = 0,470)
+     + tendência por governo                   2,10**  (EP 0,98; IC95 0,18 a 4,01; p = 0,033)
+  custo do mesmo mês                          -1,52    (EP 1,23; IC95 -3,92 a 0,89; p = 0,218)
+     + tendência por governo                   0,28    (EP 1,40; IC95 -2,47 a 3,04; p = 0,840)
+  custo de 1 mês ANTES                        -2,85*** (EP 1,04; IC95 -4,90 a -0,81; p = 0,007)
+     + tendência por governo                  -1,33    (EP 1,00; IC95 -3,29 a 0,63; p = 0,185)
+  custo de 2 meses ANTES                      -1,54    (EP 1,13; IC95 -3,75 a 0,67; p = 0,173)
+     + tendência por governo                  -0,31    (EP 1,03; IC95 -2,32 a 1,69; p = 0,759)
+  custo de 3 meses ANTES                      -1,59**  (EP 0,78; IC95 -3,11 a -0,07; p = 0,042)
+     + tendência por governo                  -0,97    (EP 0,80; IC95 -2,53 a 0,59; p = 0,224)
+  custo de 6 meses ANTES                      -0,35    (EP 0,97; IC95 -2,26 a 1,56; p = 0,719)
+     + tendência por governo                   0,37    (EP 0,91; IC95 -1,41 a 2,16; p = 0,684)
+  -> O custo do mês anterior vem com -2,9 p.p. (p = 0,01) e o de 3 meses antes com -1,6 p.p.: negativos, não positivos. Pagar mais antes não veio com mais apoio depois.
+  -> Mas o placebo de 6 meses DEPOIS também sai negativo (-2,4 p.p., p = 0,05): o custo de daqui a 6 meses não pode causar o voto de hoje. O que liga os dois é o calendário: dentro de cada governo o custo tende a subir e o apoio a cair ao longo do mandato. Com a tendência de cada governo, o mês anterior cai para -1,3 p.p. (p = 0,19) e o placebo de 6 meses para -1,5 (p = 0,21).
+  -> Com tendência, 1 de 9 coeficientes fica(m) abaixo de 5% (defasagem -1: 2,1 p.p.). Um coeficiente positivo para o custo do mês SEGUINTE (defasagem -1) se leria como 'o governo paga depois de um mês de boa votação' (recompensa, não compra). Mas são 18 testes: um ou dois abaixo de 5% aparecem por acaso. É uma pista para testar com dados de pagamento por deputado (pasta 01), não um achado.
+  -> Nenhuma defasagem mostra o padrão que a hipótese 'custo compra governabilidade' prevê (coeficiente positivo no mesmo mês ou depois, e zero nos placebos).
+
+==============================================================================
+2. O CUSTO REAGE AO APOIO? (série mensal da base, dentro do governo, EP de Newey-West)
+==============================================================================
+  ΔICG ajustado (3 meses seguintes)           -0,26    (EP 0,17; IC95 -0,59 a 0,06; p = 0,112)
+  ΔICG de coalizão (3 meses seguintes)        -0,24    (EP 0,18; IC95 -0,59 a 0,12; p = 0,189)
+  -> Como ler: coeficiente negativo = depois de meses em que a base votou MENOS com o governo, o índice SOBE (em DP do índice, por 10 p.p. a menos de apoio). É o que a leitura 'custo é sintoma' prevê. Os dois saem negativos, mas com p entre 0,1 e 0,2: indício fraco. A série é curta (~150 meses úteis) e a conta é descritiva: serve para pôr a dúvida sobre a direção, não para resolvê-la.
+
+==============================================================================
+3. BASE × OPOSIÇÃO NO MESMO MÊS (efeito fixo de mês: tira a agenda)
+==============================================================================
+  Amostra: 71.278 deputado-meses, base e fora da base.
+  ICG ajustado × base                          2,32**  (EP 1,17; IC95 0,02 a 4,62; p = 0,050)
+     + distância base-oposição própria de cada governo    -1,56    (EP 1,16; IC95 -3,83 a 0,72; p = 0,182)
+  ICG de coalizão × base                       2,89**  (EP 1,38; IC95 0,19 a 5,59; p = 0,037)
+     + distância base-oposição própria de cada governo    -1,09    (EP 1,44; IC95 -3,91 a 1,73; p = 0,451)
+  -> Na primeira linha, meses mais caros vêm com a base MAIS distante da oposição. Mas isso é de novo a comparação entre governos: Lula 2, caro, tem a maior distância entre base e oposição (33 p.p., passo 0) e Bolsonaro, o mais barato, a menor (19 p.p.). Quando cada governo tem a sua distância média (segunda linha), sobra só a variação de mês a mês dentro do governo, e ela não tem sinal claro.
+
+Tabela: resultados/tab4_direcao.md; figura: resultados/fig3_antes_e_depois.png
