@@ -25,3 +25,12 @@ p = p[p.dt.notna() & (p.dt >= "2016-01-01")]
 m = (p.groupby([p.dt.dt.year.rename("ano"), p.dt.dt.month.rename("mes")]).valor_pago.sum() / 1e6).round(3)
 m.rename("rp6_pago_mi").reset_index().to_csv(INSUMOS / "emendas_rp6_pagas_mensal.csv", index=False)
 print(m.groupby(level=0).sum().round(0))
+
+# Valor pago por ano do orçamento e por tipo de emenda (SIGA, em emendas/dim_emenda): RP-6 individual,
+# RP-7 bancada, RP-8 comissão, RP-9 relator. É o ano da LOA da emenda, não o ano do pagamento (o SIGA soma
+# o que foi pago, inclusive como restos a pagar). Usado na versão "emendas discricionárias" do passo 3.
+e = gold("emendas/dim_emenda")
+a = (e.pivot_table(index="ano", columns="rp", values="valor_pago", aggfunc="sum") / 1e6).round(3)
+a.columns = [f"rp{c}_pago_mi" for c in a.columns]
+a.reset_index().to_csv(INSUMOS / "emendas_pagas_por_rp_anual.csv", index=False)
+print(a.round(0))

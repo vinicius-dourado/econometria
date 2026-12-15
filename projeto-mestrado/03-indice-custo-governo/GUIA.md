@@ -1,6 +1,6 @@
 # Como se constrói um índice: o Custo de Governo de Bertholini e Pereira, passo a passo
 
-Este guia refaz, do zero, o **Índice de Custo de Governo (ICG)** de Bertholini e Pereira (2017), publicado na *Revista de Administração Pública*. É um exercício diferente dos anteriores do laboratório: não há regressão. O assunto é **como juntar várias variáveis num número só**, e o que pode dar errado no caminho. Isso importa para o mestrado porque o ICG é a medida mais citada de "quanto o presidente paga para governar", e a pergunta da pesquisa (a impositividade das emendas mudou a gestão da coalizão?) passa por ele.
+Este guia refaz, do zero, o **Índice de Custo de Governo (ICG)** de Bertholini e Pereira (2017), publicado na *Revista de Administração Pública*. É um exercício diferente dos anteriores do laboratório: não há regressão. O assunto é **como juntar várias variáveis num número só**, e o que pode dar errado no caminho. Primeiro refazemos o índice do artigo (1995-2013) com os dados dos autores; depois, por causa de erros nessa base, reconstruímos o índice de 2007 (Lula 2) a 2026 em quatro versões. Isso importa para o mestrado porque o ICG é a medida mais citada de "quanto o presidente paga para governar", e a pergunta da pesquisa (a impositividade das emendas mudou a gestão da coalizão?) passa por ele.
 
 Cada número que aparece aqui vem dos scripts da pasta (`codigo/`); a saída completa está em [`resultados/saida_completa.txt`](resultados/saida_completa.txt).
 
@@ -10,9 +10,9 @@ Cada número que aparece aqui vem dos scripts da pasta (`codigo/`); a saída com
 2. [Os dados: de onde vem cada componente](#2-os-dados-de-onde-vem-cada-componente)
 3. [Passo a passo do cálculo](#3-passo-a-passo-do-cálculo)
 4. [A réplica: batemos com o artigo?](#4-a-réplica-batemos-com-o-artigo)
-5. [Três problemas nos dados dos autores](#5-três-problemas-nos-dados-dos-autores)
-6. [Estender a série até 2026](#6-estender-a-série-até-2026)
-7. [O índice sem emendas](#7-o-índice-sem-emendas)
+5. [Problemas nos dados dos autores e como tratá-los](#5-problemas-nos-dados-dos-autores-e-como-tratá-los)
+6. [A reconstrução de 2007 a 2026](#6-a-reconstrução-de-2007-a-2026)
+7. [As quatro versões](#7-as-quatro-versões)
 8. [Lendo os resultados](#8-lendo-os-resultados)
 9. [O que o ICG não diz](#9-o-que-o-icg-não-diz)
 10. [Exercícios](#10-exercícios)
@@ -98,75 +98,92 @@ Leitura: três mandatos batem a menos de 1,5 ponto, Lula 1 fica 4 pontos abaixo 
 
 **Moral para quem replica:** uma réplica "quase" é informativa. Saber **onde** ela não bate (FHC 2) e **por quê** (um componente com erro de unidade) vale mais que acertar a segunda casa decimal.
 
-## 5. Três problemas nos dados dos autores
+## 5. Problemas nos dados dos autores e como tratá-los
 
 O passo 1 (`01_dados_autores.py`) olha a planilha antes de calcular qualquer coisa. Sempre faça isso: some por ano e veja se os números fazem sentido.
 
-1. **Emendas com unidade errada em 1999-2005.** Soma anual das emendas, em R$ bi de 2014: 1,8 (1997), 2,0 (1998), **1.025 (1999), 1.533 (2000), 1.651 (2001)**, 19 a 50 (2002-2005), e de volta a 1-2,5 (2006-2013). R$ 1,5 trilhão em emendas num ano é mais que o orçamento federal inteiro. Em log, esse salto vale umas 7 unidades, ou 2,6 desvios-padrão: basta para inverter o sinal da carga.
-2. **Emendas não existem em 1995-1996.** A série começa em janeiro de 1997. Na réplica, esses meses ficam com z = 0 (na média), a escolha mais neutra.
-3. **A Previdência some do gasto entre outubro de 2015 e 2016.** O gasto mensal médio cai de R$ 90 bi (jan-set/2015) para R$ 47 bi (out/2015 a dez/2016). A Previdência foi fundida ao Trabalho em outubro de 2015 e depois foi para a Fazenda e o INSS para o MDS; a planilha não acompanhou. Como as aposentadorias são o maior gasto da Esplanada, parte da queda do ICG de Dilma 2 e de Temer na série dos autores (Temer = 15,4 no artigo de 2022) é esse buraco.
+1. **Emendas com unidade errada em 1999-2005.** Soma anual das emendas, em R$ bi de 2014: 1,8 (1997), 2,0 (1998), **1.025 (1999), 1.533 (2000), 1.651 (2001)**, 19 a 50 (2002-2005), e de volta a 1-2,5 (2006-2013). R$ 1,5 trilhão em emendas num ano é mais que o orçamento federal inteiro.
+   - *1999-2001 tem conserto.* A planilha guarda, numa aba de origem (`emendas_mens`), os valores que entraram na coluna principal. De fevereiro de 1999 a dezembro de 2001, a coluna principal é **exatamente 1.000 vezes** a aba de origem: alguém trocou "mil reais" por "reais". Dividindo por 1.000, as somas viram 1,1, 1,5 e 1,7 bi, no nível dos anos vizinhos.
+   - *2002-2005 não tem.* Ali a razão entre as duas abas é 1 (as duas estão infladas do mesmo jeito) e os totais (19 a 50 bi) não correspondem a nenhum fator redondo. Parece outro conceito (talvez todo o valor autorizado, não o pago). Sem a fonte original, não dá para consertar.
+   - *Decisão:* a reconstrução começa em **janeiro de 2007**, o primeiro mandato inteiro depois do buraco. A réplica de 1995-2013 (seção 4) fica como registro de que o cálculo foi entendido.
+2. **Emendas não existem em 1995-1996.** A série começa em janeiro de 1997. Só afeta a réplica.
+3. **A Previdência some do gasto entre outubro de 2015 e 2016.** O gasto mensal médio cai de R$ 90 bi (jan-set/2015) para R$ 47 bi (out/2015 a dez/2016). A Previdência foi fundida ao Trabalho e depois foi para a Fazenda; a planilha não acompanhou. *Tratamento:* de 2014 em diante o gasto vem do Portal da Transparência, que reclassifica o passado pela estrutura atual de órgãos; e a versão "ajustada" (seção 6) tira a Previdência do gasto em todo o período, de forma que mudanças de pasta da Previdência deixam de importar.
+4. **Inflação e crescimento da economia.** R$ 1 bi de 2026 compra uns 51% do que comprava em 2014; e a economia de 2025 é muito maior que a de 2007. *Tratamento:* todos os valores são levados a reais de 2014 pelo IPCA; e a versão ajustada mede o gasto como **porcentagem do PIB** do mês, que tira a inflação e o crescimento ao mesmo tempo.
+5. **Bolsonaro sem coalizão.** Em 2019-2020 Bolsonaro não entregou ministérios a partidos: segundo os gabinetes do Ipea, 16 a 18 ministros eram sem partido e a proporcionalidade ministerial foi 0. Contar "22 ministérios" trata esse governo como se tivesse repartido 22 pastas. *Tratamento:* a versão de coalizão conta só os **ministérios de aliados**, isto é, pastas com ministro filiado a um partido que não é o do presidente.
 
-## 6. Estender a série até 2026
+## 6. A reconstrução de 2007 a 2026
 
-O passo 3 (`03_componentes_publicos.py`) emenda a série dos autores com dados públicos. Emendar duas fontes é uma operação delicada; a regra aqui é: **usar a nova fonte só onde a antiga acaba ou quebra, e ajustar o nível nos meses em que as duas existem**.
+O passo 3 (`03_componentes_publicos.py`) emenda a série dos autores com dados públicos. A regra é **usar a nova fonte só onde a antiga acaba ou quebra, e ajustar o nível nos meses em que as duas existem**.
 
 - **Ministérios.** A planilha vai até setembro de 2017. Depois, uma linha do tempo com cada mudança e a norma ([`insumos/ministerios_linha_do_tempo.csv`](insumos/ministerios_linha_do_tempo.csv)): 28-29 em Temer, 22 a 23 em Bolsonaro, 37 e depois 38 em Lula 3.
-- **Gasto.** De janeiro de 2014 em diante, a despesa liquidada por órgão superior do Portal da Transparência, menos o Ministério da Fazenda (que guarda a dívida pública e as transferências constitucionais a estados e municípios, que não são "orçamento de ministério" distribuível). O Portal reclassifica o passado pela estrutura atual de órgãos, então não tem o buraco da Previdência.
-  - *Deflação:* os valores do Portal são nominais; dividimos pelo IPCA acumulado até o mês e multiplicamos pelo nível médio de 2014, para ficar em reais de 2014 como a planilha.
-  - *Ajuste de nível:* de jan/2014 a set/2015, a planilha dá, em média, **1,214 vez** o Portal (ela inclui algo que o Portal sem a Fazenda não inclui). Multiplicamos o Portal por 1,214. Como o índice usa o log, isso só desloca a série inteira, sem mudar o crescimento.
-- **Emendas.** A planilha até dezembro de 2015; depois, o pagamento mensal das emendas individuais (RP-6) do gold do `emendas-parlamentares`, deflacionado igual. 2015 na planilha dá R$ 1,7 bi; 2016 no gold, R$ 3,3 bi (reais de 2014). As emendas de 1999-2005 da planilha (o problema 1) viram **faltantes** e entram com z = 0.
+- **Ministérios de aliados.** Dos gabinetes do Ipea: em cada mês, o gabinete em vigor no dia 15; da lista "partido(ministérios, cadeiras)" tiramos o partido do presidente e os sem partido. Média anual: 13 em 2007, 11 a 12 em Dilma 1, 7,5 em 2018, **0 em 2019-2020**, 2 em 2021, 3,5 em 2022, 16 em Lula 3. O Ipea vai até abril de 2024; depois mantemos o último gabinete.
+- **Gasto.** De janeiro de 2014 em diante, a despesa liquidada por órgão superior do Portal da Transparência, menos o Ministério da Fazenda (que guarda a dívida pública e as transferências constitucionais a estados e municípios, que não são "orçamento de ministério" distribuível). O Portal dá valores nominais: dividimos pelo IPCA e multiplicamos pelo nível de 2014. De jan/2014 a set/2015 a planilha dá, em média, **1,214 vez** o Portal; multiplicamos o Portal por isso. Como o índice usa o log, isso só desloca a série inteira, sem mudar o crescimento.
+- **Gasto sem Previdência, % do PIB.** O mesmo, sem a Previdência (razão de ajuste 1,303), dividido pelo PIB nominal do mês (série 4380 do Banco Central). Fica entre 10% e 12,5% do PIB em quase todos os anos; **2020 dá 18,1%**, o gasto da pandemia.
+- **Emendas.** A planilha até dezembro de 2015; depois, o pagamento mensal das emendas individuais (RP-6) do gold do `emendas-parlamentares`, deflacionado igual. Em R$ bi de 2014: 1,7 em 2015 (planilha), 3,3 em 2016, 6,3 em 2018, 12,6 em 2023 (a cota dobrou com a EC 126/2022).
+- **Emendas discricionárias.** As que o governo ainda escolhe se paga e quanto. Antes de 2014, todas as individuais. Depois: 2017-2019 as de bancada (RP-7); de 2020 em diante as de comissão e de relator (RP-8 + RP-9). O gold só dá o total pago por ano dessas, então cada mês recebe 1/12 do ano. 2014-2016 fica **faltante**: o gold não separa as RPs antes de 2017. Em R$ bi de 2014: 2,4 (2017), 2,9 (2019), **12,7 (2020)**, 9,3 (2021), 2,4 (2023), 5,6 (2024).
 
-Com os dados limpos, a ACP de 1995-2013 dá cargas 0,636 (ministérios), 0,682 (gasto) e **+0,361** (emendas), explicando 65,4% da variância. A carga das emendas volta a ser positiva, mas é a menor: das três moedas, é a que menos anda junto com as outras.
+**Os pesos.** O passo 4 (`04_serie_estendida.py`) primeiro estima a ACP só com 2007-2026, como diagnóstico. O resultado é instrutivo: na versão original as cargas saem **−0,41** (ministérios), +0,70 (gasto) e +0,59 (emendas), explicando só 48% da variância. A carga dos ministérios fica **negativa** porque, em 2007-2026, o número de pastas caiu (Temer, Bolsonaro) justo quando gasto e emendas subiam. Um índice com essa carga diria que "mais ministérios = governo mais barato", o contrário do conceito. Na versão de duas variáveis a correlação é quase nula (−0,16) e o sinal fica indefinido.
 
-**A régua fica fixa em 1995-2013.** Média, desvio-padrão, pesos, mínimo e máximo vêm só do período do artigo. Assim, um mês de 2025 é medido com a mesma régua do artigo, e pode passar de 100 (mais caro que qualquer mês de 1995-2013). Como robustez, a tabela também mostra o índice com régua de 1995-2026.
+Lição: **a ACP só serve para pesar um índice se os componentes andam juntos no período**. Em 1995-2013 andavam (os três cresceram); em 2007-2026 não. Por isso a reconstrução usa os **pesos da RAP** (0,619 ministérios, 0,608 gasto, 0,497 emendas), aplicados ao componente equivalente de cada versão. Como são quase iguais, o índice é, na prática, a média dos componentes padronizados.
 
-## 7. O índice sem emendas
+**A régua.** Média, desvio-padrão, mínimo e máximo vêm de 2007-2026: 0 = mês mais barato e 100 = mês mais caro do período, antes da média móvel. Suavizado, o índice ajustado vai de 27,1 (jul/2021) a 71,9 (jan/2026).
 
-Desde a LDO 2014 (Lei 12.919/2013, art. 52), a execução das emendas individuais é obrigatória até um teto (1,2% da receita corrente líquida; 2% desde a EC 126/2022). O governo perdeu o "se" e o "quanto": o volume pago no ano deixou de ser uma moeda que ele escolhe distribuir. Ainda controla o "quando" (o ritmo do pagamento ao longo do ano, que é o assunto do desenho principal do mestrado), mas o ICG mede volume, não ritmo.
+**Reponderação.** Quando um componente falta num mês (as emendas discricionárias de 2014-2016), o índice usa os que existem e reescala os pesos para somarem o mesmo total. Exemplo: se faltam as emendas, o bruto é (0,619 × z_min + 0,608 × z_gasto) × (0,619 + 0,608 + 0,497) / (0,619 + 0,608). Pôr z = 0 (como na réplica) puxaria esses meses para a média; reponderar evita isso.
 
-Por isso calculamos a versão **sem emendas**: só ministérios e gasto. Com duas variáveis padronizadas, o primeiro componente é sempre a média simples das duas (pesos 0,707 = 1/√2). O que muda de uma base para outra é a variância explicada: 89,9% em 1995-2013, sinal de que ministérios e gasto subiram juntos no período.
+## 7. As quatro versões
+
+| Versão | Ministérios | Gasto | Emendas |
+|---|---|---|---|
+| original | todos | log do gasto real | log das emendas individuais pagas |
+| ajustado | todos | log do gasto sem Previdência, % do PIB | log das emendas individuais pagas |
+| ajustado sem emendas | todos | log do gasto sem Previdência, % do PIB | — |
+| coalizão | só de aliados | log do gasto sem Previdência, % do PIB | log das emendas discricionárias |
+
+Por que **sem emendas**: desde a LDO 2014 (Lei 12.919/2013, art. 52), a execução das emendas individuais é obrigatória até um teto (1,2% da receita corrente líquida; 2% desde a EC 126/2022). O governo perdeu o "se" e o "quanto": o volume pago no ano deixou de ser uma moeda que ele escolhe distribuir. Ainda controla o "quando" (o ritmo do pagamento, assunto do desenho principal do mestrado), mas o ICG mede volume, não ritmo.
+
+Por que **coalizão**: é a versão mais próxima da ideia do artigo, o que o presidente **escolhe** dar aos aliados. Troca o número total de pastas pelas pastas entregues a outros partidos e as emendas obrigatórias pelas que continuam discricionárias.
 
 ## 8. Lendo os resultados
 
-| Mandato | ICG completo | ICG sem emendas |
-|---|---|---|
-| FHC 1 | 16,2 | 14,7 |
-| FHC 2 | 31,6 | 30,2 |
-| Lula 1 | 50,1 | 52,2 |
-| Lula 2 | 66,3 | 68,7 |
-| Dilma 1 | 74,9 | 78,0 |
-| Dilma 2 (até abr/2016) | 66,6 | 75,9 |
-| Temer | 64,4 | 61,3 |
-| Bolsonaro | 56,8 | 51,3 |
-| Lula 3 (até nov/2026) | 94,6 | 84,8 |
+| Mandato | Original | Ajustado | Ajustado sem emendas | Coalizão |
+|---|---|---|---|---|
+| Lula 2 | 39,8 | 52,9 | 45,2 | 35,2 |
+| Dilma 1 | 51,6 | 55,7 | 48,6 | 31,5 |
+| Dilma 2 (até abr/2016) | 47,4 | 52,5 | 48,8 | 49,7 |
+| Temer | 41,7 | 45,4 | 33,6 | 36,2 |
+| Bolsonaro | 36,0 | 38,2 | 24,2 | 33,9 |
+| Lula 3 (até nov/2026) | 70,1 | 64,3 | 50,7 | 57,5 |
 
-![ICG estendido](resultados/fig2_icg_estendido.png)
+![ICG reconstruído](resultados/fig2_icg_estendido.png)
 
 Como ler:
 
-- **Escala.** 0 e 100 são o mês mais barato e o mais caro de 1995-2013 no índice antes de suavizar; suavizado, o período do artigo vai de 11,5 (jan/1995) a 78,6 (dez/2013, o pico). Lula 3, com média de 94,6, fica 16 pontos **acima** do pico do período do artigo, e passa de 100 de maio de 2025 a março de 2026.
-- **Lula 3 é o mais caro** nas duas versões e em todas as variantes de robustez. Voltou a 37-38 ministérios (o nível de Dilma) com gasto real maior que o de Dilma.
-- **Bolsonaro** fica abaixo de todos os mandatos desde Lula 2, puxado pelos 22-23 ministérios: o componente de ministérios dele fica 1,5 desvio-padrão abaixo da média de 1995-2013 ([fig. 3](resultados/fig3_componentes.png)).
-- **A diferença entre as versões** é o peso das emendas. Lula 3 perde 10 pontos sem elas, porque a cota dobrou em 2023. Dilma 2 ganha 9, porque em 2015 se pagou pouca emenda. Temer e Bolsonaro ganham alguns pontos com as emendas, mas esse dinheiro, desde 2014, não é escolha do governo.
-- **Dilma 1 antes e depois da regra:** 73,8 em 2011-2013 e 78,1 em 2014 (completo); 76,7 e 82,2 (sem emendas). O ICG sobe nas duas versões no primeiro ano da regra, mas um ano só, sem grupo de comparação, não separa a regra da eleição de 2014 (ver o METODOS.md da pasta 02).
-- **Robustez.** Com os pesos da RAP, Lula 3 dá 97,4; com o gasto sem a Previdência, 87,8; com régua 1995-2026, 70,8 (completo) e 84,9 (sem emendas). A ordem no topo (Lula 3 > Dilma 1) não muda.
+- **Escala.** Um 64,3 quer dizer "64% do caminho entre o mês mais barato e o mais caro de 2007-2026". Os números não são comparáveis com os da RAP (outra régua, outro período).
+- **Lula 3 é o mais caro em todas as versões.** Voltou a 37-38 ministérios, com 16 para aliados (o maior número desde 2007), e paga a maior cota de emendas da série.
+- **Original × ajustado.** Passar o gasto para % do PIB e sem Previdência tira de Lula 3 uns 6 pontos e põe 13 em Lula 2: parte do "custo" crescente da versão original é só a economia e a Previdência crescendo.
+- **Sem emendas, a distância encolhe.** Lula 3 fica 50,7, só 2 pontos acima de Dilma 1 (48,6) e Dilma 2 (48,8). O que separa Lula 3 dos governos Dilma é, sobretudo, a cota de emendas obrigatórias, que não é escolha do governo.
+- **Bolsonaro** é o mais barato nas versões original, ajustada e sem emendas, puxado pelos 22-23 ministérios ([fig. 3](resultados/fig3_componentes.png)).
+- **Na versão de coalizão, Bolsonaro passa Dilma 1** (33,9 contra 31,5). Sem ministérios para aliados em 2019-2020, ele pagou em emendas de relator (RP-9): a versão de coalizão sobe de 19 em 2019 para 48 em 2020. Em 2007-2026, ministérios de aliados e emendas discricionárias têm correlação de **−0,53**: quando uma moeda cai, a outra sobe. É um indício descritivo a favor da hipótese C do mestrado (outras moedas ganharam peso), não uma prova.
+- **Dilma 2 na versão de coalizão (49,7)** está alta em parte porque 2014-2016 não tem emendas discricionárias: ali o índice é só ministérios de aliados e gasto.
+- **Dilma 1 antes e depois da regra:** de 2011-2013 para 2014, o ajustado vai de 54,1 a 60,6, o sem emendas de 46,5 a 55,0 e o de coalizão de 27,6 a 43,2. Sobe em todas, mas um ano só, sem grupo de comparação, não separa a regra da eleição de 2014 (ver o METODOS.md da pasta 02).
 
 ## 9. O que o ICG não diz
 
-- **Não é causal.** O ICG descreve. Ele sobe quando há mais ministérios ou mais gasto, sem dizer se isso comprou votos.
-- **O gasto tem tendência própria.** Aposentadorias e saúde crescem todo ano, com ou sem coalizão; 2020 tem o auxílio emergencial. Em 2022 os próprios autores passaram a corrigir o ICG pelo PIB. A variante "gasto sem Previdência" mostra que isso pesa (Lula 3 cai de 94,6 para 87,8), mas não muda a ordem.
-- **A contagem de ministérios muda de critério.** Depois de 2017 usamos a contagem usual; a dos autores dava uma ou duas pastas a mais em Temer.
-- **Pesos estimados mudam com a amostra.** Com régua de 1995-2026 as cargas ficam 0,34 (ministérios), 0,70 (gasto) e 0,63 (emendas): o peso dos ministérios cai porque eles despencam com Bolsonaro e voltam com Lula 3, sem acompanhar as outras moedas. Um índice por ACP é sempre relativo ao período em que foi estimado.
-- **Falta a divisão entre o partido do presidente e os aliados**, a outra metade do artigo (o presidente "paga" ao próprio partido ou à coalizão?). Ela precisa do partido de cada ministro mês a mês, que o `chamberofdeputiesBrazil` tem para os gabinetes recentes. É o próximo passo natural.
+- **Não é causal.** O ICG descreve. Ele sobe quando há mais ministérios, gasto ou emendas, sem dizer se isso comprou votos.
+- **Pesos emprestados.** Os pesos são os da RAP, estimados em 1995-2013. Pesos iguais dariam quase o mesmo; pesos estimados em 2007-2026 não fazem sentido (seção 6).
+- **2020 é a pandemia.** O gasto sem Previdência chega a 18% do PIB; o pico de 2020 nas versões ajustadas é em parte isso, não coalizão.
+- **Composição partidária depois de abril de 2024** é a do último gabinete do Ipea; mudanças de ministros de Lula 3 depois disso não entram.
+- **Emendas discricionárias anuais.** O gold não data os pagamentos de RP-8 e RP-9, então o índice de coalizão não vê o ritmo dentro do ano.
+- **Contagem de ministérios.** Depois de 2017 usamos a contagem usual, que pode diferir da dos autores em uma ou duas pastas.
 
 ## 10. Exercícios
 
-1. **Padronização à mão.** Em novembro de 2026 havia 38 ministérios. Com a média 31,26 e o dp 5,96 de 1995-2013, qual é o z? Interprete em uma frase.
-2. **Pesos iguais.** Mude o passo 4 para usar pesos 1/3, 1/3, 1/3 nos três componentes. Lula 3 continua o mais caro? Que mandato mais muda, e por quê?
-3. **Sinal da carga.** No passo 2, marque as emendas de 1999-2005 como faltantes antes de calcular (`c.loc[c.data.dt.year.between(1999, 2005), 'emendas'] = None`). A carga das emendas fica positiva? Compare com a seção 6.
-4. **Escala.** Explique por que as médias da série de 2022 dos autores (36,8 para FHC 1) são tão maiores que as da RAP (14,1), se o índice é "o mesmo".
-5. **Deflação.** Usando `insumos/ipca_mensal_bcb433.csv`, quanto valia, em reais de 2014, R$ 1 bi pago em novembro de 2026?
-6. **Para o mestrado.** O ICG sem emendas de Lula 3 (84,8) é maior que o de Dilma 1 (78,0). Isso basta para dizer que a impositividade fez o governo "pagar mais" em outras moedas (hipótese C)? Que comparação faltaria?
+1. **Padronização à mão.** Em novembro de 2026 havia 38 ministérios. Com a média 33,49 e o desvio-padrão 6,21 de 2007-2026, qual é o z? Interprete em uma frase.
+2. **Pesos iguais.** No passo 4, troque os pesos da RAP por 1, 1, 1. A ordem dos mandatos muda em alguma versão?
+3. **Sinal da carga.** Rode a ACP de 2007-2026 só com ministérios de aliados e emendas discricionárias. Que sinal sai, e o que isso diz sobre as duas moedas?
+4. **Reponderação.** Troque a reponderação por z = 0 nos meses faltantes. Quanto muda Dilma 2 na versão de coalizão? Por quê?
+5. **% do PIB.** Por que dividir pelo PIB tira, de uma vez, a inflação e o crescimento da economia?
+6. **Para o mestrado.** A versão sem emendas de Lula 3 (50,7) é quase igual à de Dilma 1 (48,6). Isso basta para dizer que a impositividade não mudou o custo de governar? Que comparação faltaria?
 
 ## 11. Glossário
 
@@ -183,5 +200,8 @@ Como ler:
 | Deflacionar | deflate | corrigir valores pela inflação para comparar épocas |
 | Emendar séries | splice | juntar duas fontes de uma mesma variável, ajustando o nível |
 | Execução obrigatória (impositiva) | mandatory execution | regra que obriga o governo a pagar as emendas individuais até um teto |
+| Reponderar | reweight | reescalar os pesos dos componentes disponíveis quando um falta |
+| % do PIB | share of GDP | valor dividido pelo tamanho da economia no mesmo período |
+| Proporcionalidade ministerial | cabinet coalescence | quanto a divisão das pastas entre partidos segue o tamanho das bancadas |
 
-**Respostas curtas.** 1: z = (38 − 31,26)/5,96 ≈ 1,13, ou seja, 1,1 desvio-padrão acima da média de 1995-2013. 4: porque o 0 e o 100 são os meses mais barato e mais caro do período usado; com 1995-2016 e outros ajustes, os extremos mudam. 5: o fator está na função `deflator_ipca` do `comum.py`; R$ 1 bi de nov/2026 vale uns R$ 0,51 bi de 2014 (os preços praticamente dobraram).
+**Respostas curtas.** 1: z = (38 − 33,49)/6,21 ≈ 0,73, ou seja, 0,7 desvio-padrão acima da média de 2007-2026. 3: sinais opostos (a correlação é −0,53): o governo trocou uma moeda pela outra. 4: Dilma 2 cai, porque z = 0 põe as emendas de 2015-2016 na média, enquanto a reponderação deixa o índice só com ministérios e gasto. 5: PIB e gasto são medidos em reais do mesmo mês, então a inflação se cancela na divisão; e o PIB cresce com a economia.

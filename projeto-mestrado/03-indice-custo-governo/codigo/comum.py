@@ -46,6 +46,10 @@ MEDIAS_GO = {"FHC 1": 36.0, "FHC 2": 59.5, "Lula 1": 90.6, "Lula 2": 95.2, "Dilm
 MANDATOS = [("FHC 1", "1995-01"), ("FHC 2", "1999-01"), ("Lula 1", "2003-01"), ("Lula 2", "2007-01"),
             ("Dilma 1", "2011-01"), ("Dilma 2", "2015-01"), ("Temer", "2016-05"), ("Bolsonaro", "2019-01"),
             ("Lula 3", "2023-01")]
+# Partido do presidente (para separar ministros do partido do presidente dos aliados). Bolsonaro saiu do PSL em
+# 19/11/2019 e ficou sem partido até filiar-se ao PL em 30/11/2021.
+PARTIDO_PRESIDENTE = [("1995-01-01", "PSDB"), ("2003-01-01", "PT"), ("2016-05-12", "PMDB"), ("2019-01-01", "PSL"),
+                      ("2019-11-19", None), ("2021-11-30", "PL"), ("2023-01-01", "PT")]
 ANO_IMPOSITIVA = 2014   # LDO 2014 (Lei 12.919/2013, art. 52): execução obrigatória das emendas individuais
 
 
@@ -120,10 +124,8 @@ def suavizar(s: pd.Series) -> pd.Series:
 
 
 def deflator_ipca(datas: pd.Series, base: str = "2014") -> pd.Series:
-    """Fator que leva um valor nominal do mês para reais médios do ano-base (IPCA, série 433 do BCB).
-
-    Só cobre 2014 em diante (é o que os dados públicos precisam: antes disso usamos os valores reais dos
-    autores, em reais de 2014)."""
+    """Fator que leva um valor nominal do mês para reais médios do ano-base (IPCA, série 433 do BCB,
+    jan/1995 a nov/2026). Para ir de reais do ano-base para nominal, divida por este fator."""
     ipca = pd.read_csv(INSUMOS / "ipca_mensal_bcb433.csv")
     ipca["data"] = pd.to_datetime(dict(year=ipca.ano, month=ipca.mes, day=1))
     ipca["indice"] = (1 + ipca.ipca_var_pct / 100).cumprod()

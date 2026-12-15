@@ -1,17 +1,17 @@
-# ICG por mandato, 1995 a novembro de 2026
+# ICG reconstruído por mandato, 01/2007 a 11/2026
 
-Régua de 1995-2013 (0 = mês mais barato, 100 = mês mais caro daquele período), salvo nas colunas 'régua 1995-2026'. Dilma 2 vai até abril de 2016; Lula 3, até novembro de 2026.
+Régua de 2007-2026: 0 = mês mais barato, 100 = mês mais caro do período (antes da média móvel). Dilma 2 vai até abril de 2016; Lula 3, até novembro de 2026. Pesos da RAP:
 
-Pesos (1995-2013): completo = ministérios 0,636, gasto 0,682, emendas 0,361 (65,4% da variância); sem emendas = 0,707 e 0,707 (89,9%).
+- **original**: ministérios 0,619, log gasto real 0,608, log emendas pagas 0,497
+- **ajustado**: ministérios 0,619, log gasto sem Previdência (% PIB) 0,608, log emendas pagas 0,497
+- **ajustado sem emendas**: ministérios 0,619, log gasto sem Previdência (% PIB) 0,608
+- **coalizão**: ministérios de aliados 0,619, log gasto sem Previdência (% PIB) 0,608, log emendas discricionárias 0,497
 
-| mandato | publicado na RAP | completo | sem emendas | completo, pesos da RAP | completo, gasto sem Previdência | completo, régua 1995-2026 | sem emendas, régua 1995-2026 |
-|---|---|---|---|---|---|---|---|
-| FHC 1 | 14,1 | 16,2 | 14,7 | 21,6 | 17,6 | 14,1 | 14,4 |
-| FHC 2 | 37,2 | 31,6 | 30,2 | 35,8 | 31,8 | 26,6 | 30,1 |
-| Lula 1 | 63,3 | 50,1 | 52,2 | 52,2 | 48,1 | 37,8 | 52,7 |
-| Lula 2 | 69,1 | 66,3 | 68,7 | 67,0 | 62,6 | 48,0 | 69,2 |
-| Dilma 1 | 76,0 | 74,9 | 78,0 | 74,7 | 69,9 | 54,7 | 78,6 |
-| Dilma 2 | n/d | 66,6 | 75,9 | 64,4 | 61,8 | 49,8 | 76,2 |
-| Temer | n/d | 64,4 | 61,3 | 66,2 | 59,4 | 51,2 | 60,8 |
-| Bolsonaro | n/d | 56,8 | 51,3 | 59,2 | 52,9 | 48,6 | 50,1 |
-| Lula 3 | n/d | 94,6 | 84,8 | 97,4 | 87,8 | 70,8 | 84,9 |
+| mandato | original | ajustado | ajustado sem emendas | coalizão |
+|---|---|---|---|---|
+| Lula 2 | 39,8 | 52,9 | 45,2 | 35,2 |
+| Dilma 1 | 51,6 | 55,7 | 48,6 | 31,5 |
+| Dilma 2 | 47,4 | 52,5 | 48,8 | 49,7 |
+| Temer | 41,7 | 45,4 | 33,6 | 36,2 |
+| Bolsonaro | 36,0 | 38,2 | 24,2 | 33,9 |
+| Lula 3 | 70,1 | 64,3 | 50,7 | 57,5 |
