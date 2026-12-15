@@ -6,6 +6,7 @@ A pasta 01 ([`01-experimentos-caps-02-03`](../01-experimentos-caps-02-03)) estim
 
 - [GUIA.md](GUIA.md): o guia didático do cap. 4 (teste t, intervalos de confiança, combinações lineares, teste F, relato), com a leitura de cada número, exercícios e glossário.
 - [DESENHO.md](DESENHO.md): o desenho de pesquisa revisto com o que os dados mostraram até aqui (nova formulação da pergunta, quatro desenhos, plano de inferência, dados a construir).
+- [METODOS.md](METODOS.md): a data correta da regra (2014, pela LDO) e, para cada método clássico e cada comparação entre governos (Dilma 2 × Temer, ciclos, Bolsonaro, Lula 3), que portas os dados abrem ou fecham, com os riscos de seleção e heterogeneidade.
 - [`resultados/quadro_achados.md`](resultados/quadro_achados.md): cada achado da pasta 01 com o erro-padrão adequado e o veredito.
 
 ## Dados
@@ -24,6 +25,7 @@ Os mesmos da pasta 01: votações, gabinetes e cargos do `chamberofdeputiesBrazi
 | `06_erros_padrao_realistas.py` | prévia de 8, 12, 13-14 | HC1, agrupado por deputado, por votação e nos dois sentidos, Newey-West |
 | `07_relatar.py` | 4.6 | tabelas no formato do livro e quadro do que sobrevive |
 | `08_viabilidade_desenho.py` | — | números de viabilidade do DESENHO.md (vedação × STF em 2024, metades da fila do Pix, municípios com vários autores, número de grupos) |
+| `09_portas_dos_desenhos.py` | — | números do METODOS.md (corte da regra em 2014 × 2015, diferenças em diferenças entre ciclos com placebos, Dilma 2 × Temer) |
 
 ```bash
 pip install -r requirements.txt

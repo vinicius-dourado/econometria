@@ -4,7 +4,7 @@ Gerado por `codigo/07_relatar.py`. Hipóteses: A (governo mais fraco), B (com qu
 
 | Hipótese | Achado (pasta 01) | Estimativa | Erro-padrão | Valor-p | Erro-padrão usado | Veredito |
 |---|---|---|---|---|---|---|
-| A | Apoio, com a base constante, maior depois de 2015 (pos_ec86) | 0,0122 | 0,0056 | 0,030 | agrupado (deputado) | sobrevive por pouco; não é causal (é a troca de governo) |
+| A | Apoio, com a base constante, maior depois de 2015 (pos_ec86) | 0,0122 | 0,0056 | 0,030 | agrupado (deputado) | frágil: some com o corte em 2014 (LDO 2014, exp. 9); não é causal |
 | A/B | Quem recebe mais da cota no ano vota mais com o governo (frac_paga) | 0,196 | 0,031 | < 0,001 | agrupado (deputado) | sobrevive (associação) |
 | A | O elo frac_paga → apoio é o mesmo nos 3 governos? (F, q = 2) |  |  | 0,004 | agrupado (deputado) | rejeita: o Temer é mais fraco |
 | A | Lula 3 - Bolsonaro no elo frac_paga → apoio | -0,138 | 0,106 | 0,195 | agrupado (deputado) | não se distinguem |

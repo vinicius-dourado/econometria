@@ -6,7 +6,7 @@ Este arquivo usa o que aprendemos até aqui para propor um desenho de pesquisa m
 - a inferência do cap. 4 ([GUIA.md](GUIA.md) desta pasta), que separou o que sobrevive ao acaso do que não sobrevive;
 - os desenhos do `chamberofdeputiesBrazil` (`docs/desenhos-de-pesquisa-fronteiras.md`, sobretudo 4-c.1, 6-c.1 e 6-c.2).
 
-Não é um pré-registro. É uma proposta para discutir com a orientação. Os números de viabilidade citados saem de `codigo/08_viabilidade_desenho.py`; os resultados, do quadro [`resultados/quadro_achados.md`](resultados/quadro_achados.md).
+Não é um pré-registro. É uma proposta para discutir com a orientação. O [METODOS.md](METODOS.md) complementa este arquivo: corrige a data da regra (2014, pela LDO, e não 2015) e passa método por método, e comparação por comparação entre governos, mostrando que portas os dados abrem ou fecham. Os números de viabilidade citados saem de `codigo/08_viabilidade_desenho.py`; os resultados, do quadro [`resultados/quadro_achados.md`](resultados/quadro_achados.md).
 
 ---
 
@@ -14,6 +14,7 @@ Não é um pré-registro. É uma proposta para discutir com a orientação. Os n
 
 | # | Fato | Evidência | O que muda no desenho |
 |---|---|---|---|
+| 0 | A regra começou em **2014**, não em 2015 | A LDO 2014 (Lei 12.919/2013, art. 52) já obrigava a executar as emendas individuais em 2014; a EC 86 (mar./2015) só a constitucionalizou; a PEC tramitou em 2013 (antecipação). Com o corte em 2014, o "aumento" do apoio do Experimento 1 some (METODOS.md, seção 1) | O único "antes" é até 2013, e o gold não tem nenhuma emenda desse período. O único teste da regra dentro do mesmo governo e legislatura é Dilma 1, 2011-2013 × 2014 |
 | 1 | O governo perdeu o **se** e o **quanto** das emendas individuais | Cota RP-6 idêntica entre deputados desde 2019; mais de 95% empenhada desde 2018; mais de 80% paga no próprio ano desde 2023; a desigualdade da fração paga entre deputados caiu (pasta 01, Lições 3.1 e 5.1) | Medir a troca pelo **valor** pago no ano é olhar para a alavanca que já não existe. A fração paga varia cada vez menos |
 | 2 | O **quando** continua com o governo, e é usado | No Lula 3, votar 100% com o governo em vez de 0% antecipa a cota em 89 dias (ep agrupado 8), também dentro do partido; a diferença para o Bolsonaro (−67 dias, ep 13) é significativa; no Bolsonaro, a fila seguia o partido (GUIA, 4.2, 5.2 e 6.3) | O momento do pagamento vira a variável central. É o resultado mais robusto até aqui |
 | 3 | Não há compra de voto **individual** no curto prazo | Deputado × votação: o pago nos 30 dias antes não muda o voto; com erro-padrão nos dois sentidos, efeitos positivos maiores que 0,12 p.p. por R$ 1 milhão estão descartados (GUIA, 6.5) | O desenho deputado × votação deixa de ser o principal. Vira teste de robustez e de poder (o nulo é preciso) |
@@ -96,9 +97,9 @@ Reformula o 6-c.1 no nível em que a troca parece acontecer (fatos 3 e 4).
 
 ### Desenho 4: o governo ficou mais fraco? (A)
 
-É a hipótese mais difícil. Comparar antes e depois de 2015 mistura a regra com a crise do governo Dilma e o impeachment (pasta 01, Lição 1.4), e o GUIA mostrou que o "aumento" de 1,2 p.p. mal sobrevive ao erro-padrão agrupado. Duas rotas:
+É a hipótese mais difícil. A regra começou em 2014 (LDO 2014), e comparar antes e depois mistura a regra com a eleição de 2014, a crise do governo Dilma e o impeachment (pasta 01, Lição 1.4); com o corte certo, o "aumento" de 1,2 p.p. some (METODOS.md, seção 1). Duas rotas:
 
-- **Dose contínua.** Medir, antes de 2015, quanto a execução das emendas de cada deputado dependia de favor do governo (o desvio da sua taxa de execução em relação à média do ano) e comparar a mudança no apoio dos mais e dos menos "dependentes" depois da EC 86 (diferenças em diferenças com dose, cap. 13). Precisa das emendas de 2008-2014 (SIGA), que o gold ainda não tem.
+- **Dose contínua em 2014.** Medir, em 2008-2013, quanto a execução das emendas de cada deputado dependia de favor do governo (o desvio da sua taxa de execução em relação à média do ano) e comparar a mudança no apoio dos mais e dos menos "dependentes" entre 2011-2013 e 2014, dentro do governo Dilma 1 e da 54ª legislatura (diferenças em diferenças com dose, cap. 13). Usar o ciclo anterior (2007-2010) como placebo. Precisa das emendas de 2008-2013 (SIGA), que o gold ainda não tem. Sem a dose, a comparação de ciclos tem um único ano tratado e não admite inferência (METODOS.md, seção 2).
 - **Reenquadrar A como descrição.** Se não houver variação limpa, a dissertação pode tratar A como um fato descritivo bem medido (o apoio nas votações divergentes não caiu de forma detectável) e concentrar a identificação em B, C e D, que dizem **como** o governo compensou.
 
 ---
@@ -148,7 +149,10 @@ O cap. 4 e o Experimento 6 deixaram quatro regras:
 | Lista ex ante de votações de interesse do governo e vencimentos de MP | Desenho 2 | P1 (`sigla_prop`), `dados/executivo/` |
 | Data de pagamento de RP-8 e RP-9 | Estender o "quando" às moedas discricionárias (C) | Ligar as notas de empenho do SIGA às ordens bancárias do Portal, como o gold já faz para as individuais |
 | Pedidos de RP-8 dos outros ministérios | Hipótese D em reais | Equivalentes ao painel do FNS em outros ministérios |
-| Emendas de 2008-2014 | Hipótese A (antes da EC 86) | SIGA Brasil |
+| Emendas de 2008-2013 | Hipótese A (antes da LDO 2014) | SIGA Brasil |
+| Ordens bancárias de 2015 (restos a pagar de 2014 e antes) | Pagamento no Dilma 2 (comparação Dilma 2 × Temer) | Portal da Transparência |
+| Voto do impeachment (17/4/2016) e 2ª denúncia contra Temer (25/10/2017) no P1 | Grupos pré-determinados; estudos de evento | chamberofdeputiesBrazil |
+| Votos de prefeito por candidato (2016, 2020, 2024) | Regressão descontínua em eleições municipais apertadas (B) | TSE |
 | Datas de troca de líder | Hipótese D com variação no cargo | `lideres` do chamberofdeputiesBrazil |
 | Pontos ideais e pivotalidade | Quem o governo precisa comprar | Estimados com as votações (o 6-c.1 já prevê) |
 | RP-2 dos ministérios por partido e mês | Hipótese C | `despesa_rp_mes` previsto no chamberofdeputiesBrazil |
@@ -159,7 +163,7 @@ O cap. 4 e o Experimento 6 deixaram quatro regras:
 
 | Hipótese | Desenho | Dados principais | Já disponível? | Capítulos do Wooldridge |
 |---|---|---|---|---|
-| A | 4 (dose contínua); robustez com deputado × votação | P1; emendas 2008-2014 | Em parte (falta 2008-2014) | 7, 13 |
+| A | 4 (dose contínua em 2014); robustez com deputado × votação | P1; emendas 2008-2013 | Em parte (falta 2008-2013) | 7, 13 |
 | B | 1 (fila); 2a (Casa × semana) | `fato_parte` com datas; P1; prazos de MP | Sim, falta a lista ex ante | 7, 8, 12, 13-14 |
 | C | 3 (eventos de gabinete) | Gabinetes; RP-8; fila | Sim | 13 |
 | D | 1 (líder na fila); 2c (líder antes da votação) | Líderes; pedidos de RP-8; P1 | Em parte (pedidos só da saúde) | 7, 9, 13-14 |

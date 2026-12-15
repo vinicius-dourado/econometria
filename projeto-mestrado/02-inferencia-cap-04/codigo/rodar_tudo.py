@@ -12,7 +12,8 @@ from pathlib import Path
 PASTA = Path(__file__).resolve().parent
 PASTA_01 = PASTA.parent.parent / "01-experimentos-caps-02-03" / "codigo"
 SCRIPTS = ["01_distribuicao_amostral.py", "02_teste_t.py", "03_intervalos.py", "04_combinacao_linear.py",
-           "05_teste_F.py", "06_erros_padrao_realistas.py", "07_relatar.py", "08_viabilidade_desenho.py"]
+           "05_teste_F.py", "06_erros_padrao_realistas.py", "07_relatar.py", "08_viabilidade_desenho.py",
+           "09_portas_dos_desenhos.py"]
 
 subprocess.run([sys.executable, "00_montar_painel.py"], cwd=PASTA_01, check=True, stdout=subprocess.DEVNULL)
 sys.path.insert(0, str(PASTA))

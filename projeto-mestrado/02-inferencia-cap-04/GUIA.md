@@ -10,7 +10,7 @@ O guia faz três coisas:
 2. Vai **um passo além do capítulo**: mostra que o erro-padrão "do livro" (o do cap. 4) está errado para boa parte dos nossos dados, e como corrigi-lo. Isso antecipa os caps. 8, 12 e 13-14, mas é indispensável aqui.
 3. Termina com um **quadro do que sobrevive**: cada achado da pasta 01, com o erro-padrão adequado e um veredito.
 
-A parte sobre **como melhorar o desenho da pesquisa** com o que aprendemos até aqui está num arquivo separado: [DESENHO.md](DESENHO.md).
+A parte sobre **como melhorar o desenho da pesquisa** com o que aprendemos até aqui está num arquivo separado: [DESENHO.md](DESENHO.md). E o [METODOS.md](METODOS.md) passa por cada método clássico (efeitos fixos, diferenças em diferenças, estudo de evento, regressão descontínua, variáveis instrumentais...) e diz que portas os nossos dados abrem ou fecham, incluindo comparações como Dilma 2 × Temer.
 
 **Fontes.** As mesmas da pasta 01: votações, gabinetes e cargos do `chamberofdeputiesBrazil`; emendas do gold do `emendas-parlamentares` (bucket `gs://dados-emendas-parlamentares/data/gold`, versão de 14/12/2026). Conferido em 15/12/2026: o gold no bucket é o mesmo usado no PR #9 (mesmos arquivos, gerados em 14/12 depois da carga do TransfereGov corrigido, que já traz os pagamentos do Pix de novembro e dezembro de 2026 pela API nova). Por isso todos os números da pasta 01 continuam valendo, e este guia parte deles.
 
@@ -126,6 +126,8 @@ Experimento 1 da pasta 01: `apoio_gov = b0 + b1·pos_ec86 + b2·na_base + u` (de
 **Leitura.** Rejeitamos que o apoio, com a base constante, tenha sido igual antes e depois de 2015. Mas o número é pequeno (1,2 p.p.), e o teste não diz **por que** mudou: a pasta 01 mostrou que a dummy de período mede a troca de governo, não a regra. **Um teste responde a uma pergunta estatística, não à pergunta causal.**
 
 A fórmula do erro-padrão mostra de onde vem a precisão: σ̂ pequeno (o modelo erra pouco), SQT grande (o x varia muito) e R²ⱼ pequeno (o x não é explicado pelos outros regressores).
+
+> **Correção (15/12/2026): a regra começou em 2014, não em 2015.** A LDO 2014 (Lei 12.919/2013, art. 52) já tornou obrigatória a execução das emendas individuais no exercício de 2014; a EC 86 (março de 2015) só a levou para a Constituição. Com o corte em 2014, o b̂ vira −0,006 (valor-p 0,28); sem a transição 2013-2015, +0,004 (valor-p 0,51). O "aumento" de 1,2 p.p. dependia de contar 2014 como "antes". A lição continua valendo como exercício de teste t, mas o resultado não deve ser usado. Detalhes em [METODOS.md](METODOS.md), seção 1.
 
 ### Lição 2.2: teste unilateral
 
@@ -484,7 +486,7 @@ O quadro completo está em [`resultados/quadro_achados.md`](resultados/quadro_ac
 
 | Hip. | Achado (pasta 01) | Estimativa (ep) | Valor-p | Erro-padrão | Veredito |
 |---|---|---|---|---|---|
-| A | Apoio, com a base constante, maior depois de 2015 | 0,012 (0,006) | 0,030 | agrupado | sobrevive por pouco; não é causal |
+| A | Apoio, com a base constante, maior depois de 2015 | 0,012 (0,006) | 0,030 | agrupado | frágil: some com o corte em 2014 (LDO 2014); não é causal |
 | A/B | Quem recebe mais da cota no ano vota mais com o governo | 0,196 (0,031) | < 0,001 | agrupado | sobrevive (associação) |
 | A | O elo frac_paga → apoio é igual nos 3 governos? (F) | | 0,004 | agrupado | rejeita: o Temer é mais fraco |
 | A | Lula 3 − Bolsonaro nesse elo | −0,138 (0,106) | 0,195 | agrupado | não se distinguem |
@@ -517,12 +519,12 @@ O quadro completo está em [`resultados/quadro_achados.md`](resultados/quadro_ac
 
 **Sobre a pergunta:**
 
-- **A.** Não há sinal de compra de voto individual com o pagamento da cota (nulo preciso no nível deputado × votação). No agregado, há um indício fraco de que o Lula 3 paga mais antes das votações-chave do que depois.
+- **A.** A regra começou em 2014 (LDO 2014), e com esse corte o apoio não muda de forma detectável. Não há sinal de compra de voto individual com o pagamento da cota (nulo preciso no nível deputado × votação). No agregado, há um indício fraco de que o Lula 3 paga mais antes das votações-chave do que depois.
 - **B.** O resultado mais robusto da pasta 01 é sobre o **momento** do pagamento: no Lula 3, quem vota com o governo recebe a cota quase 90 dias antes, também dentro do partido, e o elo é significativamente mais forte que no Bolsonaro, em que a fila seguia o partido. O governo mudou **como** usa a única alavanca que sobrou.
 - **C.** As séries anuais (n = 12) não têm informação para testar a substituição de moedas: é preciso outro desenho.
 - **D.** Líderes entram mais nas emendas de comissão (apoio e pedidos), mas com muita imprecisão em reais, e não se distinguem dos presidentes de comissão.
 
-**Próximo passo:** o [DESENHO.md](DESENHO.md) usa esses resultados para propor um desenho de pesquisa mais forte. Na trilha do livro, o próximo capítulo é o 7 (variáveis binárias e interações), que formaliza as comparações entre governos e o modelo de probabilidade linear.
+**Próximo passo:** o [DESENHO.md](DESENHO.md) usa esses resultados para propor um desenho de pesquisa mais forte, e o [METODOS.md](METODOS.md) mostra que portas cada método clássico abre com os nossos dados. Na trilha do livro, o próximo capítulo é o 7 (variáveis binárias e interações), que formaliza as comparações entre governos e o modelo de probabilidade linear.
 
 ---
 

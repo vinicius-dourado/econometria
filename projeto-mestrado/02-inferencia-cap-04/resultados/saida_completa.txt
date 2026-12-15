@@ -365,7 +365,7 @@ Gravada em resultados/tabela_principal.md
 ==============================================================================
 7.3 O que sobrevive: cada achado da pasta 01 com o erro-padrão adequado
 ==============================================================================
-[  A] Apoio, com a base constante, maior depois de 2015 (pos_ec86)              0,0122 (  0,0056)  p   0,030  sobrevive por pouco; não é causal (é a troca de governo)
+[  A] Apoio, com a base constante, maior depois de 2015 (pos_ec86)              0,0122 (  0,0056)  p   0,030  frágil: some com o corte em 2014 (LDO 2014, exp. 9); não é causal
 [A/B] Quem recebe mais da cota no ano vota mais com o governo (frac_paga)        0,196 (   0,031)  p < 0,001  sobrevive (associação)
 [  A] O elo frac_paga → apoio é o mesmo nos 3 governos? (F, q = 2)                     (        )  p   0,004  rejeita: o Temer é mais fraco
 [  A] Lula 3 - Bolsonaro no elo frac_paga → apoio                               -0,138 (   0,106)  p   0,195  não se distinguem
@@ -441,3 +441,52 @@ Bolsonaro      1595        597        35              56
 Lula 3          877        644        26              43
   -> Deputados e votações são centenas ou milhares: agrupar por eles é seguro. Partidos são 26 a 35 (muitos com 1 ou 2 deputados), e votações-chave por governo, poucas dezenas: com menos de uns 40 grupos, o erro-padrão agrupado tende a ficar pequeno demais. Nos desenhos no nível do partido ou só com votações-chave, usar o wild cluster bootstrap.
   -> Para comparação: no Experimento 6, o efeito mínimo detectável do pago antes do voto (deputado × votação) é de uns 2,8 × 0,00073 = 0,0020 por R$ 1 milhão, ou 0,2 p.p.
+
+
+######## 09_portas_dos_desenhos.py ########
+
+==============================================================================
+9.1 O corte da regra: 2014 (LDO 2014) ou 2015 (EC 86)?
+==============================================================================
+corte em 2015 (Exp. 1)       b =    0,0122   ep =   0,0056   t =    2,17   valor-p =   0,030   IC95 = [0,0012; 0,0233]   n = 10649
+corte em 2014 (LDO 2014)     b =   -0,0062   ep =   0,0057   t =   -1,09   valor-p =   0,275   IC95 = [-0,0174; 0,0049]   n = 10649
+sem 2013-2015 (transição)    b =    0,0042   ep =   0,0064   t =    0,65   valor-p =   0,514   IC95 = [-0,0084; 0,0167]   n = 9148
+  -> Com o corte em 2014, o ano de 2014 (já impositivo pela LDO) sai do 'antes', e o sinal se inverte: o 'aumento' de 1,2 p.p. do Experimento 1 dependia de contar 2014, ano de queda do apoio a Dilma, como 'antes'. Sem a transição, o efeito some. O resultado não é robusto à data da regra.
+  -> E o problema de fundo continua: a dummy de período é colinear com a troca de governo e de legislatura.
+  -> 2013 também é suspeito: a PEC do orçamento impositivo tramitou na Câmara em 2013, e os deputados podiam antecipar a regra (efeito antecipação). Por isso a versão 'sem 2013-2015' tira a transição inteira.
+
+==============================================================================
+9.2 Diferenças em diferenças entre ciclos: Dilma 1 (2014 × 2011-13) contra Lula 2 (2010 × 2007-09)
+==============================================================================
+Apoio médio:  (linhas: 0 = Lula 2, 1 = Dilma 1; colunas: 0 = três primeiros anos, 1 = ano eleitoral)
+ultimo      0      1
+leg54               
+0       0.824  0.837
+1       0.790  0.710
+diferença em diferenças das médias = (0,710 - 0,790) - (0,837 - 0,824) = -0,0926
+DiD, com na_base           b =   -0,1126   ep =   0,0080   t =  -14,04   valor-p = < 0,001   IC95 = [-0,1283; -0,0969]
+DiD, efeito fixo de deputado b =   -0,0976   ep =   0,0068   t =  -14,26   valor-p = < 0,001   IC95 = [-0,1110; -0,0841]
+  -> A ideia: 2014 foi o primeiro ano impositivo E um ano eleitoral. Para não confundir as duas coisas, compara-se a mudança do apoio no ano eleitoral de 2014 com a do ano eleitoral anterior (2010), quando não havia impositividade. O que sobra é o efeito da regra, se o resto do ciclo se repetisse.
+  -> A diferença em diferenças é de -11,3 p.p., com t de -14 agrupando por deputado. Esse t é uma ilusão: o 'tratamento' (2014) é um choque comum a todos os deputados naquele ano. Há UM ano tratado; agrupar por deputado não leva isso em conta. A pergunta certa é: uma diferença desse tamanho seria rara entre anos sem mudança de regra?
+
+Placebos: a mesma conta para cada posição do ciclo (ano k do ciclo contra a média dos outros três)
+  ano 1 do ciclo (2007 e 2011): DiD = 9,9 p.p.
+  ano 2 do ciclo (2008 e 2012): DiD = 0,1 p.p.
+  ano 3 do ciclo (2009 e 2013): DiD = -0,9 p.p.
+  ano 4 do ciclo (2010 e 2014): DiD = -9,2 p.p.
+  -> O ano 4 (2014) é o mais negativo, mas o ano 1 se move quase o mesmo tanto, para cima: o apoio médio oscila muito de um ano para o outro (lua de mel do governo novo, crises). Com 4 posições de ciclo, o menor valor-p possível numa inferência por permutação é 1/4 = 0,25. Este desenho não tem como distinguir a regra de um ano ruim do governo.
+  -> Mesmo assim, ele mostra o caminho: 2014 é o único ano com a regra nova DENTRO do mesmo governo e da mesma legislatura. Com uma dose (deputados que dependiam mais do favor do governo para executar emendas antes de 2014), vira uma diferença em diferenças com variação entre deputados, e a inferência passa a ter muitos grupos. Falta o dado: a execução das emendas de 2008-2013 por deputado (SIGA).
+
+==============================================================================
+9.3 Dilma 2 × Temer: mesma legislatura, mesma regra, outro governo
+==============================================================================
+Deputados com 20+ votações nos dois períodos: 515 (de 600 na 55ª legislatura)
+                        Dilma 2        Temer      
+                           mean count   mean count
+grupo                                             
+demais                    0.636   382  0.921   382
+esquerda (PT e aliados)   0.791   133  0.611   133
+  -> Apoio ao governo de cada período, nas votações que cada governo orientou. Os níveis não se comparam diretamente: a pauta mudou (o 'governo' do Temer pediu outras coisas). O que se compara é QUEM mudou: os mesmos deputados, com a mesma regra de emendas, trocaram de lado quando trocou o governo.
+Dilma 2 (jan./2015 a 11/5/2016)  pago com data no gold: R$ 136 mi em 125 dias
+Temer (12/5/2016 a dez./2018)    pago com data no gold: R$ 14.237 mi em 648 dias
+  -> Para o Dilma 2 quase não há pagamento datado no gold: as emendas de 2015 foram pagas sobretudo em 2016, e os restos a pagar de 2014 e antes não têm valor no gold. Comparar o 'quando' entre Dilma 2 e Temer exige antes buscar as ordens bancárias de 2015 no Portal da Transparência.

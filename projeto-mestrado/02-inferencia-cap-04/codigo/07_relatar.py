@@ -95,7 +95,7 @@ def main():
     m = agrupado(comum.F_EXP1, comum.painel_exp1())
     add("A", "Apoio, com a base constante, maior depois de 2015 (pos_ec86)", br(m.params["pos_ec86"], 4),
         br(m.bse["pos_ec86"], 4), valor_p(m.pvalues["pos_ec86"]), "agrupado (deputado)",
-        "sobrevive por pouco; não é causal (é a troca de governo)")
+        "frágil: some com o corte em 2014 (LDO 2014, exp. 9); não é causal")
     m = t1["2015-26"]
     add("A/B", "Quem recebe mais da cota no ano vota mais com o governo (frac_paga)", br(m.params["exec_pag"], 3),
         br(m.bse["exec_pag"], 3), valor_p(m.pvalues["exec_pag"]), "agrupado (deputado)", "sobrevive (associação)")

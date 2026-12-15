@@ -103,6 +103,8 @@ Uma parte paga em várias vezes entra inteira na data do **primeiro** pagamento.
 
 Script: `codigo/01_apoio_antes_depois.py`. Hipótese A.
 
+> **Correção (15/12/2026).** A execução obrigatória das emendas individuais começou em **2014**, pela LDO 2014 (Lei 12.919/2013, art. 52); a EC 86 (março de 2015) só a levou para a Constituição. Este experimento trata 2014 como "antes". Com o corte em 2014, o efeito do Experimento 1 muda de sinal e deixa de ser significativo. As lições sobre o método continuam valendo; o resultado, não. Ver [`02-inferencia-cap-04/METODOS.md`](../02-inferencia-cap-04/METODOS.md).
+
 **Pergunta causal.** Se as emendas individuais ficassem impositivas, com o resto constante, quanto mudaria o apoio ao governo?
 
 ### Lição 1.1: regressão simples com x binário é uma diferença de médias
