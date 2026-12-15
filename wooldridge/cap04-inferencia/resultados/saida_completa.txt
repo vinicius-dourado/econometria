@@ -1,0 +1,367 @@
+
+
+######## 01_teste_t.py ########
+
+==============================================================================
+Lição 4.1. Por que a estatística t segue uma distribuição conhecida (simulação)
+==============================================================================
+Amostras: 10000, cada uma com n = 30. Graus de liberdade = n - 2 = 28
+Média das 10.000 estatísticas t: -0,012   desvio-padrão: 1,045
+Valor crítico de 5% bicaudal da t com 28 gl: 2,048
+Fração das amostras com |t| > 2,048: 5,35%
+  -> Em cada amostra calculamos 'quantos erros-padrão a estimativa ficou longe da verdade'. Esse número
+  -> se espalha em volta de zero com um formato conhecido: a distribuição t de Student (curva da figura 1).
+  -> Como a curva é conhecida, sabemos que só 5% das amostras dão |t| maior que 2,05. Na simulação,
+  -> foram 5,3%: bate. É isso que permite testar hipóteses: se num estudo real a
+  -> estatística t der, digamos, 4, isso seria muito raro caso a hipótese fosse verdadeira.
+  -> Para a curva ser exatamente a t, o livro pede a hipótese RLM.6: o erro u tem distribuição normal.
+
+==============================================================================
+Lição 4.2. Teste unilateral: a experiência aumenta o salário? (Exemplo 4.1, base WAGE1)
+==============================================================================
+  educ: coeficiente 0,0920   erro-padrão 0,0073   t = 12,56
+ exper: coeficiente 0,0041   erro-padrão 0,0017   t = 2,39
+tenure: coeficiente 0,0221   erro-padrão 0,0031   t = 7,13
+n = 526, graus de liberdade = 522
+Valores críticos unilaterais: 5% -> 1,648   1% -> 2,334
+  -> Hipótese nula H0: beta_exper = 0 (a experiência não tem efeito, com educ e tenure fixos).
+  -> Hipótese alternativa H1: beta_exper > 0 (efeito positivo). É 'unilateral' porque só olhamos um lado.
+  -> t = coeficiente / erro-padrão = 0,0041 / 0,0017 = 2,39.
+  -> A estimativa está 2,39 erros-padrão acima de zero.
+  -> Regra: rejeitar H0 se t > valor crítico. 2,39 > 1,648 e 2,39 > 2,334:
+  -> rejeitamos H0 a 5% e também a 1%. Dizemos que exper é 'estatisticamente maior que zero'.
+  -> Na prática: 1 ano a mais de experiência -> salário 0,41% maior. Estatisticamente claro,
+  -> mas pequeno: 10 anos de experiência valem uns 4%, menos que meio ano de estudo.
+  -> Com 522 graus de liberdade, a t é quase igual à normal: os críticos são os da normal (1,645 e 2,326).
+
+==============================================================================
+Lição 4.3. Teste bilateral e p-valor: faltar às aulas reduz a nota? (Exemplo 4.3, base GPA1)
+==============================================================================
+n = 141, graus de liberdade = 137. Valores críticos bilaterais: 5% -> 1,977   1% -> 2,612
+   hsGPA: coef 0,4118   EP 0,0937   t = 4,40   p-valor = < 0,0001
+     ACT: coef 0,0147   EP 0,0106   t = 1,39   p-valor = 0,1658
+ skipped: coef -0,0831   EP 0,0260   t = -3,20   p-valor = 0,0017
+R² = 0,234
+  -> Bilateral: H0: beta = 0 contra H1: beta != 0 (diferente de zero, para qualquer lado).
+  -> Rejeitamos H0 a 5% se |t| > 1,98. O valor crítico é maior que no unilateral porque os 5% se
+  -> dividem entre as duas pontas da curva (2,5% em cada).
+  -> hsGPA: |t| = 4,40 > 2,61, significante até a 1%.
+  -> ACT: |t| = 1,39 < 1,98. NÃO rejeitamos H0: com hsGPA e faltas constantes, o ACT não
+  -> tem efeito distinguível de zero. 'Não rejeitar' NÃO quer dizer 'provar que é zero'.
+  -> skipped (aulas perdidas por semana): cada aula a menos por semana -> nota 0,083 maior.
+  -> |t| = 3,20: significante até a 1%.
+  -> p-valor: a probabilidade de ver um |t| tão grande quanto o obtido SE H0 fosse verdadeira. É o menor
+  -> nível de significância em que H0 seria rejeitada. Para ACT, p = 0,166: se o ACT não
+  -> tivesse efeito nenhum, um |t| de 1,39 ou mais aconteceria em 17% das amostras. Nada raro.
+  -> Regra prática: p < 0,05 -> rejeita a 5%; p < 0,01 -> rejeita a 1%.
+
+==============================================================================
+Lição 4.4. Teste unilateral do outro lado: escolas maiores vão pior? (Exemplo 4.2, base MEAP93)
+==============================================================================
+n = 408, gl = 404. Valor crítico unilateral de 5% (lado esquerdo): -1,649
+Modelo em nível: enroll coef -0,00020   EP 0,00022   t = -0,92   R² 0,0541
+Modelo em log:   log(enroll) coef -1,268   EP 0,693   t = -1,83   R² 0,0654
+p-valor unilateral do modelo em log: 0,034
+  -> math10 = % de alunos da 10ª série aprovados no exame de matemática; totcomp = remuneração anual média
+  -> dos professores (US$); staff = funcionários por mil alunos; enroll = número de matrículas.
+  -> H0: beta_enroll = 0 contra H1: beta_enroll < 0 (escolas maiores, pior desempenho).
+  -> Em nível: t = -0,92 não é menor que -1,65: não rejeitamos H0 a 5%. Mesmo se fosse,
+  -> o efeito é minúsculo: 100 alunos a mais -> -0,020 ponto percentual na taxa de aprovação.
+  -> Em log: t = -1,83 < -1,65: rejeitamos H0 a 5% (p unilateral = 0,034).
+  -> Leitura nível-log: matrícula 10% maior -> taxa de aprovação 0,13 ponto percentual menor.
+  -> Moral: a conclusão de um teste pode depender da forma funcional escolhida. O R² do modelo em log é um
+  -> pouco maior, o que favorece levemente essa versão.
+
+==============================================================================
+Lição 4.5. Testar se beta é igual a um número diferente de zero (Exemplos 4.4 e 4.5)
+==============================================================================
+CAMPUS: log(crime) = -6,63 + 1,270 log(enroll)   n = 97, R² 0,585
+EP = 0,110.  t para H0: beta = 1  ->  (1,270 - 1) / 0,110 = 2,46
+Valor crítico unilateral 5% (95 gl): 1,661   p-valor unilateral: 0,0079
+  -> crime = crimes no campus por ano; enroll = número de alunos da universidade. Modelo log-log: o
+  -> coeficiente é uma elasticidade. Universidade 1% maior -> 1,27% mais crimes.
+  -> A pergunta interessante NÃO é 'beta = 0?' (é óbvio que mais alunos trazem mais crimes), e sim 'beta = 1?':
+  -> o crime cresce mais que proporcionalmente ao tamanho? H0: beta = 1 contra H1: beta > 1.
+  -> A estatística t geral é (estimativa - valor da hipótese) / erro-padrão. O t que o computador
+  -> imprime (11,57) testa só beta = 0 e não serve aqui.
+  -> t = 2,46 > 1,66: rejeitamos H0 a 5%. Há indício de que o crime cresce mais rápido que a
+  -> universidade. Cuidado: o modelo não controla por mais nada (polícia, localização...).
+
+HPRICE2: coeficiente de log(nox) = -0,954, EP = 0,117, n = 506, R² 0,584
+t para H0: beta = -1  ->  (-0,954 - (-1)) / 0,117 = 0,398   p-valor bilateral: 0,691
+  -> price = valor mediano das casas de um bairro de Boston; nox = poluição do ar (óxido nitroso).
+  -> Elasticidade estimada: poluição 1% maior -> casas 0,95% mais baratas, com quartos, distância
+  -> aos empregos e alunos por professor constantes. Um estudo anterior dizia que a elasticidade é -1.
+  -> |t| = 0,40, muito menor que 1,96: os dados são compatíveis com -1. Não rejeitamos H0.
+
+==============================================================================
+Lição 4.6. Significância estatística não é significância econômica (Exemplos 4.6 e 4.7)
+==============================================================================
+401K (n = 1534): totemp coef -0,00013   EP 0,000037   t = -3,52   p = 0,0004
+                mrate  coef 5,442     EP 0,524     t = 10,38
+  -> prate = % de funcionários que aderem ao plano de previdência; totemp = funcionários da empresa.
+  -> totemp é estatisticamente significante (|t| = 3,5). Mas qual o tamanho? 10.000 funcionários
+  -> a mais -> adesão 1,29 ponto percentual menor. Para uma empresa crescer 10 mil
+  -> funcionários, a mudança na adesão é modesta. Com amostras grandes, até efeitos pequenos ficam 'significantes'.
+  -> Sempre olhe o tamanho do coeficiente, em unidades que façam sentido, além do t.
+
+JTRAIN 1987, empresas sem sindicato (n = 29): hrsemp coef -0,0293   EP 0,0228   t = -1,28   p bilateral = 0,211   p unilateral = 0,106
+  -> scrap = taxa de refugo (peças defeituosas por 100); hrsemp = horas de treinamento por funcionário.
+  -> Efeito econômico grande: 10 horas a mais de treinamento -> refugo cerca de 29% menor.
+  -> Mas a amostra é pequena (n = 29) e o erro-padrão é grande: t = -1,28, p unilateral = 0,11.
+  -> Contra H1: beta < 0, o valor crítico de 10% com 25 gl é -1,32: o t fica perto, mas não passa.
+  -> Não rejeitamos H0 a 10% nem a 5%. O efeito pode ser importante, mas os dados não têm precisão para afirmar.
+  -> Este é o caso oposto ao do 401K: efeito grande e 'não significante'.
+
+
+######## 02_intervalo_confianca.py ########
+
+==============================================================================
+Lição 4.7. Intervalo de confiança de 95% (Exemplo 4.8, base RDCHEM)
+==============================================================================
+n = 32 empresas químicas, gl = 29, valor crítico t(97,5%) = 2,045
+log(sales): coef 1,0842   EP 0,0602   IC 95% = 1,0842 ± 2,045 × 0,0602 = [0,9611 ; 1,2073]
+  profmarg: coef 0,0217   EP 0,0128   IC 95% = 0,0217 ± 2,045 × 0,0128 = [-0,0045 ; 0,0478]
+  -> rd = gasto anual em pesquisa e desenvolvimento (P&D), sales = vendas anuais, profmarg = lucro como % das vendas.
+  -> Receita do intervalo: estimativa ± (valor crítico) × (erro-padrão). Com muitos gl, o crítico é ~1,96 ≈ 2:
+  -> é a 'regra das 2 vezes o erro-padrão' do guia anterior, agora com o número exato.
+  -> log(sales): vendas 1% maiores -> P&D 1,08% maior. O intervalo [0,96 ; 1,21] não contém 0
+  -> (rejeitamos beta = 0 a 5%, bilateral) e contém 1 (não rejeitamos que P&D cresça na mesma proporção das vendas).
+  -> profmarg: o intervalo [-0,004 ; 0,048] contém 0: a margem de lucro não tem
+  -> efeito distinguível de zero a 5%. Regra geral: se o valor de H0 está FORA do IC de 95%, rejeitamos H0 a 5%
+  -> no teste bilateral. Se está DENTRO, não rejeitamos.
+  -> O que '95%' quer dizer: o procedimento acerta em 95% das amostras (ver a Lição 4.8). NÃO quer dizer que
+  -> há 95% de probabilidade de o valor verdadeiro estar neste intervalo específico: ou está, ou não está.
+
+==============================================================================
+Lição 4.8. O que '95% de confiança' quer dizer (simulação com 100 amostras)
+==============================================================================
+Valor verdadeiro: beta1 = 0,5. Intervalos de 95% que contêm o valor verdadeiro: 96 de 100
+  -> Tiramos 100 amostras da mesma população e calculamos um IC de 95% em cada. Cada amostra dá um
+  -> intervalo diferente; 96 deles 'pegaram' o valor verdadeiro e 4 erraram (em vermelho na figura 2).
+  -> Na prática temos uma amostra só, e não sabemos se ela é uma das que acertam. A confiança é no método.
+
+==============================================================================
+Lição 4.9. Faculdade de 2 anos vale o mesmo que universidade? (seção 4.4, base TWOYEAR)
+==============================================================================
+log(salário) = 1,472 + 0,0667 jc + 0,0769 univ + 0,0049 exper   n = 6763, R² = 0,222
+Erros-padrão: jc 0,0068   univ 0,0023   exper 0,00016
+  -> jc = anos em faculdade de 2 anos (junior college, cursos curtos); univ = anos em universidade de 4 anos;
+  -> exper = meses de experiência. Cada ano de jc -> salário ~6,7% maior; cada ano de univ -> ~7,7%.
+  -> Pergunta: um ano de jc vale MENOS que um ano de univ? H0: beta_jc = beta_univ contra H1: beta_jc < beta_univ.
+
+Caminho 1, fórmula: theta = b_jc - b_univ = -0,0102
+EP(theta) = raiz[Var(b_jc) + Var(b_univ) - 2 Cov(b_jc, b_univ)] = 0,0069
+t = -0,0102 / 0,0069 = -1,47   p-valor unilateral = 0,0711
+  -> A diferença entre dois coeficientes tem seu próprio erro-padrão. Ele NÃO é a soma dos erros-padrão:
+  -> precisa da covariância entre as duas estimativas, que o statsmodels guarda em .cov_params().
+
+Caminho 2, reparametrizar: lwage ~ jc + totcoll + exper, com totcoll = jc + univ
+Coeficiente de jc = -0,0102   EP = 0,0069   t = -1,47
+  -> Truque do livro: troque univ por totcoll = jc + univ (anos totais de ensino superior). Agora o coeficiente
+  -> de jc é exatamente theta = beta_jc - beta_univ, e o computador já dá o erro-padrão. Mesmo resultado.
+  -> theta = -0,0102: um ano de jc vale cerca de 1,0 ponto percentual MENOS que um ano de universidade.
+  -> t = -1,47. Crítico unilateral de 5%: -1,645; de 10%: -1,282.
+  -> Não rejeitamos H0 a 5%, mas rejeitamos a 10% (p unilateral = 0,071). IC 95% de theta:
+  -> [-0,0238 ; 0,0034], que contém zero. Há algum indício de que jc rende menos, e a diferença é pequena:
+  -> em termos econômicos, os dois tipos de ensino rendem quase o mesmo por ano.
+
+
+######## 03_teste_f.py ########
+
+==============================================================================
+Lição 4.10. Três variáveis 'insignificantes' que juntas importam (seção 4.5, base MLB1)
+==============================================================================
+Modelo irrestrito (n = 353):
+     years: coef 0,06886   EP 0,01211   t = 5,68
+   gamesyr: coef 0,01255   EP 0,00265   t = 4,74
+      bavg: coef 0,00098   EP 0,00110   t = 0,89
+   hrunsyr: coef 0,01443   EP 0,01606   t = 0,90
+    rbisyr: coef 0,01077   EP 0,00717   t = 1,50
+  -> salary = salário anual do jogador de beisebol; years = anos na liga; gamesyr = jogos por ano;
+  -> bavg = média de rebatidas; hrunsyr = home runs por ano; rbisyr = corridas impulsionadas por ano.
+  -> As três últimas medem o DESEMPENHO do jogador. Nenhuma tem |t| > 1,97: uma a uma, nenhuma é significante.
+  -> Conclusão apressada (e errada): 'o desempenho não afeta o salário'.
+
+SQR restrito (sem as 3)  = 198,311   R² = 0,5971
+SQR irrestrito (com as 3) = 183,186   R² = 0,6278
+F = [(SQR_r - SQR_ir) / q] / [SQR_ir / (n - k - 1)] = [(198,31 - 183,19) / 3] / [183,19 / 347] = 9,55
+Forma R²: F = [(R²_ir - R²_r) / q] / [(1 - R²_ir) / (n - k - 1)] = 9,55
+Valores críticos F(3, 347): 5% -> 2,63   1% -> 3,84   p-valor = < 0,0001
+Conferência com statsmodels (f_test): F = 9,55
+  -> H0: beta_bavg = beta_hrunsyr = beta_rbisyr = 0 (as três juntas não importam).
+  -> Ideia do F: tirar as 3 variáveis piora quanto o ajuste? SQR é o erro total que sobra. Sem elas, o erro
+  -> sobe de 183,2 para 198,3. O F mede se esse aumento é grande demais para ser acaso.
+  -> F = 9,55, muito acima de 3,84: rejeitamos H0 até a 1%. O desempenho importa, sim.
+  -> Por que os t's enganaram? hrunsyr e rbisyr andam muito juntas (quem faz home run também impulsiona
+  -> corridas): multicolinearidade. O modelo sabe que o conjunto importa, mas não consegue dividir o crédito.
+  -> Correlação entre hrunsyr e rbisyr: 0,891.
+  -> q = número de restrições (3 coeficientes iguais a zero); n - k - 1 = gl do modelo irrestrito.
+
+==============================================================================
+Lição 4.11. Os dois modelos precisam usar as mesmas observações (Exemplo 4.9, base BWGHT)
+==============================================================================
+Base completa: 1388 bebês. Com educação do pai e da mãe preenchidas: 1191
+Irrestrito (com motheduc, fatheduc): n = 1191, R² = 0,0387
+Restrito na base toda:              n = 1388, R² = 0,0348  <- ERRADO comparar
+Restrito na mesma amostra:          n = 1191, R² = 0,0364
+F = 1,437   crítico 5% F(2, 1185) = 3,00   p-valor = 0,238
+  -> bwght = peso ao nascer (onças); cigs = cigarros por dia na gravidez; parity = ordem de nascimento;
+  -> faminc = renda familiar (mil US$); motheduc e fatheduc = anos de estudo da mãe e do pai.
+  -> H0: a educação dos pais não afeta o peso, dadas as outras variáveis (beta_motheduc = beta_fatheduc = 0).
+  -> Faltam dados de educação para 197 bebês. Se estimarmos o modelo restrito na base toda, os dois
+  -> R² vêm de amostras diferentes e a conta do F não vale. O restrito tem de ser estimado nas mesmas 1.191 linhas.
+  -> F = 1,44 com p = 0,24: não rejeitamos H0. A educação dos pais, em conjunto, não tem
+  -> efeito distinguível de zero sobre o peso ao nascer depois de controlar cigarros, ordem e renda.
+
+==============================================================================
+Lição 4.12. O F de significância geral da regressão
+==============================================================================
+MLB1, modelo com 5 variáveis: F = 117,06   p-valor = < 0,0001
+BWGHT, modelo com 5 variáveis: F = 9,55   p-valor = < 0,0001   R² = 0,0387
+  -> Todo programa de regressão imprime um F 'da regressão'. Ele testa H0: TODOS os coeficientes (menos o
+  -> intercepto) são zero, isto é, nenhuma variável ajuda a explicar y. O restrito é um modelo só com intercepto.
+  -> No BWGHT, o R² é só 0,039, mas o F rejeita H0 com folga: as variáveis, juntas, explicam pouco,
+  -> mas explicam alguma coisa. R² baixo e F significante convivem bem.
+
+==============================================================================
+Lição 4.13. O teste t é um caso particular do F
+==============================================================================
+MLB1: t de bavg = 0,8868   t² = 0,7864   F de 'bavg = 0' = 0,7864
+  -> Com uma só restrição, F = t² e os p-valores bilaterais são idênticos. Para uma hipótese sobre UM
+  -> coeficiente, use o t (ele ainda permite o teste unilateral). O F é para várias restrições ao mesmo tempo.
+
+==============================================================================
+Lição 4.14. Restrições lineares gerais: o avaliador de imóveis acerta? (seção 4.5, base HPRICE1)
+==============================================================================
+    np.log(assess): coef 1,0431   EP 0,1514
+   np.log(lotsize): coef 0,0074   EP 0,0386
+     np.log(sqrft): coef -0,1032   EP 0,1384
+             bdrms: coef 0,0338   EP 0,0221
+SQR restrito = 1,880   SQR irrestrito = 1,822   n = 88
+F = 0,668  (statsmodels: 0,668)   crítico 5% F(4, 83) = 2,48   p-valor = 0,616
+  -> price = preço de venda; assess = valor avaliado pela prefeitura antes da venda (para cobrar imposto).
+  -> Se a avaliação é 'racional', um preço 1% maior na avaliação vem com preço de venda 1% maior
+  -> (beta_assess = 1) e, dada a avaliação, terreno, área e quartos não acrescentam nada (os outros = 0).
+  -> São 4 restrições. O modelo restrito vira log(price) - log(assess) = beta0 + u. Aqui só a forma SQR
+  -> serve: os y dos dois modelos são diferentes, então os R² não são comparáveis.
+  -> F = 0,67, bem abaixo do crítico: não rejeitamos H0. Os dados são compatíveis com avaliações racionais.
+
+==============================================================================
+Lição 4.15. Como apresentar os resultados (Exemplo 4.10, base MEAP93)
+==============================================================================
+Variável dependente: log(salary)           (1)         (2)         (3)
+benefícios/salário                     -0,8254     -0,6048     -0,5893
+                                      (0,1999)    (0,1654)    (0,1649)
+log(enroll)                                  —      0,0874      0,0881
+                                                  (0,0073)    (0,0073)
+log(staff)                                   —     -0,2220     -0,2183
+                                                  (0,0501)    (0,0500)
+droprate                                     —           —     -0,0003
+                                                              (0,0016)
+gradrate                                     —           —      0,0010
+                                                              (0,0007)
+intercepto                             10,5232     10,8438     10,7385
+                                      (0,0416)    (0,2516)    (0,2583)
+Observações                                408         408         408
+R²                                       0,040       0,353       0,361
+  -> Formato padrão de artigo: cada coluna é um modelo, o erro-padrão fica entre parênteses embaixo do
+  -> coeficiente, e no pé da tabela vão n e R². Com isso o leitor calcula t e IC sozinho.
+  -> salary = salário anual médio dos professores; benefits = benefícios (saúde, previdência) por professor.
+  -> Teoria: quem ganha mais benefícios aceita salário menor. Se a troca é de 1 por 1, beta_b_s = -1.
+  -> Coluna (1), sem controles: -0,825, EP 0,200. Para H0: beta = -1,
+  -> t = (-0,825 + 1) / 0,200 = 0,87: não rejeitamos a troca de 1 por 1.
+  -> Coluna (3): com tamanho da escola e qualidade (evasão, conclusão) constantes, -0,589: benefícios 10 pontos
+  -> percentuais maiores (em relação ao salário) -> salário ~5,9% menor. Para H0: beta = -1, t = 2,49 > 1,97:
+  -> agora rejeitamos. Com os controles, a troca existe (o coeficiente é negativo e significante) mas é menor
+  -> que 1 por 1. A conclusão mudou ao adicionar controles: por isso se mostram várias colunas.
+
+
+######## 04_exercicios_gabarito.py ########
+
+==============================================================================
+Exercício 1 (cap. 4, C1). Gastos de campanha e votos (base VOTE1)
+==============================================================================
+n = 173, R² = 0,793
+      log(expendA): coef 6,0833   EP 0,3821   t = 15,92   p = < 0,0001
+      log(expendB): coef -6,6154   EP 0,3788   t = -17,46   p = < 0,0001
+          prtystrA: coef 0,1520   EP 0,0620   t = 2,45   p = 0,0153
+  -> (i) beta1/100: gasto de A 1% maior -> 0,061 ponto percentual a mais de votos para A.
+  ->     Gasto de A 10% maior -> ~0,61 ponto percentual a mais.
+  -> (ii) 'Um aumento de 1% no gasto de A é compensado por 1% no de B' quer dizer beta1 + beta2 = 0 (beta2 = -beta1).
+  -> (iii) Os dois gastos são muito significantes e têm sinais opostos: 6,08 e -6,62. Somam -0,532, perto de zero.
+Reparametrizando: voteA ~ log(expendA) + [log(expendB) - log(expendA)] + prtystrA
+   theta = b1 + b2: coef -0,5321   EP 0,5331   t = -1,00   p = 0,3196
+  -> (iv) theta = -0,532, t = -1,00, p = 0,32:
+  ->     não rejeitamos H0. Os dados são compatíveis com efeitos iguais e opostos dos gastos dos dois candidatos.
+
+==============================================================================
+Exercício 2 (cap. 4, C2). Salário inicial de quem se forma em Direito (base LAWSCH85)
+==============================================================================
+n = 136 (de 156 faculdades), R² = 0,842
+              LSAT: coef 0,00470   EP 0,00401   t = 1,17   p = 0,2437
+               GPA: coef 0,24752   EP 0,09004   t = 2,75   p = 0,0068
+       log(libvol): coef 0,09499   EP 0,03325   t = 2,86   p = 0,0050
+         log(cost): coef 0,03755   EP 0,03211   t = 1,17   p = 0,2443
+              rank: coef -0,00332   EP 0,00035   t = -9,54   p = < 0,0001
+  -> (i) H0: beta_rank = 0. t = -9,54: rejeitamos com folga. Cada posição pior no ranking ->
+  ->     salário inicial 0,33% menor. Cair 20 posições -> ~7% a menos.
+  -> (ii) LSAT sozinho não é significante a 5% (p = 0,244); GPA é (p = 0,0068).
+  ->     Juntos: F = 9,95, p = < 0,0001. Conjuntamente significantes.
+  -> (iii) Mesma amostra para os dois modelos (n = 131): F = 0,95, p = 0,390.
+  ->     Não rejeitamos H0: tamanho da turma e do corpo docente não acrescentam nada, dados os outros fatores.
+  -> (iv) Fatores que influenciam o ranking e não estão no modelo: reputação dos professores, pesquisa publicada,
+  ->     rede de ex-alunos, região, taxa de aprovação no exame da Ordem (bar exam).
+
+==============================================================================
+Exercício 3 (cap. 4, C3). Um quarto a mais com 150 pés² (base HPRICE1)
+==============================================================================
+             sqrft: coef 0,000379   EP 0,000043   t = 8,78   p = < 0,0001
+             bdrms: coef 0,0289   EP 0,0296   t = 0,97   p = 0,3326
+  -> (i) theta1 = 150·beta1 + beta2 = 0,0858: um quarto novo de 150 pés² (~14 m²) -> preço ~8,6% maior.
+  -> (ii) beta2 = theta1 - 150·beta1. Substituindo: log(price) = beta0 + beta1(sqrft - 150·bdrms) + theta1·bdrms + u.
+  Regressão reparametrizada: coef de bdrms = theta1 = 0,0858   EP = 0,0268
+  -> (iii) EP(theta1) = 0,0268. IC 95%: [0,0326 ; 0,1390], ou seja, de 3,3% a 13,9%.
+
+==============================================================================
+Exercício 4 (cap. 4, C5). Beisebol sem rbisyr (base MLB1)
+==============================================================================
+           hrunsyr: coef 0,0359   EP 0,0072   t = 4,96   p = < 0,0001
+  -> (i) Sem rbisyr, o coeficiente de hrunsyr sobe de 0,0144 para 0,0359 e o t vai de 0,90 para
+  ->     4,96: agora é muito significante. Sem a variável 'gêmea', ele não precisa mais dividir o crédito.
+              bavg: coef 0,00053   EP 0,00110   t = 0,48   p = 0,6317
+           hrunsyr: coef 0,02321   EP 0,00864   t = 2,69   p = 0,0076
+            runsyr: coef 0,01739   EP 0,00506   t = 3,43   p = 0,0007
+           fldperc: coef 0,00104   EP 0,00200   t = 0,52   p = 0,6059
+          sbasesyr: coef -0,00642   EP 0,00518   t = -1,24   p = 0,2165
+  -> (ii) runsyr (corridas por ano) é significante; fldperc (aproveitamento defensivo) e sbasesyr (bases
+  ->     roubadas por ano) não são, individualmente.
+  -> (iii) Teste conjunto de bavg, fldperc e sbasesyr: F = 0,69, p = 0,562.
+  ->     Não rejeitamos H0: dadas as outras, essas três não explicam o salário.
+
+==============================================================================
+Exercício 5 (cap. 4, C6). Experiência geral vale o mesmo que tempo de empresa? (base WAGE2)
+==============================================================================
+              educ: coef 0,0749   EP 0,0065   t = 11,50   p = < 0,0001
+             exper: coef 0,0153   EP 0,0034   t = 4,55   p = < 0,0001
+            tenure: coef 0,0134   EP 0,0026   t = 5,17   p = < 0,0001
+  -> (i) H0: beta_exper = beta_tenure. Reparametrize: theta = beta_exper - beta_tenure; troque tenure por exper + tenure.
+             theta: coef 0,0020   EP 0,0047   t = 0,41   p = 0,6805
+  -> (ii) theta = 0,0020, IC 95% [-0,0074 ; 0,0113]. O intervalo contém zero:
+  ->     não rejeitamos H0 a 5%. Um ano a mais de experiência geral rende o mesmo que um ano a mais na empresa atual.
+
+==============================================================================
+Exercício 6 (cap. 4, C8). Riqueza financeira de quem mora sozinho (base 401KSUBS)
+==============================================================================
+Domicílios de uma pessoa: 2017
+         Intercept: coef -43,0398   EP 4,0804   t = -10,55   p = < 0,0001
+               inc: coef 0,7993   EP 0,0597   t = 13,38   p = < 0,0001
+               age: coef 0,8427   EP 0,0920   t = 9,16   p = < 0,0001
+  -> nettfa = riqueza financeira líquida e inc = renda anual, ambas em mil dólares; age = idade.
+  -> (ii) Com a mesma idade, US$ 1.000 a mais de renda -> riqueza 799 dólares maior. Com a mesma renda,
+  ->     1 ano a mais de idade -> riqueza US$ 843 maior. Nada surpreendente: os dois sinais são positivos.
+  -> (iii) Intercepto -43,04: riqueza prevista para renda 0 e idade 0. Ninguém tem isso: sem interpretação.
+  -> (iv) H0: beta_age = 1 contra H1: beta_age < 1. t = (0,843 - 1) / 0,092 = -1,71,
+  ->     p unilateral = 0,044. Não rejeitamos a 1% (mas rejeitaríamos a 5%).
+  -> (v) Só com a renda, o coeficiente é 0,821, quase igual a 0,799. Pela fórmula do viés de
+  ->     variável omitida, isso acontece porque renda e idade quase não andam juntas nesta amostra (correlação 0,039).

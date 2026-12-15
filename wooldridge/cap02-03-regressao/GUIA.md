@@ -615,4 +615,4 @@ O resto do artigo (efeitos fixos, erro de medida, variáveis instrumentais) usa 
 | Exercícios 1 a 3 | Cap. 2 | Exercícios em computador C1, C3, C4 |
 | Exercícios 4 e 5 | Cap. 3 | Exercícios em computador C1, C2 |
 
-**Próximo passo da trilha:** capítulo 4 (inferência: testes t e F, intervalos de confiança), que transforma a regra prática "coeficiente ± 2 erros-padrão" em testes formais.
+**Próximo passo da trilha:** [capítulo 4](../cap04-inferencia/GUIA.md) (inferência: testes t e F, intervalos de confiança), que transforma a regra prática "coeficiente ± 2 erros-padrão" em testes formais.
