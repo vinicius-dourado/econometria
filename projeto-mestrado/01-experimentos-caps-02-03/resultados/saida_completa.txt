@@ -7,22 +7,40 @@ Montando o painel deputado × ano
 ==============================================================================
 Votações: 11464 linhas deputado × ano × governo, 1758 deputados
 Empenhado RP-6 (SIGA) ligado a um deputado federal: 81,0% (o resto é de senadores)
+Pago RP-6 nas partes do gold: R$ 143,1 bi; de onde vem a data do pagamento:
+fonte_data
+fns_deposito    36,4%
+portal_ob       25,4%
+transferegov    24,0%
+siconv          13,7%
+sem data         0,4%
+portal_doc       0,1%
+Ligado a um deputado federal: 81,0% (o resto é de senadores)
+Pagamentos por dia gravados em dados/pagamentos_rp6_dia.parquet: 146355 linhas, 1284 deputados, de 29/12/2011 a 10/12/2026
 Painel gravado em dados/painel_deputado_ano.parquet: 11464 linhas
-                 count      mean      min       max
-ano            11464.0  2016.537  2007.00  2026.000
-n_votos        11464.0   123.558     1.00   595.000
-apoio_gov      11464.0     0.776     0.00     1.000
-n_div          11464.0    21.020     0.00   412.000
-apoio_div       8224.0     0.135     0.00     1.000
-na_base        11464.0     0.508     0.00     1.000
-lider          11464.0     0.059     0.00     1.000
-pres_comissao  11464.0     0.061     0.00     1.000
-autorizado_mi   7117.0    18.496     0.00    40.252
-emendas_mi      7117.0    16.988     0.00    40.290
-pago_mi         7117.0    15.262     0.00    40.252
-apoios_rp8      2245.0     3.795     0.00    15.000
-apoios_rp9      1637.0     0.927     0.00    31.000
-exec_emp        5839.0     0.899     0.11     1.002
+                   count      mean       min       max
+ano              11464.0  2016.537  2007.000  2026.000
+n_votos          11464.0   123.558     1.000   595.000
+apoio_gov        11464.0     0.776     0.000     1.000
+n_div            11464.0    21.020     0.000   412.000
+apoio_div         8224.0     0.135     0.000     1.000
+na_base          11464.0     0.508     0.000     1.000
+lider            11464.0     0.059     0.000     1.000
+pres_comissao    11464.0     0.061     0.000     1.000
+autorizado_mi     7117.0    18.496     0.000    40.252
+emendas_mi        7117.0    16.988     0.000    40.290
+pago_mi           7117.0    15.262     0.000    40.252
+apoios_rp8        2245.0     3.795     0.000    15.000
+apoios_rp9        1637.0     0.927     0.000    31.000
+pago_ate_jun_mi   7117.0     4.450     0.000    40.252
+pago_no_ano_mi    7117.0    11.069     0.000    40.252
+frac_ff           5839.0     0.523     0.000     1.000
+frac_pix          5839.0     0.154     0.000     1.000
+dia_metade        5837.0   298.646   118.000   727.000
+rp8_saude_mi      1118.0     7.042   -31.458   273.285
+exec_emp          5839.0     0.899     0.110     1.002
+frac_ate_jun      5839.0     0.203     0.000     1.000
+frac_no_ano       5839.0     0.519     0.000     1.000
 
 
 ######## 01_apoio_antes_depois.py ########
@@ -150,13 +168,13 @@ b1 de apoio_gov ~ resíduo de frac_paga:        0,196051
 2.5 A relação mudou entre governos? A mesma regressão em cada um
 ==============================================================================
                                        Temer       Bolsonaro          Lula 3
-exec_pag                              0,0660          0,3663          0,2287
-na_base                               0,2734          0,2541          0,2788
-lider                                 0,0709         -0,0260          0,1227
-pres_comissao                         0,0064         -0,0216          0,0206
-R²                                     0,400           0,096           0,310
-n                                       1767            1773            1756
-  -> Temer: 10 pontos a mais da cota paga, 0,7 p.p. de apoio; na base, 27,3 p.p.
+exec_pag                              0,0889          0,3663          0,2287
+na_base                               0,2664          0,2541          0,2788
+lider                                 0,0582         -0,0260          0,1227
+pres_comissao                         0,0113         -0,0216          0,0206
+R²                                     0,392           0,096           0,310
+n                                       1443            1773            1756
+  -> Temer: 10 pontos a mais da cota paga, 0,9 p.p. de apoio; na base, 26,6 p.p.
   -> Bolsonaro: 10 pontos a mais da cota paga, 3,7 p.p. de apoio; na base, 25,4 p.p.
   -> Lula 3: 10 pontos a mais da cota paga, 2,3 p.p. de apoio; na base, 27,9 p.p.
   -> Sem erros-padrão (cap. 4) não sabemos se as diferenças entre colunas são maiores que o ruído.
@@ -206,7 +224,7 @@ Figura gravada em resultados/fig2_parcializacao.png
       media     dp  coef_variacao
 ano                              
 2015  0.363  0.089          0.245
-2016  0.691  0.127          0.184
+2016  0.690  0.128          0.186
 2017  0.692  0.101          0.146
 2018  0.857  0.109          0.127
 2019  0.868  0.110          0.127
@@ -224,16 +242,16 @@ ano
 3.2 frac_paga = b0 + b1·na_base + b2·lider + b3·pres_comissao + b4·apoio_gov + dummies de ano + u
 ==============================================================================
                                        Temer       Bolsonaro          Lula 3
-na_base                               0,0074          0,0070         -0,0013
+na_base                               0,0030          0,0070         -0,0013
 lider                                 0,0010         -0,0044          0,0137
-pres_comissao                         0,0098          0,0073          0,0130
-apoio_gov                             0,0357          0,0463          0,0884
-R²                                     0,295           0,108           0,453
-n                                       1767            1529            1473
-  -> Temer: votar 100% com o governo em vez de 0% anda junto com 3,6 p.p. a mais da cota paga no ano; estar na base, 0,7 p.p.; ser líder, 0,1 p.p.
+pres_comissao                         0,0084          0,0073          0,0130
+apoio_gov                             0,0459          0,0463          0,0884
+R²                                     0,329           0,108           0,453
+n                                       1443            1529            1473
+  -> Temer: votar 100% com o governo em vez de 0% anda junto com 4,6 p.p. a mais da cota paga no ano; estar na base, 0,3 p.p.; ser líder, 0,1 p.p.
   -> Bolsonaro: votar 100% com o governo em vez de 0% anda junto com 4,6 p.p. a mais da cota paga no ano; estar na base, 0,7 p.p.; ser líder, -0,4 p.p.
   -> Lula 3: votar 100% com o governo em vez de 0% anda junto com 8,8 p.p. a mais da cota paga no ano; estar na base, -0,1 p.p.; ser líder, 1,4 p.p.
-  -> Cuidado com o Lula 3: sem 2026 (ano em curso, com o pagamento ainda acontecendo), o coeficiente de apoio_gov vira -0,3 p.p. e o R² cai para 0,024. O padrão da coluna vem quase todo de 2026: até a data da extração, quem vota com o governo tinha recebido uma fração maior da cota no ano eleitoral. Isso aponta para o canal do MOMENTO do pagamento (desenho 6-c.1), que a fração anual mal capta.
+  -> Cuidado com o Lula 3: sem 2026 (ano em curso, com o pagamento ainda acontecendo), o coeficiente de apoio_gov vira -0,3 p.p. e o R² cai para 0,024. O padrão da coluna vem quase todo de 2026: até a data da extração, quem vota com o governo tinha recebido uma fração maior da cota no ano eleitoral. Isso aponta para o canal do MOMENTO do pagamento (desenho 6-c.1), que a fração anual mal capta: é o assunto dos experimentos 5 e 6, com a data de cada pagamento.
   -> Se a impositividade tirou do governo o controle do ritmo, esses coeficientes deveriam encolher com o tempo.
   -> O pagamento também depende da prefeitura (plano de trabalho, impedimento técnico) e da área (saúde paga fundo a fundo e rápido): são variáveis do 'tudo o mais' que não estão no modelo.
 
@@ -254,13 +272,36 @@ n                                       1624            2178
   -> Hipótese D (líderes): se a moeda discricionária passa pelos caciques, lider e pres_comissao têm de pesar. Hipótese B (com quem negocia): compare o peso de na_base e de apoio_gov entre RP-9 e RP-8.
 
 ==============================================================================
-3.4 Quanto a política explica? R² de cada modelo
+3.4 Comissão em reais: quanto o deputado pediu de emendas de comissão da saúde (2025 e 2026)
 ==============================================================================
-Temer        R² = 0,295  n = 1767
+      count  mean  25%  50%   75%     max
+ano                                      
+2025  536.0  6.89  0.0  5.0  7.16  273.28
+2026  540.0  7.08  0.0  5.5  7.98  132.39
+  -> rp8_saude_mi = soma, em R$ milhões, do que o deputado pediu para cada beneficiário nas emendas de comissão da saúde, segundo o Fundo Nacional de Saúde (adições menos reduções; pode dar negativo). É o PEDIDO, não autoria nem pagamento.
+  -> O deputado mediano pediu R$ 5,0 mi em 2025; os 10% que mais pediram ficam com 49,5% do total pedido pelos deputados (2026: 42,3%). Bem mais concentrado que a cota individual, que é igual para todos.
+                                        2025            2026
+Intercept                             2,3661          1,5709
+na_base                              -1,0277         -0,0017
+lider                                34,1444         26,4411
+pres_comissao                        -1,3459         -0,5227
+apoio_gov                             5,2965          6,1924
+R²                                     0,186           0,228
+n                                        536             540
+  -> 2025: o líder pediu R$ 34,1 mi a mais que os demais deputados (com base, comissão e voto iguais); votar 100% com o governo em vez de 0%, R$ 5,3 mi.
+  -> 2026: o líder pediu R$ 26,4 mi a mais que os demais deputados (com base, comissão e voto iguais); votar 100% com o governo em vez de 0%, R$ 6,2 mi.
+  -> Hipótese D com valor em reais, e não só a presença na lista do 3.3: na moeda de comissão, o líder pesa várias vezes o pedido de um deputado comum.
+
+==============================================================================
+3.5 Quanto a política explica? R² de cada modelo
+==============================================================================
+Temer        R² = 0,329  n = 1443
 Bolsonaro    R² = 0,108  n = 1529
 Lula 3       R² = 0,453  n = 1473
 RP-9         R² = 0,044  n = 1624
 RP-8         R² = 0,233  n = 2178
+RP-8 saúde 2025 R² = 0,186  n = 536
+RP-8 saúde 2026 R² = 0,228  n = 540
   -> O R² inclui as dummies de ano. Um R² baixo quer dizer que base, cargos e voto explicam pouco de quem recebe mais.
 Figura gravada em resultados/fig3_dispersao_emendas.png
 
@@ -303,3 +344,206 @@ n                                         20              12              12
   -> Discricionárias: 10 pontos percentuais a mais de RP-8 + RP-9 no total de emendas andam junto com -0,9 p.p. de apoio (R² = 0,096, n = 12).
   -> Juntas (n = 12): pastas -0,0010, discricionárias -0,189. Com tão poucos anos, um ano atípico (2015, a crise de Dilma) move a reta, e os anos não são independentes entre si (série temporal, caps. 10 a 12). São pontos de partida, não resultados.
 Figura gravada em resultados/fig4_moedas.png
+
+
+######## 05_quando_paga.py ########
+
+==============================================================================
+5.1 O calendário da cota individual, por exercício (média entre os deputados)
+==============================================================================
+      deputados  frac_ate_jun  frac_no_ano  dia_metade  dp_dia_metade eleição
+ano                                                                          
+2015        273         0.000        0.004     613.576         72.430        
+2016        496         0.001        0.221     434.460         78.786     sim
+2017        472         0.000        0.167     397.411         89.672        
+2018        483         0.357        0.473     235.905         97.043     sim
+2019        244         0.001        0.461     304.004         58.318        
+2020        507         0.436        0.580     209.099        125.329     sim
+2021        511         0.000        0.660     290.521         56.576        
+2022        511         0.452        0.662     199.387         78.468     sim
+2023        283         0.217        0.849     253.760         47.018        
+2024        498         0.358        0.800     224.335         84.571     sim
+2025        479         0.037        0.814     278.768         42.897        
+2026        496         0.569        0.699     142.925         20.974     sim
+  -> frac_ate_jun = parte da cota autorizada que foi paga até 30 de junho do próprio ano; frac_no_ano = até 31 de dezembro; dia_metade = quantos dias, contados de 1º de janeiro, até o deputado receber metade do que recebeu em 24 meses; dp_dia_metade = desvio-padrão desse dia entre os deputados.
+  -> Em 2016 só 22,1% da cota era paga no próprio ano: o resto virava 'restos a pagar' para os anos seguintes (em 2015, o 1º ano impositivo, 0,4%). Em 2023-25 a média fica entre 80,0% e 84,9%. O governo perdeu também boa parte do 'empurrar para depois'.
+  -> Os anos de eleição (pares) pagam no 1º semestre: frac_ate_jun de 45,2% em 2022, 35,8% em 2024 e 56,9% em 2026, contra 0,0% em 2021 e 3,7% em 2025.
+  -> O desvio-padrão do dia_metade é a margem de manobra do governo no QUANDO: em 2025, metade da cota chegou em média no dia 279, com desvio de 43 dias entre deputados. Ainda há diferença de semanas a meses entre quem recebe cedo e quem recebe tarde.
+
+==============================================================================
+5.2 A vedação eleitoral: parte do pago no ano que caiu nos 3 meses antes do 1º turno
+==============================================================================
+     eleição       janela  pago_no_ano_bi  frac_na_janela
+ano                                                      
+2016     sim  02/07-01/10           3.382           0.049
+2017          04/07-03/10           4.006           0.408
+2018     sim  07/07-06/10           6.957           0.064
+2019          04/07-03/10           6.548           0.408
+2020     sim  15/08-14/11           7.585           0.038
+2021          04/07-03/10           7.875           0.498
+2022     sim  02/07-01/10           9.293           0.018
+2023          04/07-03/10          16.926           0.475
+2024     sim  06/07-05/10          17.336           0.007
+2025          04/07-03/10          18.626           0.457
+2026     sim  04/07-03/10          16.858           0.031
+  -> A Lei 9.504/1997 (art. 73, VI, a) proíbe transferências voluntárias da União a estados e municípios nos 3 meses antes da eleição, com exceções. Nos anos pares, quase nada é pago nessa janela; nos ímpares, a mesma época do ano recebe uma fatia normal.
+  -> A suspensão do STF (14/08 a 02/12/2024) aparece nos dados: de agosto a novembro de 2024 os pagamentos somam R$ 0,13 bi, e em dezembro voltam com R$ 4,26 bi. Mas ela coincide com a vedação eleitoral de 2024 (julho a outubro): só novembro é 'STF puro'. Não é um evento limpo para o pagamento.
+Figura gravada em resultados/fig5_calendario_pagamentos.png
+
+==============================================================================
+5.3 Quem recebe primeiro? dia_metade = b0 + b1·apoio_gov + b2·na_base + b3·lider + b4·pres_comissao + dummies de ano + u
+==============================================================================
+                                       Temer       Bolsonaro          Lula 3
+apoio_gov                           -58,9496        -56,5624        -65,8333
+na_base                               7,1058         -7,8070          1,3894
+lider                                23,5705         16,6574         -8,1533
+pres_comissao                        -4,5232         -3,7981         -1,1603
+R²                                     0,496           0,194           0,195
+n                                       1443            1529             977
+  -> Temer: no mesmo ano, quem vota 10 p.p. mais com o governo recebe metade da cota 5,9 dias antes; o líder recebe 23,6 dias depois que os demais.
+  -> Bolsonaro: no mesmo ano, quem vota 10 p.p. mais com o governo recebe metade da cota 5,7 dias antes; o líder recebe 16,7 dias depois que os demais.
+  -> Lula 3: no mesmo ano, quem vota 10 p.p. mais com o governo recebe metade da cota 6,6 dias antes; o líder recebe 8,2 dias antes que os demais.
+  -> Coeficiente NEGATIVO de apoio_gov = quem vota com o governo recebe antes. As dummies de ano tiram o calendário de cada ano (orçamento atrasado, eleição): a comparação é entre deputados no mesmo exercício.
+  -> Ser líder não adianta o pagamento da cota individual: no Temer e no Bolsonaro o líder recebe até depois, no Lula 3 só um pouco antes. O que o líder ganha aparece em outra moeda (experimento 3: emendas de comissão).
+
+==============================================================================
+5.4 Uma variável omitida que o deputado escolhe: o caminho do dinheiro
+==============================================================================
+                                       Temer       Bolsonaro          Lula 3
+apoio_gov                           -45,0883        -22,5797        -89,4638
+na_base                               6,2358         -3,0665         -8,0106
+lider                                18,1006          4,7598         -5,8607
+pres_comissao                        -2,8117         -5,1540          0,5131
+frac_ff                            -237,8010       -289,2410       -214,7770
+frac_pix                                           -205,5574       -221,2200
+R²                                     0,611           0,408           0,490
+n                                       1443            1529             977
+  -> frac_ff e frac_pix = parte do que o deputado recebeu pela saúde fundo a fundo e por transferência especial (Pix). Quem escolhe o caminho é o deputado, ao indicar a emenda, e cada caminho tem o seu ritmo.
+  -> Temer: com o caminho no modelo, o coeficiente de apoio_gov vai de -58,9 para -45,1 dias.
+  -> Bolsonaro: com o caminho no modelo, o coeficiente de apoio_gov vai de -56,6 para -22,6 dias.
+  -> Lula 3: com o caminho no modelo, o coeficiente de apoio_gov vai de -65,8 para -89,5 dias.
+  -> Conferindo a fórmula do viés com duas omitidas (Lula 3): b~ = b^ + b^_ff·d_ff + b^_pix·d_pix = -89,46 + (-214,8)·(-0,0885) + (-221,2)·(-0,0209) = -65,83, igual ao -65,83 da regressão curta.
+  -> Leitura (Lula 3): quem vota menos com o governo põe mais da cota na saúde fundo a fundo (d_ff = -0,088) e no Pix (d_pix = -0,021), os dois caminhos mais rápidos. Sem controlar o caminho, essa rapidez 'premiava' a oposição e escondia 23,6 dias (por 100 p.p. de apoio) da vantagem de quem vota com o governo (19,0 pelo fundo a fundo, 4,6 pelo Pix).
+
+==============================================================================
+5.5 Dentro do mesmo partido (dummies de partido)
+==============================================================================
+                                       Temer       Bolsonaro          Lula 3
+apoio_gov                           -61,2429          1,6171        -79,1563
+na_base                              10,0557         11,2431        -24,0922
+lider                                14,5413          2,1434         -8,2646
+pres_comissao                        -3,1073         -0,6601         -0,2758
+R²                                     0,620           0,439           0,516
+n                                       1443            1529             977
+  -> Temer: comparando deputados do MESMO partido, 10 p.p. a mais de apoio = metade da cota 6,1 dias antes.
+  -> Bolsonaro: comparando deputados do MESMO partido, 10 p.p. a mais de apoio = metade da cota 0,2 dias depois.
+  -> Lula 3: comparando deputados do MESMO partido, 10 p.p. a mais de apoio = metade da cota 7,9 dias antes.
+  -> Se o coeficiente se mantém dentro do partido, a diferença não é só 'partido da base recebe antes': é o deputado individual. Se some, o que importa é a sigla (hipótese D: o governo trata com o partido).
+
+==============================================================================
+5.6 Antes da vedação eleitoral: frac_ate_jun nos anos de eleição
+==============================================================================
+                                    Temer 18 Bolsonaro 20/22    Lula 3 24/26
+apoio_gov                             0,0710          0,0648          0,2870
+na_base                               0,0049          0,0009          0,0163
+lider                                -0,0200          0,0307          0,0455
+pres_comissao                        -0,0120         -0,0030          0,0060
+frac_ff                               0,6700          0,7480          0,5638
+frac_pix                                              0,5024          0,4911
+R²                                     0,437           0,413           0,479
+n                                        483            1018             994
+  -> Temer 18: 10 p.p. a mais de apoio ao governo = 0,71 p.p. a mais da cota paga até 30 de junho, antes da janela em que o dinheiro para.
+  -> Bolsonaro 20/22: 10 p.p. a mais de apoio ao governo = 0,65 p.p. a mais da cota paga até 30 de junho, antes da janela em que o dinheiro para.
+  -> Lula 3 24/26: 10 p.p. a mais de apoio ao governo = 2,87 p.p. a mais da cota paga até 30 de junho, antes da janela em que o dinheiro para.
+  -> Num ano de eleição, receber antes de julho é o que permite a obra ou o serviço aparecer na campanha (municipal em 2020 e 2024, do próprio deputado em 2018, 2022 e 2026).
+  -> Cuidado: o apoio é do mesmo ano do pagamento. O governo pode pagar antes a quem vota com ele, ou o deputado pode votar com o governo porque recebeu antes. Este desenho não separa as duas direções (o experimento 6 tenta, com a ordem no tempo).
+
+
+######## 06_pagamento_e_voto.py ########
+
+==============================================================================
+6.1 O pago sobe na semana antes das votações-chave? (série diária, 2016-2026)
+==============================================================================
+Dias com votação orientada pelo governo: 635; com votação-chave (margem < 10% do quórum): 107. Pago médio por dia: R$ 28,8 mi.
+                                       total             Pix   fundo a fundo outros caminhos
+antes_chave                          11,8516         12,2379         -0,4949          0,1086
+depois_chave                         -8,1655         -3,0576         -5,9539          0,8460
+antes_vot                             5,8516          4,1010          1,0570          0,6936
+depois_vot                            5,4404          0,1685          4,8809          0,3909
+R²                                     0,090           0,038           0,103           0,211
+n                                       3940            3940            3940            3940
+  -> y = R$ milhões pagos no dia. antes_chave = 1 nos 7 dias antes de uma votação-chave; depois_chave = 1 nos 7 dias depois; antes_vot/depois_vot, o mesmo para qualquer votação orientada. As dummies de mês (C(ano_mes), uma para cada mês de cada ano) fazem a comparação ser entre dias do MESMO mês: o calendário (dezembro, eleição, suspensão do STF) sai da conta.
+  -> Na semana antes de uma votação-chave paga-se R$ 11,9 mi a mais por dia (média de R$ 28,8 mi); na semana DEPOIS, R$ 8,2 mi a menos. Quase tudo vem do Pix (R$ 12,2 mi a mais); o fundo a fundo da saúde fica em R$ 0,5 mi a menos.
+
+                                       Temer       Bolsonaro          Lula 3
+antes_chave                          -5,9395        -10,7333         60,2523
+depois_chave                         -1,1358          7,0357        -29,9663
+antes_vot                            -7,4179          8,0731          8,0962
+depois_vot                           -5,7485         -1,6048         16,9664
+R²                                     0,136           0,094           0,089
+n                                        964            1461            1383
+  -> Temer: R$ 5,9 mi a menos por dia na semana antes das votações-chave e R$ 1,1 mi a menos na semana depois (média do período: R$ 14,8 mi/dia).
+  -> Bolsonaro: R$ 10,7 mi a menos por dia na semana antes das votações-chave e R$ 7,0 mi a mais na semana depois (média do período: R$ 21,4 mi/dia).
+  -> Lula 3: R$ 60,3 mi a mais por dia na semana antes das votações-chave e R$ 30,0 mi a menos na semana depois (média do período: R$ 49,0 mi/dia).
+  -> Sem erro-padrão ainda (cap. 4), não dá para dizer o que é ruído. Mas 'sobe antes, cai depois' aparece só no Lula 3, e é o padrão que o desenho 6-c.1 procura (H1: o pagamento se concentra antes das votações-chave). No Temer e no Bolsonaro o sinal é o contrário.
+  -> Figura 6 (sem as dummies de 6.1, só tirando a média do mês): nos 7 dias antes de uma votação-chave do Lula 3, o total pago fica em média R$ 49,1 mi a mais por dia que a média do mês (o Pix, R$ 37,5 mi a mais); nos 7 dias depois, R$ 26,0 mi a menos (o Pix, R$ 11,7 mi a menos). Dia a dia a série é ruidosa: o pagamento sai em lotes.
+Figura gravada em resultados/fig6_pagamento_em_torno_da_votacao.png
+
+==============================================================================
+6.2 Para quem vai o Pix da semana antes? (Lula 3, por grupo de deputado no ano)
+==============================================================================
+semana_antes                            demais dias  semana antes
+grupo                                                            
+vota com o governo 80%+                       0.451         0.468
+entre 50% e 80%                               0.189         0.178
+vota com o governo <50%                       0.216         0.222
+não votou no ano (ex.: virou ministro)        0.145         0.133
+  -> Cada coluna soma 1. Se o governo usasse a semana antes da votação para pagar SÓ os aliados, a coluna 'semana antes' teria mais peso no grupo fiel e menos na oposição.
+  -> Não é o que aparece: a oposição (<50%) recebe 22,2% do Pix da semana antes e 21,6% dos demais dias. O governo acelera para todos. É compatível com negociação coletiva (com o presidente da Câmara e os líderes, hipótese D), e não com compra de votos um a um.
+
+==============================================================================
+6.3 Deputado × votação: recebeu nos 30 dias antes, votou com o governo?
+==============================================================================
+1133182 linhas deputado × votação, 2875 votações, 1229 deputados. Receberam algo nos 30 dias antes: 56,7%; média R$ 1,58 mi.
+                           (1) simples     (2) +base  (3) +votação (4) +deputado   (5) placebo
+pago_antes                     -0,0042       -0,0052        0,0003       -0,0002              
+pago_depois                                                                            -0,0007
+na_base                                       0,1817        0,2461        0,2140        0,2141
+  -> y = 1 se o deputado votou como o governo orientou (modelo de probabilidade linear). Coeficiente de pago_antes = mudança na probabilidade para cada R$ 1 milhão recebido nos 30 dias antes.
+  -> (1) e (2): cada R$ 1 mi anda junto com -0,52 p.p. na probabilidade. O sinal negativo vem de QUANDO se paga: o dinheiro se concentra em épocas (dezembro, véspera de eleição) com votações diferentes. Com as dummies de votação (3), a comparação é entre deputados na MESMA votação: 0,03 p.p.
+  -> (4) compara também o deputado com ele mesmo em outras votações: -0,02 p.p. por R$ 1 mi. O placebo (5), com o pago DEPOIS da votação: -0,07 p.p. Os dois são praticamente zero: no nível do deputado, receber nos 30 dias antes não anda junto com votar mais com o governo.
+
+==============================================================================
+6.4 Conferindo o atalho: dummies de verdade × tirar as médias (Lula 3, votações-chave)
+==============================================================================
+Com 43 + 638 dummies: pago_antes = -0,000106; pelo atalho: -0,000106
+  -> Mesmo número (FWL, cap. 3): regredir nas dummies e ficar com o resíduo é o mesmo que tirar a média de cada grupo. Com 1 milhão de linhas e 4 mil dummies, só o atalho cabe na memória.
+
+==============================================================================
+6.5 Por governo, só votações-chave, e o Pix separado
+==============================================================================
+                           Temer todas   Temer chave Bolson. todas Bolson. chave  Lula 3 todas  Lula 3 chave
+pix_antes                                                   0,0024        0,0065       -0,0008       -0,0006
+outros_antes                    0,0013       -0,0067        0,0011       -0,0035        0,0018        0,0001
+pix_depois                                                 -0,0001        0,0021       -0,0001        0,0006
+outros_depois                   0,0022        0,0081       -0,0002       -0,0040       -0,0011        0,0003
+  -> Todas as colunas com dummies de votação e de deputado. Coeficientes por R$ 1 milhão. As linhas 'depois' são o placebo. No Temer não havia Pix (começa em 2020).
+  -> Lula 3, votações-chave: R$ 1 mi de Pix nos 30 dias antes = -0,06 p.p.; depois (placebo) = 0,06 p.p. O Pix sobe antes das votações apertadas (6.1), mas não separa quem vota com o governo de quem não vota.
+
+==============================================================================
+6.6 Os 'indecisos': deputados que no ano anterior votaram com o governo entre 30% e 70% das vezes
+==============================================================================
+221608 linhas, 580 deputados. pago_antes = 0,0006; pago_depois (placebo) = -0,0002
+  -> O desenho 6-c.1 espera o efeito concentrado em quem pode mudar de lado. Usar o apoio do ano ANTERIOR evita que o próprio voto defina o grupo.
+  -> Também aqui: 0,06 p.p. por R$ 1 mi antes e -0,02 p.p. depois.
+
+==============================================================================
+6.7 E quando o pagamento parou? Apoio antes, durante e depois da suspensão do STF (2024-25)
+==============================================================================
+                          votacoes  apoio  frac_chave  pago_30d_antes
+fase                                                                 
+1 antes (fev-ago/24)           103  0.709       0.110           3.718
+2 suspenso                      76  0.766       0.054           0.036
+3 depois (dez/24-jul/25)       191  0.685       0.040           2.230
+  -> Sem pagamento nenhum, o apoio médio NÃO caiu: 76,6% durante a suspensão, contra 70,9% antes e 68,5% depois.
+  -> Mas 'tudo o mais' não ficou constante: era campanha municipal e a pauta mudou (menos votações-chave na suspensão). A taxa de apoio depende do que se vota, e o desenho certo para o choque é o de diferenças em diferenças (cap. 13).

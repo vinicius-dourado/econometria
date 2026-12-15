@@ -44,4 +44,4 @@ Aplicações dos métodos da trilha à pergunta do mestrado, com as votações d
 
 | Pasta | Capítulos usados | Conteúdo | Status |
 |---|---|---|---|
-| [projeto-mestrado/01-experimentos-caps-02-03](projeto-mestrado/01-experimentos-caps-02-03) | 2 e 3 | Apoio ao governo antes e depois da EC 86, ritmo de pagamento das emendas e apoio, quem entra no RP-8/RP-9, outras moedas (dados do gold do emendas-parlamentares) ([guia](projeto-mestrado/01-experimentos-caps-02-03/GUIA.md)) | Exploratório |
+| [projeto-mestrado/01-experimentos-caps-02-03](projeto-mestrado/01-experimentos-caps-02-03) | 2 e 3 | Apoio ao governo antes e depois da EC 86, ritmo de pagamento das emendas e apoio, quem entra no RP-8/RP-9, outras moedas, quem recebe primeiro e o pagamento antes das votações apertadas (dados do gold do emendas-parlamentares, com a data de cada pagamento) ([guia](projeto-mestrado/01-experimentos-caps-02-03/GUIA.md)) | Exploratório |

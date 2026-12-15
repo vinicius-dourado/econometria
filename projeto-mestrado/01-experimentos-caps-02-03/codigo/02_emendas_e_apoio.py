@@ -39,7 +39,7 @@ def main():
     leia(f"b1 = {br(b1)}: um deputado com 10 pontos percentuais a mais da cota paga no ano vota com o governo "
          f"{pp(b1 * 0.10)} a mais. Entre o que recebeu 70% e o que recebeu 100% da cota, {pp(b1 * 0.30)}.")
     leia(f"R² = {br(s.rsquared)}.")
-    leia(f"A inclinação de MQO é cov(x, y) ÷ var(x) (cap. 2). Com a fração EMPENHADA, cuja variância quase "
+    leia("A inclinação de MQO é cov(x, y) ÷ var(x) (cap. 2). Com a fração EMPENHADA, cuja variância quase "
          "desaparece depois de 2018, não haveria o que comparar: um x que não varia não explica nada.")
 
     titulo("2.3 Regressão múltipla: base, cargos e uma dummy por ano")
@@ -66,7 +66,8 @@ def main():
     leia("Iguais. A múltipla só usa a parte da fração paga que base, cargos e ano não explicam.")
 
     titulo("2.5 A relação mudou entre governos? A mesma regressão em cada um")
-    mods = {g: comum.mqo(f"apoio_gov ~ exec_pag + {CONTROLES} + C(ano)", d[d["ano"].between(a, b)])
+    # filtra também pelo governo: em 2016 cada deputado tem uma linha com Dilma e outra com Temer
+    mods = {g: comum.mqo(f"apoio_gov ~ exec_pag + {CONTROLES} + C(ano)", d[d["ano"].between(a, b) & d["governo"].eq(g)])
             for g, (a, b) in GOVERNOS.items()}
     print(comum.tabela_coef(mods, termos))
     for g, m in mods.items():
