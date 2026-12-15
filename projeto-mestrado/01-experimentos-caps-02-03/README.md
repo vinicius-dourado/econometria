@@ -41,4 +41,4 @@ python codigo/rodar_tudo.py
 
 ## Status
 
-Exploratório. Sem inferência estatística (cap. 4) e sem desenho causal: são descrições condicionais que orientam os próximos passos. Nenhum resultado aqui substitui os pré-registros do `chamberofdeputiesBrazil`.
+Exploratório. Sem inferência estatística (cap. 4) e sem desenho causal: são descrições condicionais que orientam os próximos passos. A inferência desses resultados (o que sobrevive ao acaso) e o desenho de pesquisa revisto estão em [`02-inferencia-cap-04`](../02-inferencia-cap-04). Nenhum resultado aqui substitui os pré-registros do `chamberofdeputiesBrazil`.

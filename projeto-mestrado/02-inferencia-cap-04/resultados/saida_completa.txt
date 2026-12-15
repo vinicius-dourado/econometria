@@ -1,0 +1,492 @@
+
+
+######## 01_distribuicao_amostral.py ########
+
+==============================================================================
+1.1 Os resíduos parecem normais? (hipótese RLM.6)
+==============================================================================
+n = 5569, k = 15 regressores (com as dummies de ano), gl = n - k - 1 = 5553
+sigma^ (erro-padrão da regressão) = 0,2046
+assimetria dos resíduos = -0,68   (normal: 0)
+curtose dos resíduos    = 2,94   (normal: 3)
+resíduos a mais de 2 sigma^ da média: 4,9%   (normal: 4,6%)
+  -> sigma^ = 0,205: o apoio de um deputado típico fica uns 20 pontos percentuais acima ou abaixo do que o modelo prevê.
+  -> Assimetria negativa: a cauda esquerda é longa. São os deputados que votam muito menos com o governo do que base, cargos e pagamento preveem (a oposição de partidos sem ministério, por exemplo). A curtose e a fração de resíduos grandes ficam perto das da normal: o desvio está na forma (torta), não no peso das caudas.
+  -> RLM.6 não vale aqui, e nem poderia: apoio_gov vai de 0 a 1, e uma variável limitada não tem erro normal. O cap. 5 mostra que, com n grande, a estatística t fica perto da t de Student mesmo sem normalidade. Com 5.569 observações, isso é o que nos salva. Com n = 12 (Experimento 4 da pasta 01), não salvaria.
+Figura gravada em resultados/fig1_residuos_normal.png
+
+==============================================================================
+1.2 A distribuição de b^ quando o b verdadeiro é zero (2000 sorteios)
+==============================================================================
+média dos b^ sorteados = -0,0006   (b verdadeiro: 0)
+desvio-padrão dos b^ sorteados = 0,0243   (erro-padrão da fórmula, no modelo real: 0,0244)
+fração dos sorteios com |t| > 1,960: 4,9%   (a teoria diz 5%)
+t observado nos dados reais = 8,03; maior |t| entre os sorteios = 3,58
+  -> O b^ varia de amostra para amostra: é uma variável aleatória, com média e desvio-padrão. O desvio-padrão da distribuição de b^ é o que o erro-padrão tenta ESTIMAR com uma amostra só. Aqui os dois batem.
+  -> Com H0 verdadeira, a regra 'rejeite se |t| > 1,96' erra em cerca de 5% dos sorteios: é o nível de significância, a probabilidade de rejeitar uma H0 verdadeira (erro tipo I).
+  -> O t dos dados reais (8,0) está muito além de todos os 2000 sorteios. Se frac_paga não tivesse relação nenhuma com o apoio (dentro de cada ano), um t desse tamanho seria praticamente impossível. É essa a lógica do valor-p.
+  -> Cuidado: o sorteio supõe que os deputados são independentes entre si. O mesmo deputado aparece em vários anos, e isso a fórmula do cap. 4 também ignora. O experimento 6 mostra quanto o erro-padrão cresce quando se leva isso em conta.
+Figura gravada em resultados/fig2_distribuicao_t.png
+
+
+######## 02_teste_t.py ########
+
+==============================================================================
+2.1 Teste bilateral, passo a passo: apoio_gov = b0 + b1·pos_ec86 + b2·na_base + u
+==============================================================================
+pos_ec86                   b =    0,0122   ep =   0,0039   t =    3,10   valor-p =   0,002   IC95 = [0,0045; 0,0200]
+na_base                    b =    0,2279   ep =   0,0039   t =   57,80   valor-p = < 0,001   IC95 = [0,2202; 0,2356]
+
+Passo a passo:  sigma^ = raiz(SQR / gl) = raiz(391,5 / 10646) = 0,1918
+                SQT de pos_ec86 = 2.473,6;  R² de pos_ec86 ~ na_base = 0,0446
+                ep(b^1) = 0,1918 / raiz(2.473,6 × (1 - 0,0446)) = 0,00394
+                t = 0,0122 / 0,00394 = 3,10
+                valor crítico bilateral de 5% com 10646 gl = 1,960;  valor-p = 2·P(T > |t|) = 0,0019
+  -> H0: b1 = 0 (com a base constante, o apoio não mudou depois de 2015). |t| = 3,10 > 1,96: rejeitamos H0 ao nível de 5%. O valor-p (0,002) é a probabilidade de um |t| pelo menos desse tamanho se H0 fosse verdadeira.
+  -> O que rejeitamos: que o apoio, com a base constante, fosse igual antes e depois. O número em si é pequeno: 1,2 p.p. E o teste não diz por que mudou (a pasta 01 mostra que a dummy é a troca de governo).
+  -> A fórmula mostra de onde vem a precisão: sigma^ pequeno (modelo que erra pouco), SQT grande (x que varia muito) e R²j pequeno (x pouco explicado pelos outros regressores). É a fórmula da variância do cap. 3, agora com sigma estimado.
+
+==============================================================================
+2.2 Teste unilateral: H0: b1 <= 0 contra H1: b1 > 0 (Lição 2.3 da pasta 01)
+==============================================================================
+frac_paga                  b =    0,1961   ep =   0,0244   t =    8,03   valor-p = < 0,001   IC95 = [0,1482; 0,2439]
+valor crítico unilateral de 5% = 1,645;  valor-p unilateral = P(T > t) = < 0,001
+  -> A teoria da troca prevê um sinal: mais da cota paga, mais apoio. Então a alternativa é unilateral, e o valor crítico cai de 1,96 para 1,645. Aqui não faz diferença: t = 8,03 passa qualquer um.
+  -> A alternativa tem de ser escolhida ANTES de olhar o sinal do coeficiente. Escolher unilateral depois de ver o b^ é uma forma de dobrar o erro tipo I.
+
+na_base                    b =    0,2738   ep =   0,0067   t =   41,17   valor-p = < 0,001   IC95 = [0,2608; 0,2869]
+lider                      b =    0,0452   ep =   0,0104   t =    4,34   valor-p = < 0,001   IC95 = [0,0248; 0,0656]
+pres_comissao              b =    0,0025   ep =   0,0102   t =    0,25   valor-p =   0,806   IC95 = [-0,0176; 0,0226]
+  -> pres_comissao: b = 0,0025 com t = 0,25. Não rejeitamos H0: b = 0. Isso NÃO prova que presidir comissão não importa: o intervalo de confiança (no experimento 3) mostra quais valores continuam compatíveis com os dados.
+
+==============================================================================
+2.3 Testando contra outro valor: o coeficiente do Lula 3 é igual a 0,3663 (o número do Bolsonaro)?
+==============================================================================
+frac_paga (Lula 3)         b =    0,2287   ep =   0,0390   t =    5,87   valor-p = < 0,001   IC95 = [0,1522; 0,3051]
+t = (b^ - 0,3663) / ep = (0,2287 - 0,3663) / 0,0390 = -3,53; valor-p bilateral = < 0,001
+  -> Para H0: bj = a, o t é (b^j - a)/ep. O statsmodels só mostra o t de H0: bj = 0; para outro valor, a conta é nossa.
+  -> Mas aqui há uma armadilha: 0,3663 também foi ESTIMADO, com erro. Tratar como número fixo ignora metade da incerteza. O teste certo de 'os dois governos são iguais' é o da seção 4.4 (experimento 4).
+
+==============================================================================
+2.4 Significância estatística × significância econômica
+==============================================================================
+(a) Deputado × votação, 1133182 linhas, com dummies de votação e de deputado (Lição 6.3 da pasta 01):
+    pago DEPOIS (placebo)      b =  -0,00074   ep =  0,00014   t =   -5,20   valor-p = < 0,001   IC95 = [-0,00102; -0,00046]
+  -> Com 1,1 milhão de linhas, o erro-padrão é minúsculo e o placebo dá t = -5,2: 'estatisticamente significativo'. Mas o tamanho é -0,07 p.p. por R$ 1 milhão: nada, em termos políticos. E, como o pagamento DEPOIS não pode causar o voto, o t grande é um aviso de que o erro-padrão da fórmula está errado aqui (experimento 6).
+(b) Apoio médio por ano contra a fatia discricionária das emendas (Experimento 4 da pasta 01, n = 12):
+    frac_discr                 b =   -0,0858   ep =   0,0834   t =   -1,03   valor-p =   0,328   IC95 = [-0,2716; 0,1001]
+  -> Com n = 12, o intervalo vai de um efeito negativo grande a um positivo: os dados não dizem nada. 'Não significativo' aqui quer dizer 'não sabemos', não 'não tem efeito'.
+  -> Regra do cap. 4: olhe primeiro o TAMANHO do coeficiente e a sua unidade; depois o t. Um t grande com efeito minúsculo e um efeito grande com t pequeno pedem leituras diferentes.
+
+
+######## 03_intervalos.py ########
+
+==============================================================================
+3.1 O IC de 95% de frac_paga, passo a passo (Lição 2.3 da pasta 01)
+==============================================================================
+b^ = 0,1961; ep = 0,0244; c = 1,960 (t com 5553 gl)
+IC95 = 0,1961 ± 1,960 × 0,0244 = [0,1482; 0,2439]
+  -> Em termos de 10 pontos a mais da cota paga: de 1,5 p.p. a 2,4 p.p. de apoio.
+  -> Como ler: se repetíssemos a amostragem muitas vezes e calculássemos o intervalo em cada uma, 95% dos intervalos conteriam o b verdadeiro. Não é '95% de chance de b estar neste intervalo': b é fixo, o intervalo é que varia.
+  -> Zero está fora do intervalo, e é exatamente o mesmo que rejeitar H0: b = 0 no teste bilateral de 5%. Todo valor dentro do IC é um H0 que o teste NÃO rejeitaria.
+
+==============================================================================
+3.2 O nível de confiança e a largura
+==============================================================================
+IC90: c = 1,645  [0,1559; 0,2362]  largura = 0,0803
+IC95: c = 1,960  [0,1482; 0,2439]  largura = 0,0957
+IC99: c = 2,577  [0,1332; 0,2589]  largura = 0,1258
+  -> Mais confiança, intervalo mais largo. Não há almoço grátis: para errar menos vezes, é preciso dizer menos.
+
+==============================================================================
+3.3 O que 'não significativo' quer dizer: o IC de pres_comissao
+==============================================================================
+pres_comissao              b =    0,0025   ep =   0,0102   t =    0,25   valor-p =   0,806   IC95 = [-0,0176; 0,0226]
+  -> O IC vai de -1,8 p.p. a 2,3 p.p. O teste não rejeitou zero, mas também não rejeitaria um efeito de 2,3 p.p. A conclusão certa é: presidir comissão anda junto com algo entre -1,8 p.p. e 2,3 p.p. de apoio, e os dados não distinguem esses valores. 'Ausência de evidência não é evidência de ausência.'
+
+==============================================================================
+3.4 ICs por governo: frac_paga → apoio (Lição 2.5) e apoio → dia_metade (Lição 5.4)
+==============================================================================
+frac_paga → apoio    Temer      b =    0,0889   ep =   0,0367   t =    2,43   valor-p =   0,015   IC95 = [0,0170; 0,1609]
+frac_paga → apoio    Bolsonaro  b =    0,3663   ep =   0,0611   t =    5,99   valor-p = < 0,001   IC95 = [0,2463; 0,4862]
+frac_paga → apoio    Lula 3     b =    0,2287   ep =   0,0390   t =    5,87   valor-p = < 0,001   IC95 = [0,1522; 0,3051]
+apoio → dia_metade   Temer      b =    -45,09   ep =    13,00   t =   -3,47   valor-p = < 0,001   IC95 = [-70,59; -19,59]
+apoio → dia_metade   Bolsonaro  b =    -22,58   ep =     8,13   t =   -2,78   valor-p =   0,006   IC95 = [-38,52; -6,63]
+apoio → dia_metade   Lula 3     b =    -89,46   ep =     7,67   t =  -11,66   valor-p = < 0,001   IC95 = [-104,51; -74,41]
+  -> frac_paga → apoio: os três intervalos ficam acima de zero. O do Temer quase encosta no zero e nem toca o do Bolsonaro; os do Bolsonaro e do Lula 3 se sobrepõem. Parece haver diferença, mas comparar intervalos a olho engana: o teste certo é o da diferença (experimento 4).
+  -> apoio → dia_metade (com o caminho do dinheiro no modelo): os três intervalos ficam abaixo de zero. O do Lula 3 fica inteiro abaixo dos outros dois.
+Figura gravada em resultados/fig3_intervalos.png
+
+==============================================================================
+3.5 O IC de um efeito grande: o líder e os pedidos de emenda de comissão da saúde (Lição 3.4)
+==============================================================================
+lider (2025)               b =     34,14   ep =     3,23   t =   10,58   valor-p = < 0,001   IC95 = [27,81; 40,48]
+  -> Mesmo no pior caso do intervalo, o líder pediu R$ 27,8 milhões a mais que um deputado comum; no melhor, R$ 40,5 milhões. O pedido mediano é de R$ 5 milhões: o IC inteiro é 'grande'. Esse é um resultado que resiste à incerteza amostral (mas veja o experimento 6: este erro-padrão supõe variância constante).
+
+
+######## 04_combinacao_linear.py ########
+
+==============================================================================
+4.1 O líder pesa mais que o presidente de comissão nas emendas de comissão? (Lição 3.3 da pasta 01)
+==============================================================================
+lider                      b =    0,1255   ep =   0,0435   t =    2,88   valor-p =   0,004   IC95 = [0,0402; 0,2109]
+pres_comissao              b =    0,0744   ep =   0,0343   t =    2,17   valor-p =   0,030   IC95 = [0,0071; 0,1418]
+
+(a) À mão: theta^ = 0,1255 - 0,0744 = 0,0511;  Var = 0,001896 + 0,001180 - 2 × (0,000066);  ep = 0,0542;  t = 0,94
+(b) Reparametrizado: apoiou_rp8 = b0 + theta·lider + b2·(lider + pres_comissao) + ...
+    theta (coef. de lider)     b =    0,0511   ep =   0,0542   t =    0,94   valor-p =   0,346   IC95 = [-0,0553; 0,1575]
+(c) Pelo statsmodels, m.t_test('lider - pres_comissao = 0'): theta = 0,0511, ep = 0,0542, valor-p = 0,346
+  -> Os três caminhos dão o mesmo número. O da reparametrização é o do livro: como b1 = theta + b2, o modelo vira ... + theta·lider + b2·(lider + pres_comissao) + ..., e o coeficiente de lider passa a ser a diferença, com o erro-padrão certo, sem conta à mão.
+  -> Leitura: cada um, sozinho, é 'significativo' (t de 2,88 e 2,17). Mas a diferença entre eles, 5,1 p.p., tem valor-p 0,346 e IC de -5,5 p.p. a 15,7 p.p.: não dá para dizer qual dos dois cargos pesa mais.
+  -> Erro comum: 'o do líder é significativo e o do presidente também, e o do líder é maior, logo o líder pesa mais'. Dois coeficientes significativos não fazem uma diferença significativa. Para a hipótese D, os dados dizem que os dois cargos de comando entram mais na moeda de comissão que o deputado comum, não qual deles entra mais.
+  -> A covariância entra na conta: aqui ela é 0,000066. Pequena, porque pouca gente é líder e presidente ao mesmo tempo; com regressores muito correlacionados ela pesa muito.
+
+==============================================================================
+4.2 Os governos são diferentes? Bolsonaro × Lula 3, com interações
+==============================================================================
+apoio_gov = ... + b1·frac_paga + theta·(frac_paga × lula) + (os controles e as interações deles) + dummies de ano
+frac_paga (Bolsonaro)      b =    0,3663   ep =   0,0576   t =    6,36   valor-p = < 0,001   IC95 = [0,2533; 0,4792]
+theta = Lula 3 - Bolsonaro b =   -0,1376   ep =   0,0711   t =   -1,93   valor-p =   0,053   IC95 = [-0,2771; 0,0019]
+  -> A dummy lula vezes cada regressor deixa cada governo ter a sua inclinação (cap. 7 detalha). O coeficiente de frac_paga é a inclinação do Bolsonaro; o de frac_paga × lula é a DIFERENÇA Lula 3 - Bolsonaro, com o seu próprio erro-padrão. As dummies de ano já separam os interceptos dos dois governos.
+  -> theta^ = -0,1376 com t = -1,93: não rejeitamos ao nível de 5% que os dois governos tenham a mesma inclinação. No teste 2.3, tratando 0,3663 como número fixo, o t era -3,53 e a conclusão era a oposta. O erro-padrão da diferença é MAIOR que o de cada coeficiente, porque soma as duas incertezas.
+
+dia_metade = ... + b1·apoio_gov + theta·(apoio_gov × lula) + ... (Lição 5.4 da pasta 01)
+apoio_gov (Bolsonaro)      b =    -22,58   ep =     7,22   t =   -3,13   valor-p =   0,002   IC95 = [-36,73; -8,43]
+theta = Lula 3 - Bolsonaro b =    -66,88   ep =    12,40   t =   -5,39   valor-p = < 0,001   IC95 = [-91,20; -42,56]
+  -> Votar 100% com o governo em vez de 0% antecipa a cota em 22,6 dias no Bolsonaro e 89,5 dias no Lula 3. A diferença, -66,9 dias, tem t = -5,39: aqui os governos são diferentes. O elo entre fidelidade e o QUANDO do pagamento é mais forte no Lula 3.
+  -> Hipótese A/B: com a cota fixa, o que sobra ao governo é a ordem da fila. Este é o coeficiente que o desenho 6-c.1 quer explicar (DESENHO.md).
+
+==============================================================================
+4.3 O pago ANTES da votação pesa mais que o pago DEPOIS? (Lição 6.3 da pasta 01)
+==============================================================================
+todas as votações (1133182 linhas), seguiu_gov = theta·pago_antes + b_d·(antes + depois) + na_base + dummies:
+    theta, ep do cap. 4        b =   0,00052   ep =  0,00020   t =    2,57   valor-p =   0,010   IC95 = [0,00012; 0,00092]
+    theta, ep agrupado         b =   0,00052   ep =  0,00090   t =    0,58   valor-p =   0,559   IC95 = [-0,00123; 0,00228]
+Lula 3, votações-chave (18032 linhas), seguiu_gov = theta·pago_antes + b_d·(antes + depois) + na_base + dummies:
+    theta, ep do cap. 4        b =  -0,00045   ep =  0,00102   t =   -0,44   valor-p =   0,659   IC95 = [-0,00245; 0,00155]
+    theta, ep agrupado         b =  -0,00045   ep =  0,00171   t =   -0,26   valor-p =   0,793   IC95 = [-0,00381; 0,00291]
+  -> theta = b_antes - b_depois. O desenho do 'pagamento como moeda' prevê theta > 0: o dinheiro que chega ANTES do voto deveria pesar mais que o que chega depois (que não pode ter causado o voto).
+  -> Os thetas são minúsculos (cerca de 0,0005 por R$ 1 milhão, isto é, 0,05 p.p.), e o do Lula 3 nas votações-chave tem até o sinal trocado. Com o erro-padrão do cap. 4, o de todas as votações parece significativo; agrupando por deputado e por votação (experimento 6), nenhum é. Não há sinal de que o pagamento individual ANTES do voto compre o voto.
+
+
+######## 05_teste_F.py ########
+
+==============================================================================
+5.1 Os cargos importam? H0: b_lider = 0 e b_pres_comissao = 0 (q = 2), no modelo da Lição 2.3
+==============================================================================
+irrestrito: SQR = 232,562, R² = 0,2799  |  restrito (sem os cargos): SQR = 233,352, R² = 0,2775  |  n - k - 1 = 5553
+F pela SQR = [(233,352 - 232,562) / 2] / [232,562 / 5553] = 9,44
+F pelo R²  = [(0,2799 - 0,2775) / 2] / [(1 - 0,2799) / 5553] = 9,44
+valor crítico de 5% da F(2, 5553) = 3,00;  valor-p = < 0,001;  conferindo com m.f_test: F = 9,44, valor-p = < 0,001
+  -> Tirar os cargos aumenta a SQR (o modelo erra mais). O F mede se esse aumento é grande demais para ser acaso: 9,44 > 3,00, rejeitamos H0. Os cargos, juntos, importam.
+  -> No teste t, lider tinha t = 4,34 e pres_comissao, t = 0,25. O F conjunto é 'puxado' pelo líder. Rejeitar H0 conjunta diz que PELO MENOS UM dos coeficientes é diferente de zero, não que todos são.
+  -> Repare que o R² sobe pouquíssimo com os cargos e mesmo assim o F rejeita: com milhares de observações, pequenas melhoras de ajuste já são detectáveis. De novo: significância estatística não é tamanho.
+
+==============================================================================
+5.2 Muitas restrições: as dummies de ano (q = 11) e de partido
+==============================================================================
+H0: as 11 dummies de ano = 0  ->  F = 58,5, valor-p = < 0,001
+  -> O apoio médio muda de um ano para o outro (governos, pautas e bases diferentes): as dummies de ano ficam no modelo. Elas são o 'tudo o mais' que é comum a todos os deputados num ano.
+
+governo       apoio_gov sem partido   com dummies de partido    q  F partidos   valor-p
+Temer            -45,1 (t  -3,5)         -61,2 (t  -3,3)     30        1,18     0,233
+Bolsonaro        -22,6 (t  -2,8)           1,6 (t   0,1)     24        3,43   < 0,001
+Lula 3           -89,5 (t -11,7)         -79,2 (t  -7,2)     19        2,67   < 0,001
+  -> y = dia em que o deputado chegou à metade da cota paga no ano (Lição 5.4 da pasta 01). H0: o partido não importa para a ordem da fila, dado o apoio, os cargos e o caminho do dinheiro.
+  -> Temer: o F não rejeita H0 e o apoio individual continua pesando. Bolsonaro: o partido importa muito (F rejeita) e, dentro do partido, o apoio individual deixa de pesar: a fila era organizada por partido. Lula 3: o partido importa E o apoio individual continua pesando dentro do partido.
+  -> Para a hipótese B (com quem o governo negocia), esse par de testes é mais informativo que qualquer t isolado: ele separa a troca COLETIVA (partido) da INDIVIDUAL (deputado). O experimento 6 mostra que a conclusão do Bolsonaro e do Lula 3 sobrevive ao erro-padrão agrupado.
+
+==============================================================================
+5.3 O mesmo efeito nos três governos? H0: inclinações iguais (q = 2)
+==============================================================================
+frac_paga (Temer)          b =    0,0889   ep =   0,0485   t =    1,83   valor-p =   0,067   IC95 = [-0,0062; 0,1841]
+Bolsonaro - Temer          b =    0,2774   ep =   0,0720   t =    3,85   valor-p = < 0,001   IC95 = [0,1363; 0,4184]
+Lula 3 - Temer             b =    0,1397   ep =   0,0620   t =    2,26   valor-p =   0,024   IC95 = [0,0183; 0,2612]
+H0: exec_pag:bolso = 0 e exec_pag:lula = 0  ->  F = 7,46, valor-p = < 0,001
+  -> H0 diz que o elo entre receber a cota e votar com o governo é o mesmo nos três governos. Rejeitar quer dizer que pelo menos um governo é diferente; o 4.2 já mostrou que Bolsonaro e Lula 3 não se distinguem bem entre si, então a diferença está no Temer (antes da cota começar a ser paga quase toda no ano).
+  -> Este é o formato do teste da hipótese A no desenho: o efeito mudou depois de uma regra nova? Mas aqui a comparação mistura regra, governo e Congresso. O DESENHO.md discute como separar.
+
+==============================================================================
+5.4 A significância geral da regressão e F = t²
+==============================================================================
+Quem apoiou emenda de relator (RP-9, 2020-22): R² = 0,0437, k = 6, n - k - 1 = 1617
+F = (R² / k) / ((1 - R²) / (n - k - 1)) = 12,32;  o statsmodels mostra F = 12,32, valor-p = < 0,001
+  -> H0: TODOS os coeficientes (menos o intercepto) são zero, isto é, nenhum regressor ajuda a prever y. É o F que aparece no rodapé de toda regressão. Rejeitar é o mínimo; um R² de 4% mostra que quase tudo o que decide quem apoiou emenda de relator está fora do modelo.
+
+H0: b_pres_comissao = 0 na Lição 2.3: t = 0,2459, t² = 0,0605, F = 0,0605
+  -> Com uma só restrição, F = t² e os valores-p são iguais (contra a alternativa bilateral).
+
+
+######## 06_erros_padrao_realistas.py ########
+
+==============================================================================
+6.1 Diagnóstico: os resíduos de um mesmo deputado andam juntos?
+==============================================================================
+Lição 2.3 (apoio_gov ~ frac_paga + cargos + base + ano): correlação entre o resíduo de um deputado num ano e o dele no ano anterior = 0,70
+desvio-padrão do resíduo: fora da base = 0,244; na base = 0,138
+  -> Se as observações fossem independentes, essa correlação seria perto de zero. Ela é 0,70: quem vota mais com o governo do que o modelo prevê num ano tende a fazer o mesmo no ano seguinte. O erro-padrão do cap. 4 conta cada deputado-ano como uma informação nova; na verdade, parte dela é repetida.
+  -> E a variância do resíduo muda com o grupo (heteroscedasticidade, cap. 8): RLM.5 também falha.
+
+==============================================================================
+6.2 Painel deputado × ano: erro-padrão do cap. 4, robusto (HC1) e agrupado por deputado
+==============================================================================
+                                 b  ep cap.4    ep HC1 ep agrup.  t cap.4 t agrup.  p agrup. deputados
+Exp. 1: pos_ec86            0,0122    0,0039    0,0034    0,0056     3,10     2,17     0,030      1711
+Lição 2.3: frac_paga        0,1961    0,0244    0,0250    0,0313     8,03     6,26   < 0,001      1071
+frac_paga, Temer            0,0889    0,0367    0,0391    0,0486     2,43     1,83     0,068       536
+frac_paga, Bolsonaro        0,3663    0,0611    0,0661    0,0899     5,99     4,07   < 0,001       543
+frac_paga, Lula 3           0,2287    0,0390    0,0398    0,0482     5,87     4,75   < 0,001       547
+dia_metade, Temer           -45,09     13,00     14,04     14,57    -3,47    -3,09     0,002       536
+dia_metade, Bolsonaro       -22,58      8,13      9,26     10,29    -2,78    -2,19     0,028       536
+dia_metade, Lula 3          -89,46      7,67      8,05      8,14   -11,66   -10,99   < 0,001       509
+  -> O coeficiente é o mesmo nas três colunas: só muda o erro-padrão. O HC1 muda pouco aqui; o agrupado por deputado aumenta o erro-padrão em até 50%, porque reconhece que os anos de um mesmo deputado não são independentes.
+  -> O que sobrevive: frac_paga → apoio continua com t acima de 2 em todos os governos menos o Temer; apoio → dia_metade continua forte no Lula 3 e no Temer. Bolsonaro fica no limite. pos_ec86 perde força.
+
+==============================================================================
+6.3 O teste F com erro-padrão agrupado: as dummies de partido na ordem da fila (5.2)
+==============================================================================
+Bolsonaro  F partidos: cap. 4 = 3,43 (p < 0,001);  agrupado = 2,71 (p < 0,001).  apoio_gov dentro do partido: 1,6 (t agrupado 0,07)
+Lula 3     F partidos: cap. 4 = 2,67 (p < 0,001);  agrupado = 17,99 (p < 0,001).  apoio_gov dentro do partido: -79,2 (t agrupado -7,03)
+  -> O F também depende do erro-padrão: a versão agrupada (o F de Wald do statsmodels) usa a matriz de variância agrupada. A conclusão do 5.2 se mantém: no Bolsonaro o partido organiza a fila e o apoio individual some; no Lula 3 o apoio individual continua pesando dentro do partido.
+  -> Cuidado com o tamanho do F agrupado do Lula 3: com quase 20 restrições e partidos de 1 ou 2 deputados, a matriz agrupada estima cada dummy de partido pequeno com 1 ou 2 grupos e o F fica instável. Leia só a direção (o partido importa), não o número.
+
+==============================================================================
+6.4 Um caso em que a variância muda muito: os pedidos de emenda de comissão da saúde (Lição 3.4)
+==============================================================================
+2025: lider b = 34,14;  ep cap. 4 = 3,23 (t 10,6);  ep HC1 = 12,93 (t 2,6, p 0,008)
+2026: lider b = 26,44;  ep cap. 4 = 2,26 (t 11,7);  ep HC1 = 8,80 (t 3,0, p 0,003)
+  -> Aqui o HC1 multiplica o erro-padrão por 4. Motivo: quase todos pedem pouco, e uns poucos (os líderes) pedem muito, com valores muito diferentes entre si. A variância do erro é enorme justamente no grupo que interessa. O líder continua pedindo mais (t perto de 3), mas o intervalo de confiança fica 4 vezes mais largo: o 'R$ 34 milhões a mais' é uma estimativa bem menos precisa do que parecia.
+
+==============================================================================
+6.5 Deputado × votação: agrupar por deputado, por votação ou pelos dois
+==============================================================================
+1133182 linhas, 1229 deputados, 2875 votações; seguiu_gov = b_a·pago_antes + b_d·pago_depois + na_base + dummies de votação e de deputado
+erro-padrão      b antes        ep      t  b depois        ep      t  p (depois)
+cap. 4          -0,00021   0,00015  -1,45  -0,00074   0,00014  -5,20     < 0,001
+por deputado    -0,00021   0,00049  -0,44  -0,00074   0,00043  -1,70       0,089
+por votação     -0,00021   0,00057  -0,38  -0,00074   0,00052  -1,42       0,155
+dois sentidos   -0,00021   0,00073  -0,29  -0,00074   0,00066  -1,12       0,263
+  -> O placebo (pago DEPOIS do voto) não pode ter causado o voto. Com o erro-padrão do cap. 4, ele 'dá' t de -5,2; agrupando nos dois sentidos, t de -1,1. O placebo significativo era um sintoma do erro-padrão errado, não de um efeito.
+  -> Com 1,1 milhão de linhas, a amostra 'efetiva' é muito menor: são algumas centenas de deputados e alguns milhares de votações, e é a variação ENTRE eles que informa. Regra prática para a dissertação: em deputado × votação, agrupar nos dois sentidos (Cameron, Gelbach e Miller, 2011).
+
+==============================================================================
+6.6 Série diária (Lula 3): HC1 e Newey-West
+==============================================================================
+1383 dias. Autocorrelação do resíduo: 1 dia = 0,06; 7 dias = -0,05. Os 14 maiores dias (1%) concentram 41% do pago.
+Variância do resíduo: nas semanas antes de votação-chave = 185.475; nos outros dias = 26.045 (7,1 vezes)
+erro-padrão     b antes      ep  valor-p  b depois      ep  F antes=depois=0  antes - depois
+cap. 4             60,3    21,9    0,006     -30,0    21,8           p 0,003         p 0,001
+HC1                60,3    38,4    0,116     -30,0    21,0           p 0,085         p 0,032
+HAC, 7 dias        60,3    40,5    0,137     -30,0    20,4           p 0,057         p 0,027
+HAC, 14 dias       60,3    41,4    0,145     -30,0    20,0           p 0,057         p 0,029
+HAC, 30 dias       60,3    41,6    0,148     -30,0    19,0           p 0,061         p 0,034
+  -> y = R$ milhões pagos no dia (Lição 6.1 da pasta 01). Aqui o resíduo de hoje quase não se parece com o de ontem; o problema é outro: poucos dias gigantes. O pagamento vem em lotes, e alguns lotes caíram nas semanas antes de votações-chave. A variância do erro é muito maior justamente nesses dias (RLM.5 falha).
+  -> O HC1 (cap. 8) já quase dobra o erro-padrão; o Newey-West (cap. 12), que corrige a variância diferente E a autocorrelação, acrescenta pouco. Numa série de tempo, use o Newey-West: ele cobre os dois problemas.
+  -> Com ele, o 'a mais na semana antes da votação-chave' deixa de ser significativo sozinho (valor-p acima de 0,10). O que resiste, no limite, é a DIFERENÇA antes - depois (valor-p perto de 0,03): o pagamento é maior antes que depois. É um indício fraco, a ser testado com um desenho melhor (DESENHO.md).
+
+==============================================================================
+6.7 Resumo: quanto o erro-padrão cresce
+==============================================================================
+Exp. 1: pos_ec86                     ep cap. 4 =   0,00394  realista =   0,00564  (1,4×)
+Lição 2.3: frac_paga                 ep cap. 4 =   0,02440  realista =   0,03133  (1,3×)
+frac_paga, Temer                     ep cap. 4 =   0,03667  realista =   0,04864  (1,3×)
+frac_paga, Bolsonaro                 ep cap. 4 =   0,06115  realista =   0,08990  (1,5×)
+frac_paga, Lula 3                    ep cap. 4 =   0,03897  realista =   0,04816  (1,2×)
+dia_metade, Temer                    ep cap. 4 =  12,99991  realista =  14,57325  (1,1×)
+dia_metade, Bolsonaro                ep cap. 4 =   8,12886  realista =  10,29044  (1,3×)
+dia_metade, Lula 3                   ep cap. 4 =   7,66962  realista =   8,14331  (1,1×)
+RP-8 saúde, líder 2025               ep cap. 4 =   3,22610  realista =  12,93053  (4,0×)
+RP-8 saúde, líder 2026               ep cap. 4 =   2,26430  realista =   8,80485  (3,9×)
+Deputado × votação: pago depois      ep cap. 4 =   0,00014  realista =   0,00066  (4,6×)
+Série diária Lula 3: antes_chave     ep cap. 4 =  21,91797  realista =  41,35080  (1,9×)
+Figura gravada em resultados/fig4_erros_padrao.png
+  -> Painel deputado × ano: agrupado por deputado. Pedidos de RP-8: HC1. Deputado × votação: agrupado nos dois sentidos. Série diária: Newey-West com 14 dias. Em todos, o erro-padrão realista é maior, às vezes muito maior. Por isso a tabela final (experimento 7) relata o realista.
+
+
+######## 07_relatar.py ########
+
+==============================================================================
+7.1 Tabela 1: frac_paga e apoio ao governo (Lição 2.3 da pasta 01)
+==============================================================================
+**Tabela 1. MQO de apoio_gov em frac_paga, deputado × ano**
+
+| | (1) 2015-26 | (2) Temer | (3) Bolsonaro | (4) Lula 3 |
+|---|---:|---:|---:|---:|
+| frac_paga | 0,196 | 0,089 | 0,366 | 0,229 |
+| | (0,031) | (0,049) | (0,090) | (0,048) |
+| na_base | 0,274 | 0,266 | 0,254 | 0,279 |
+| | (0,010) | (0,015) | (0,016) | (0,019) |
+| lider | 0,045 | 0,058 | -0,026 | 0,123 |
+| | (0,015) | (0,020) | (0,029) | (0,025) |
+| pres_comissao | 0,003 | 0,011 | -0,022 | 0,021 |
+| | (0,013) | (0,018) | (0,030) | (0,022) |
+| dummies de ano | sim | sim | sim | sim |
+| n | 5569 | 1443 | 1773 | 1756 |
+| R² | 0,280 | 0,392 | 0,096 | 0,310 |
+| deputados (grupos) | 1071 | 536 | 543 | 547 |
+
+_Variável dependente: apoio_gov, fração das votações orientadas em que o deputado seguiu o governo (0 a 1). frac_paga = pago no ano ÷ autorizado da cota de emendas individuais (0 a 1)._  
+_Erro-padrão entre parênteses, agrupado por deputado (o deputado aparece em vários anos; ver experimento 6)._  
+_O painel é deputado × ano × governo: na coluna (1), 2016 entra com uma linha para Dilma e outra para Temer; as colunas (2) a (4) usam só os anos e as linhas de cada governo._  
+
+  -> Como ler uma coluna: o coeficiente de cima, o erro-padrão embaixo. Uma conta de cabeça: se o coeficiente for mais que o dobro do erro-padrão, rejeita-se b = 0 a 5% (bilateral). Coluna (1): 0,196 / 0,031 ≈ 6,3.
+  -> Por que não asteriscos: o livro e muitas revistas preferem o erro-padrão, que permite ao leitor fazer qualquer teste e qualquer IC; asteriscos escondem o tamanho da incerteza.
+
+==============================================================================
+7.2 Tabela 2: o apoio e a ordem da fila (Lição 5.4 da pasta 01)
+==============================================================================
+**Tabela 2. MQO de dia_metade em apoio_gov, deputado × ano**
+
+| | (1) Temer | (2) Bolsonaro | (3) Lula 3 | (4) Bolsonaro + partido | (5) Lula 3 + partido |
+|---|---:|---:|---:|---:|---:|
+| apoio_gov | -45,1 | -22,6 | -89,5 | 1,6 | -79,2 |
+| | (14,6) | (10,3) | (8,1) | (23,4) | (11,3) |
+| na_base | 6,2 | -3,1 | -8,0 | 11,2 | -24,1 |
+| | (6,2) | (5,4) | (4,3) | (9,7) | (14,0) |
+| lider | 18,1 | 4,8 | -5,9 | 2,1 | -8,3 |
+| | (7,5) | (8,4) | (6,0) | (8,0) | (5,8) |
+| pres_comissao | -2,8 | -5,2 | 0,5 | -0,7 | -0,3 |
+| | (9,5) | (6,7) | (5,8) | (6,7) | (5,9) |
+| frac_ff | -237,8 | -289,2 | -214,8 | -272,2 | -185,7 |
+| | (12,5) | (20,7) | (16,3) | (21,3) | (18,7) |
+| frac_pix |  | -205,6 | -221,2 | -183,4 | -197,1 |
+| |  | (13,0) | (10,8) | (13,4) | (13,9) |
+| dummies de ano | sim | sim | sim | sim | sim |
+| dummies de partido | não | não | não | sim | sim |
+| n | 1443 | 1529 | 977 | 1529 | 977 |
+| R² | 0,611 | 0,408 | 0,490 | 0,439 | 0,516 |
+
+_Variável dependente: dia_metade, dia do ano em que o deputado chegou à metade do que recebeu da cota no ano (1 a 365). Coeficiente negativo = recebe antes._  
+_frac_ff e frac_pix: fração do pago do deputado que foi fundo a fundo (saúde) e transferência especial (Pix). Não havia Pix no governo Temer._  
+_Erro-padrão entre parênteses, agrupado por deputado. Exclui o 1º ano de cada legislatura._  
+
+Gravada em resultados/tabela_principal.md
+
+==============================================================================
+7.3 O que sobrevive: cada achado da pasta 01 com o erro-padrão adequado
+==============================================================================
+[  A] Apoio, com a base constante, maior depois de 2015 (pos_ec86)              0,0122 (  0,0056)  p   0,030  frágil: some com o corte em 2014 (LDO 2014, exp. 9); não é causal
+[A/B] Quem recebe mais da cota no ano vota mais com o governo (frac_paga)        0,196 (   0,031)  p < 0,001  sobrevive (associação)
+[  A] O elo frac_paga → apoio é o mesmo nos 3 governos? (F, q = 2)                     (        )  p   0,004  rejeita: o Temer é mais fraco
+[  A] Lula 3 - Bolsonaro no elo frac_paga → apoio                               -0,138 (   0,106)  p   0,195  não se distinguem
+[  B] Lula 3: quem vota com o governo recebe antes (dias, apoio 0 → 1)           -89,5 (     8,1)  p < 0,001  sobrevive, inclusive dentro do partido
+[  B] Lula 3 - Bolsonaro nesse elo (dias)                                        -66,9 (    13,4)  p < 0,001  sobrevive: mais forte no Lula 3
+[  B] Bolsonaro: o mesmo elo, dentro do partido                                    1,6 (    23,4)  p   0,945  some: a fila era por partido
+[  D] Líder apoia mais emenda de comissão (probabilidade)                        0,126 (   0,049)  p   0,010  sobrevive
+[  D] Líder - presidente de comissão nessa probabilidade                         0,051 (   0,057)  p   0,366  não se distinguem
+[C/D] Líder pediu mais RP-8 da saúde em 2025 (R$ mi)                              34,1 (    12,9)  p   0,008  sobrevive, mas impreciso (IC95 de R$ 9 a 59 mi)
+[A/B] Deputado × votação: R$ 1 mi pago nos 30 dias antes → seguiu o governo   -0,00021 ( 0,00073)  p   0,770  nada
+[A/B] Placebo: R$ 1 mi pago nos 30 dias depois                                -0,00074 ( 0,00066)  p   0,263  nada (como deve ser)
+[A/B] Lula 3: R$ mi pagos por dia a mais na semana antes de votação-chave         60,3 (    41,4)  p   0,145  não sobrevive sozinho
+[A/B] Lula 3: semana antes - semana depois (R$ mi por dia)                        90,2 (    41,4)  p   0,029  fraco (indício)
+[  C] Apoio médio anual × fatia discricionária (n = 12 anos)                    -0,086 (   0,075)  p   0,252  sem informação
+Gravado em resultados/quadro_achados.md
+  -> O quadro é o resumo honesto da pasta 01 depois do cap. 4: as associações anuais (frac_paga ↔ apoio, apoio ↔ ordem da fila) resistem; o 'pagamento na véspera do voto' não resiste no nível do deputado e é só um indício na série diária; o que o líder faz com as emendas de comissão resiste, com muita imprecisão.
+  -> 'Sobrevive' quer dizer que o acaso amostral dificilmente produziria o número. Não quer dizer que a relação é causal: isso depende do desenho (RLM.4), e é o assunto do DESENHO.md.
+
+
+######## 08_viabilidade_desenho.py ########
+
+==============================================================================
+8.1 O pagamento das emendas individuais em 2024: vedação eleitoral × suspensão do STF
+==============================================================================
+caminho                                              fundo_a_fundo  outros     pix    total  por_dia
+janela                                                                                              
+1/jan a 5/jul (antes da vedação)                            7679.0  1126.0  4074.0  12880.0     69.0
+6/jul a 13/ago (vedação)                                       0.0    70.0     0.0     70.0      2.0
+14/ago a 5/out (vedação + STF)                                 0.0    46.0     0.0     46.0      1.0
+6/out a 26/out (STF; 2º turno em alguns municípios)            0.0    19.0     0.0     19.0      1.0
+27/out a 1/dez (só STF)                                       43.0    17.0     0.0     60.0      2.0
+2/dez a 31/dez (liberado)                                   1681.0   653.0  1928.0   4262.0    142.0
+  -> R$ milhões pagos da cota individual em cada janela de 2024. A vedação eleitoral (Lei 9.504/1997, art. 73, VI, a: três meses antes da eleição municipal de 6/10) já tinha parado os pagamentos em 6 de julho. A suspensão do STF (14/8) caiu em cima da vedação.
+  -> Só de 27 de outubro (depois do 2º turno) a 1º de dezembro a suspensão do STF é a ÚNICA razão para não pagar: são 5 semanas. É uma janela curta, e logo antes do pico de dezembro. Para o pagamento, a suspensão não é o 'evento limpo' que o desenho 4-c.1 supunha.
+
+==============================================================================
+8.2 As duas metades da fila do Pix: até aprovar o plano de trabalho, e da aprovação ao pagamento
+==============================================================================
+      partes_pagas  com_data_pt  dias_ind_pt  dias_pt_pag  pt_antes_pag
+ano                                                                    
+2020          1629        0.114          NaN      -1775.0           0.0
+2021          4671        0.099       1522.0      -1351.0           0.0
+2022          8221        0.077       1158.0       -852.0           0.0
+2023          9075        0.086        791.0       -574.0           0.0
+2024         10771        0.179        479.0       -253.0           0.0
+2025          9966        1.000        185.0         21.0           1.0
+2026          9484        1.000         50.0         39.0           1.0
+  -> Partes de transferências especiais (Pix) pagas, por exercício. dias_ind_pt = mediana de dias entre a indicação e a aprovação do plano de trabalho; dias_pt_pag = mediana entre a aprovação e o 1º pagamento.
+  -> Até 2024 o plano de trabalho era quase sempre aprovado DEPOIS do pagamento (mediana negativa). Desde 2025 (regras da ADPF 854 e da LC 210/2024) ele tem de vir antes, e a data existe para quase todas as partes. Isso divide a fila em duas: o tempo até a aprovação mistura a prefeitura (que cadastra o plano) e o ministério (que o analisa); o tempo da aprovação ao pagamento é só do governo federal. É a medida mais limpa do 'quando' como moeda.
+
+==============================================================================
+8.3 Municípios que recebem de vários autores no mesmo ano
+==============================================================================
+      pix_2_autores  ff_2_autores
+ano                              
+2020          0.331         0.910
+2021          0.589         0.905
+2022          0.766         0.929
+2023          0.776         0.918
+2024          0.835         0.950
+2025          0.781         0.964
+2026          0.782         0.961
+  -> Fração das partes pagas que estão num município × ano com dois ou mais autores, no Pix e na saúde fundo a fundo. Desde 2022, mais de 3/4 das partes do Pix e mais de 90% das da saúde estão nessa situação.
+  -> Isso permite comparar partes de autores diferentes NO MESMO município e ano (efeitos fixos de município × ano): a capacidade da prefeitura, que é a principal variável omitida do Experimento 5, sai da conta.
+
+==============================================================================
+8.4 Quantos grupos há para agrupar o erro-padrão
+==============================================================================
+           votacoes  deputados  partidos  votacoes_chave
+governo                                                 
+Temer           375        600        33              36
+Bolsonaro      1595        597        35              56
+Lula 3          877        644        26              43
+  -> Deputados e votações são centenas ou milhares: agrupar por eles é seguro. Partidos são 26 a 35 (muitos com 1 ou 2 deputados), e votações-chave por governo, poucas dezenas: com menos de uns 40 grupos, o erro-padrão agrupado tende a ficar pequeno demais. Nos desenhos no nível do partido ou só com votações-chave, usar o wild cluster bootstrap.
+  -> Para comparação: no Experimento 6, o efeito mínimo detectável do pago antes do voto (deputado × votação) é de uns 2,8 × 0,00073 = 0,0020 por R$ 1 milhão, ou 0,2 p.p.
+
+
+######## 09_portas_dos_desenhos.py ########
+
+==============================================================================
+9.1 O corte da regra: 2014 (LDO 2014) ou 2015 (EC 86)?
+==============================================================================
+corte em 2015 (Exp. 1)       b =    0,0122   ep =   0,0056   t =    2,17   valor-p =   0,030   IC95 = [0,0012; 0,0233]   n = 10649
+corte em 2014 (LDO 2014)     b =   -0,0062   ep =   0,0057   t =   -1,09   valor-p =   0,275   IC95 = [-0,0174; 0,0049]   n = 10649
+sem 2013-2015 (transição)    b =    0,0042   ep =   0,0064   t =    0,65   valor-p =   0,514   IC95 = [-0,0084; 0,0167]   n = 9148
+  -> Com o corte em 2014, o ano de 2014 (já impositivo pela LDO) sai do 'antes', e o sinal se inverte: o 'aumento' de 1,2 p.p. do Experimento 1 dependia de contar 2014, ano de queda do apoio a Dilma, como 'antes'. Sem a transição, o efeito some. O resultado não é robusto à data da regra.
+  -> E o problema de fundo continua: a dummy de período é colinear com a troca de governo e de legislatura.
+  -> 2013 também é suspeito: a PEC do orçamento impositivo tramitou na Câmara em 2013, e os deputados podiam antecipar a regra (efeito antecipação). Por isso a versão 'sem 2013-2015' tira a transição inteira.
+
+==============================================================================
+9.2 Diferenças em diferenças entre ciclos: Dilma 1 (2014 × 2011-13) contra Lula 2 (2010 × 2007-09)
+==============================================================================
+Apoio médio:  (linhas: 0 = Lula 2, 1 = Dilma 1; colunas: 0 = três primeiros anos, 1 = ano eleitoral)
+ultimo      0      1
+leg54               
+0       0.824  0.837
+1       0.790  0.710
+diferença em diferenças das médias = (0,710 - 0,790) - (0,837 - 0,824) = -0,0926
+DiD, com na_base           b =   -0,1126   ep =   0,0080   t =  -14,04   valor-p = < 0,001   IC95 = [-0,1283; -0,0969]
+DiD, efeito fixo de deputado b =   -0,0976   ep =   0,0068   t =  -14,26   valor-p = < 0,001   IC95 = [-0,1110; -0,0841]
+  -> A ideia: 2014 foi o primeiro ano impositivo E um ano eleitoral. Para não confundir as duas coisas, compara-se a mudança do apoio no ano eleitoral de 2014 com a do ano eleitoral anterior (2010), quando não havia impositividade. O que sobra é o efeito da regra, se o resto do ciclo se repetisse.
+  -> A diferença em diferenças é de -11,3 p.p., com t de -14 agrupando por deputado. Esse t é uma ilusão: o 'tratamento' (2014) é um choque comum a todos os deputados naquele ano. Há UM ano tratado; agrupar por deputado não leva isso em conta. A pergunta certa é: uma diferença desse tamanho seria rara entre anos sem mudança de regra?
+
+Placebos: a mesma conta para cada posição do ciclo (ano k do ciclo contra a média dos outros três)
+  ano 1 do ciclo (2007 e 2011): DiD = 9,9 p.p.
+  ano 2 do ciclo (2008 e 2012): DiD = 0,1 p.p.
+  ano 3 do ciclo (2009 e 2013): DiD = -0,9 p.p.
+  ano 4 do ciclo (2010 e 2014): DiD = -9,2 p.p.
+  -> O ano 4 (2014) é o mais negativo, mas o ano 1 se move quase o mesmo tanto, para cima: o apoio médio oscila muito de um ano para o outro (lua de mel do governo novo, crises). Com 4 posições de ciclo, o menor valor-p possível numa inferência por permutação é 1/4 = 0,25. Este desenho não tem como distinguir a regra de um ano ruim do governo.
+  -> Mesmo assim, ele mostra o caminho: 2014 é o único ano com a regra nova DENTRO do mesmo governo e da mesma legislatura. Com uma dose (deputados que dependiam mais do favor do governo para executar emendas antes de 2014), vira uma diferença em diferenças com variação entre deputados, e a inferência passa a ter muitos grupos. Falta o dado: a execução das emendas de 2008-2013 por deputado (SIGA).
+
+==============================================================================
+9.3 Dilma 2 × Temer: mesma legislatura, mesma regra, outro governo
+==============================================================================
+Deputados com 20+ votações nos dois períodos: 515 (de 600 na 55ª legislatura)
+                        Dilma 2        Temer      
+                           mean count   mean count
+grupo                                             
+demais                    0.636   382  0.921   382
+esquerda (PT e aliados)   0.791   133  0.611   133
+  -> Apoio ao governo de cada período, nas votações que cada governo orientou. Os níveis não se comparam diretamente: a pauta mudou (o 'governo' do Temer pediu outras coisas). O que se compara é QUEM mudou: os mesmos deputados, com a mesma regra de emendas, trocaram de lado quando trocou o governo.
+Dilma 2 (jan./2015 a 11/5/2016)  pago com data no gold: R$ 136 mi em 125 dias
+Temer (12/5/2016 a dez./2018)    pago com data no gold: R$ 14.237 mi em 648 dias
+  -> Para o Dilma 2 quase não há pagamento datado no gold: as emendas de 2015 foram pagas sobretudo em 2016, e os restos a pagar de 2014 e antes não têm valor no gold. Comparar o 'quando' entre Dilma 2 e Temer exige antes buscar as ordens bancárias de 2015 no Portal da Transparência.

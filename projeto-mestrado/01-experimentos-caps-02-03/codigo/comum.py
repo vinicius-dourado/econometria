@@ -30,7 +30,8 @@ PAINEL = DADOS / "painel_deputado_ano.parquet"
 PAGAMENTOS = DADOS / "pagamentos_rp6_dia.parquet"
 
 # Datas e limites usados nas análises (constantes nomeadas, nunca números soltos no meio do código)
-ANO_EC86 = 2015            # EC 86/2015: emendas individuais impositivas (promulgada em 17/03/2015)
+ANO_EC86 = 2015            # EC 86/2015 (17/03/2015). Atenção: a execução obrigatória já valia em 2014 pela LDO 2014
+                           # (Lei 12.919/2013, art. 52); ver 02-inferencia-cap-04/METODOS.md
 ANO_EC100 = 2020           # EC 100/2019: bancada impositiva a partir do orçamento de 2020
 ANOS_RP9 = (2020, 2022)    # emendas de relator (RP-9), até o julgamento do STF em dez./2022
 MIN_VOTOS_ANO = 20         # mínimo de votações no ano para calcular a taxa de apoio do deputado
