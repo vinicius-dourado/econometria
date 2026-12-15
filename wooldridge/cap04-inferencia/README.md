@@ -2,7 +2,11 @@
 
 Terceira etapa da trilha de estudo do laboratório, depois dos [capítulos 2 e 3](../cap02-03-regressao). Cobre o capítulo 4 de Jeffrey Wooldridge, *Introdução à Econometria: Uma Abordagem Moderna* (7ª edição, tradução da Cengage): teste t, p-valor, intervalos de confiança, testes de combinações de parâmetros e teste F.
 
-**Comece pelo [GUIA.md](GUIA.md)**: ele explica cada termo e cada número, na ordem do livro.
+**Comece pelo notebook** [`cap04-inferencia.ipynb`](cap04-inferencia.ipynb), que dá para abrir direto no Colab:
+
+[![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/vinicius-dourado/econometria/blob/main/wooldridge/cap04-inferencia/cap04-inferencia.ipynb)
+
+Ele segue a ordem do livro, começa cada exemplo explorando os dados e explica cada termo e cada número. Os scripts abaixo são a versão para rodar no terminal.
 
 ## Conteúdo
 
