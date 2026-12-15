@@ -37,6 +37,7 @@ Estudo guiado de *Introdução à Econometria* (7ª edição, tradução da Ceng
 |---|---|---|---|
 | [wooldridge/cap01-introducao](wooldridge/cap01-introducao) | 1 | O que é econometria, tipos de dados (corte transversal, série temporal, cortes agrupados, painel), causalidade e *ceteris paribus* ([guia](wooldridge/cap01-introducao/GUIA.md)) | Concluído |
 | [wooldridge/cap02-03-regressao](wooldridge/cap02-03-regressao) | 2 e 3 | Regressão simples e múltipla, MQO, R², logaritmos, viés de variável omitida ([guia](wooldridge/cap02-03-regressao/GUIA.md)) | Concluído |
+| [wooldridge/cap04-inferencia](wooldridge/cap04-inferencia) | 4 | Teste t, p-valor, intervalos de confiança, combinações de parâmetros, teste F, significância estatística × econômica ([guia](wooldridge/cap04-inferencia/GUIA.md)) | Concluído |
 
 ## Projeto de mestrado
 
