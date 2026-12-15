@@ -5,6 +5,8 @@ Duas fontes:
   repositório ou aponte a variável de ambiente CHAMBER_DIR para ele;
 - emendas: o gold do `emendas-parlamentares`, no bucket gs://dados-emendas-parlamentares/data/gold.
   O acesso usa a conta de serviço só de leitura da variável GCS_SA_KEY_JSON (ou GOLD_DIR, uma cópia local).
+  A cópia baixada fica em dados/gold/. Para pegar o gold mais novo, apague essa pasta ou rode com
+  GOLD_ATUALIZAR=1.
 """
 import os
 import sys
@@ -25,6 +27,7 @@ DADOS.mkdir(exist_ok=True)
 
 CHAMBER = Path(os.environ.get("CHAMBER_DIR", PASTA.parents[2] / "chamberofdeputiesBrazil")).resolve()
 PAINEL = DADOS / "painel_deputado_ano.parquet"
+PAGAMENTOS = DADOS / "pagamentos_rp6_dia.parquet"
 
 # Datas e limites usados nas análises (constantes nomeadas, nunca números soltos no meio do código)
 ANO_EC86 = 2015            # EC 86/2015: emendas individuais impositivas (promulgada em 17/03/2015)
@@ -32,6 +35,17 @@ ANO_EC100 = 2020           # EC 100/2019: bancada impositiva a partir do orçame
 ANOS_RP9 = (2020, 2022)    # emendas de relator (RP-9), até o julgamento do STF em dez./2022
 MIN_VOTOS_ANO = 20         # mínimo de votações no ano para calcular a taxa de apoio do deputado
 ORIENTACAO_PRINCIPAL = ("1_oficial", "2_bancada_governo")   # convenção do chamberofdeputiesBrazil
+
+# Calendário do pagamento (experimentos 5 e 6)
+INICIO_PAGAMENTOS = pd.Timestamp("2016-01-01")   # as emendas de 2015 (1º ano impositivo) são pagas de 2016 em diante
+SUSPENSAO_STF = (pd.Timestamp("2024-08-14"), pd.Timestamp("2024-12-02"))   # Dino suspende / libera com condições
+# 1º turno das eleições. A Lei 9.504/1997 (art. 73, VI, a) veda transferências voluntárias da União a estados
+# e municípios nos 3 meses antes do pleito, com exceções; o pagamento das emendas se concentra antes disso.
+ELEICOES = {2016: "2016-10-02", 2018: "2018-10-07", 2020: "2020-11-15", 2022: "2022-10-02",
+            2024: "2024-10-06", 2026: "2026-10-04"}
+JANELA_VOTO = 30            # dias antes (e depois, no placebo) de cada votação, no nível do deputado
+JANELA_AGREGADA = 7         # dias antes (e depois) das votações, na série diária do total pago
+MARGEM_CHAVE = 0.10         # votação-chave: margem menor que 10% em relação ao quórum exigido (desenho 6-c.1)
 
 
 def usar_chamber():
@@ -58,12 +72,19 @@ def _credencial_gcs():
     return json.loads(v)
 
 
+_ATUALIZADAS = set()
+
+
 def gold(tabela: str) -> pd.DataFrame:
     """Lê uma tabela do gold do emendas-parlamentares (ex.: 'emendas/dim_emenda', 'dimensoes/deputado').
 
     Usa a cópia local em dados/gold/ se existir; senão baixa do bucket e guarda a cópia. O gold não vai
     para o Git (é dado do lake, regenerado pelo pipeline do emendas-parlamentares)."""
     destino = GOLD_LOCAL / tabela
+    if os.environ.get("GOLD_ATUALIZAR") == "1" and tabela not in _ATUALIZADAS:
+        import shutil
+        shutil.rmtree(destino, ignore_errors=True)
+        _ATUALIZADAS.add(tabela)
     if not (destino.exists() and any(destino.glob("*.parquet"))):
         import gcsfs
         fs = gcsfs.GCSFileSystem(token=_credencial_gcs())
@@ -87,6 +108,29 @@ def carregar_painel() -> pd.DataFrame:
 def mqo(formula: str, dados: pd.DataFrame):
     """Estima por MQO (mínimos quadrados ordinários) e devolve o modelo do statsmodels."""
     return smf.ols(formula, data=dados).fit()
+
+
+def tirar_medias(dados: pd.DataFrame, colunas: list, grupos: list, max_voltas: int = 100) -> pd.DataFrame:
+    """Parcializa (FWL, cap. 3) as colunas contra um conjunto de dummies de grupo, sem criar as dummies.
+
+    Com um grupo só (ex.: a votação), tirar a média do grupo É regredir na dummy do grupo e ficar com o
+    resíduo. Com dois grupos (votação e deputado), tira-se a média de um, depois do outro, e repete-se até
+    nada mudar: o resultado é o resíduo da regressão nas duas famílias de dummies ao mesmo tempo."""
+    X = dados[colunas].astype(float).copy()
+    for _ in range(max_voltas):
+        antes = X.copy()
+        for g in grupos:
+            X = X - X.groupby(dados[g].values).transform("mean")
+        if (X - antes).abs().to_numpy().max() < 1e-10:
+            break
+    return X
+
+
+def mqo_sem_constante(y: str, xs: list, residuos: pd.DataFrame) -> dict:
+    """MQO de resíduos em resíduos (a constante já saiu junto com as médias). Devolve {x: coeficiente}."""
+    X = residuos[xs].to_numpy()
+    b = np.linalg.lstsq(X, residuos[y].to_numpy(), rcond=None)[0]
+    return dict(zip(xs, b))
 
 
 def br(x: float, casas: int = 3) -> str:
