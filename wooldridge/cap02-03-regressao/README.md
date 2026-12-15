@@ -2,7 +2,11 @@
 
 Segunda etapa da trilha de estudo do laboratório, depois do [capítulo 1](../cap01-introducao). Cobre os capítulos 2 e 3 de Jeffrey Wooldridge, *Introdução à Econometria: Uma Abordagem Moderna* (7ª edição, tradução da Cengage).
 
-**Comece pelo [GUIA.md](GUIA.md)**: ele explica cada termo e cada número, na ordem do livro.
+**Comece pelo notebook** [`cap02-03-regressao.ipynb`](cap02-03-regressao.ipynb), que dá para abrir direto no Colab:
+
+[![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/vinicius-dourado/econometria/blob/main/wooldridge/cap02-03-regressao/cap02-03-regressao.ipynb)
+
+Ele segue a ordem do livro, começa cada parte explorando os dados e explica cada termo e cada número. Os scripts abaixo são a versão para rodar no terminal.
 
 ## Conteúdo
 
