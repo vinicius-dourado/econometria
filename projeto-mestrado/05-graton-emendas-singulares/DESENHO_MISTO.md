@@ -65,9 +65,22 @@ Dos autores de emenda de 2026 que tentaram a reeleição, 397 estão na nossa ba
 4. **Conta principal:** antes e depois, com efeito fixo de deputado e de partido × ano, 2024 a 2027, erros agrupados por deputado.
 5. **Confirma** se o efeito for positivo e o IC de 95% não incluir zero. **Enfraquece a tese** se o IC de 90% ficar todo abaixo de 5 posições.
 6. **Reforços já definidos:** até 15% da última vaga; teste de 2024 e 2025 contra 2026; partidos do governo, da oposição e do centro em separado.
-7. **Quando:** primeira leitura no segundo semestre de 2027.
+7. **Quando:** a conta que vale é a de março de 2028, com o ano de 2027 completo. A de setembro de 2027 só confere os dados.
 
-Se o prazo do mestrado não alcançar 2027, 2022 vira o resultado principal e 2018 a replicação.
+### Calendário
+
+O texto precisa estar quase pronto em **maio de 2028**, e a defesa vai até o fim de 2028. O ano de 2027 cabe inteiro.
+
+| Quando | O quê |
+|---|---|
+| Janeiro de 2027 | revisar o plano com a orientação e registrá-lo em site público (OSF), antes dos pagamentos de 2027 |
+| Janeiro a junho de 2027 | escrever o capítulo com 2018 e 2022; submeter as entrevistas ao comitê de ética, se o programa exigir; enviar os pedidos pela Lei de Acesso |
+| Setembro de 2027 | primeira leitura de 2027, só para conferir os dados, sem mudar o plano |
+| Agosto a dezembro de 2027 | entrevistas, com pares escolhidos pelos dados |
+| Janeiro a março de 2028 | fechar os dados de 2027 e rodar a conta final, já com os 60 dias de espera dos últimos empenhos |
+| Março a maio de 2028 | juntar as duas partes e fechar o texto |
+
+Se 2027 falhar por falta de dados, 2022 segue como resultado principal e 2018 como replicação. O capítulo já estará escrito.
 
 ## 6. A etapa qualitativa
 
