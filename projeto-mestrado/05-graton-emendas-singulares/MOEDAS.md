@@ -1,6 +1,6 @@
 # As moedas: para onde foi a barganha?
 
-**Em uma frase:** no Lula 3, o valor da emenda individual não depende do voto do deputado. O dinheiro das emendas de comissão e a rapidez do pagamento dependem. Isso aponta para uma barganha que mudou de moeda, e não para uma que acabou.
+**Em uma frase:** no Lula 3, o valor da emenda individual não depende do voto do deputado. O dinheiro das emendas de comissão e a rapidez do pagamento da individual dependem. Isso aponta para uma barganha que mudou de moeda, e não para uma que acabou.
 
 **Moeda**, aqui, é tudo que pode ser dado em troca de apoio. Uma moeda só serve para barganhar se quem a controla pode dar mais a uns do que a outros.
 
@@ -60,13 +60,47 @@ O ICG soma ministérios, gasto e emendas num número nacional. Ele é bom para o
 ## 5. O que ainda não dá para dizer
 
 - **Que o voto causou o dinheiro.** Pode ser o contrário, ou os dois podem vir da proximidade com o governo.
-- **Que o governo escolheu.** Líderes e comissões também escolhem. Para separar, é preciso comparar o que foi **pedido** (Congresso) com o que foi **pago** (Executivo).
+- **Que o governo escolheu.** Líderes e comissões também escolhem. A seção 6 separa as duas etapas.
 - **Que a moeda mudou por causa da regra de 2014.** O valor de comissão por deputado só existe para 2025 e 2026.
 - **O total por deputado.** O valor é o **pedido na saúde**, cerca de metade das emendas de comissão. O resto só tem o número de apoios.
 - **Todas as moedas.** Faltam cargos de segundo escalão e o dinheiro discricionário dos ministérios.
 
-## 6. Próximo passo
+## 6. O teste: quem o governo paga primeiro?
 
-Medir, nas emendas de comissão da saúde de 2025 e 2026, se entre pedidos parecidos o do deputado que vota com o governo é **empenhado e pago** antes. Esse é o ponto em que a escolha é do Executivo, e o teste separa a barganha do governo da barganha dos líderes.
+Ligamos cada pedido de comissão da saúde (2025 e 2026) ao empenho e ao pagamento feitos em nome daquele deputado. Cerca de 95% dos pedidos têm par. Depois comparamos pedidos da **mesma emenda, registrados no mesmo dia e para a mesma ação**. Como régua, repetimos a conta nas emendas **individuais** da saúde, que o mesmo ministério paga.
 
-Para refazer: rode `00_montar_painel.py` da pasta 01 e depois `python codigo/09_moedas.py`.
+![Pago em até 60 dias, por partido](resultados/fig4_espera_por_partido.png)
+
+O que acompanha 10 p.p. a mais de voto com o governo no ano anterior ([tabela 14](resultados/tab14_quem_recebe_antes.md)):
+
+| Medida | Comissão | Individual |
+|---|---|---|
+| Pago em até 60 dias do empenho | +0,4 p.p. (IC 95%: −0,2 a 0,9), de uma média de 91% | **+4,3 p.p.** (3,3 a 5,2), de uma média de 68% |
+| Foi empenhado | +0,1 p.p. (−0,1 a 0,2), de uma média de 97% | não comparável: a base só tem o que já foi empenhado |
+
+- **Na comissão, o governo quase não distingue.** Quem entra na lista é empenhado e pago em ritmo parecido, seja do PT (90% em 60 dias) ou do PL (91%). Há sinais fracos a favor de quem vota com o governo (dentro do partido, 0,6 dia a menos de espera), mas são pequenos.
+- **Na individual, distingue bastante.** Em 60 dias saem 80% dos empenhos do PT e 50% dos do PL ([tabela 15](resultados/tab15_espera_por_partido.md)).
+- **A diferença resiste** quando comparamos empenhos do mesmo dia (+4,3), do mesmo município (+4,4) e colegas do mesmo partido (+2,9). Aparece em 2024, 2025 e 2026.
+- **Em 2025 foi atraso, não perda:** 99% do empenhado pelo PL acabou pago. Em 2026, até o começo de dezembro, eram 65% no PL e 98% no PT. Ainda não dá para saber se é atraso.
+
+### O que isso muda
+
+A barganha parece ter dois lugares:
+
+1. **Na emenda de comissão, ela está na lista.** O voto com o governo pesa em quem entra e com quanto (seção 3), e não depois. Essa etapa passa pelos líderes e comissões do Congresso.
+2. **Na emenda individual, ela está no relógio.** A regra tirou do governo o "se" e o "quanto", mas não o "quando".
+
+É o contrário do que se esperaria: a escolha do Executivo aparece mais na moeda **obrigatória** do que na discricionária.
+
+### Cuidados
+
+- **Não prova causa.** Falta descartar outras explicações, como gabinetes que resolvem pendências mais rápido. Comparar o mesmo município e o mesmo dia reduz esse risco, mas não o elimina.
+- **A lista pode já ter passado pelo governo.** Se o acordo com o Executivo acontece antes do registro do pedido, os dados o mostram como escolha do Congresso.
+- **Só saúde.** Convênios e Pix têm outras etapas.
+- **Dias médios enganam em 2026**, porque só entram os já pagos. Por isso a medida principal é "pago em até 60 dias".
+
+## 7. Próximo passo
+
+Ver se a espera muda **quando o deputado muda**: o mesmo deputado, antes e depois de o partido entrar ou sair do governo, ou de ele passar a votar diferente. Isso chega mais perto de causa do que comparar deputados diferentes.
+
+Para refazer: rode `00_montar_painel.py` da pasta 01 e depois `python codigo/09_moedas.py` e `python codigo/10_quem_recebe_antes.py`.

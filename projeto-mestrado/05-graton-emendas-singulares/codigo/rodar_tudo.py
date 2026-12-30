@@ -10,7 +10,7 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 ini = int(sys.argv[1]) if len(sys.argv) > 1 else 0
 saida = []
-for s in sorted(AQUI.glob("0[0-9]_*.py")):
+for s in sorted(AQUI.glob("[0-9][0-9]_*.py")):
     if int(s.name[:2]) < ini:
         continue
     r = subprocess.run([sys.executable, "-W", "ignore", s.name], capture_output=True, text=True, cwd=AQUI)
