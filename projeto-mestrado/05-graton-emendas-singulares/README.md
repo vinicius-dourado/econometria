@@ -6,6 +6,8 @@
 
 **Para aprender com este exemplo:** o [GUIA](GUIA.md) explica cada passo e cada número para quem está começando.
 
+**Próximo passo:** o [DESENHO_CAUSAL](DESENHO_CAUSAL.md) propõe como testar se a regra causou a mudança e se a barganha acabou.
+
 ## O que encontramos
 
 1. **A réplica funciona no essencial.** Com dados públicos, chegamos ao mesmo total de emendas do artigo (diferença de até 1,4% nas quatro legislaturas comparáveis; o artigo pediu os dados à SOF) e a coeficientes parecidos.
@@ -36,6 +38,7 @@
 | [`tab7_singulares_x_plurais.md`](resultados/tab7_singulares_x_plurais.md) | singulares contra plurais, 2015-2025 |
 | [`tab8_tendencia.md`](resultados/tab8_tendencia.md) | a queda foi em 2014 ou já vinha antes? |
 | [`tab9_premio_gold.md`](resultados/tab9_premio_gold.md) | o prêmio de 2015-2020 com todas as emendas |
+| [`tab10_viabilidade_causal.md`](resultados/tab10_viabilidade_causal.md) | pilotos dos desenhos causais |
 
 ## Dados
 

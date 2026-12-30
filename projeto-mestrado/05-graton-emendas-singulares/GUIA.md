@@ -169,6 +169,8 @@ As singulares também não representam as demais em **nível**. Em 2016, 71,8% d
 - Que a barganha acabou. Ela pode ter ido para outras moedas (ministérios, emendas de relator e de comissão) ou para o **momento** do pagamento.
 - Nada sobre a coligação em 2019 e 2020: o governo tinha quase só ministros sem partido.
 
+**Como chegar lá:** o [DESENHO_CAUSAL.md](DESENHO_CAUSAL.md) propõe um desenho para cada uma das duas primeiras afirmações, com pilotos. Um deles é um alerta: seguindo os mesmos deputados quando o partido entra ou sai da coligação, a queda do prêmio de empenho não aparece com clareza (−2,0 p.p., p = 0,548).
+
 ## 10. Exercícios
 
 1. Na Tabela 3, compare a coluna 1 (todas as singulares) com a 2 (linhas exatas). Por que o coeficiente da proporção liquidada cai de 1,377 para 0,017? *Dica: o que acontece com a proporção quando a linha tem dinheiro que não é da emenda?*
