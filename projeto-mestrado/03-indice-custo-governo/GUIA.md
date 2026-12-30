@@ -128,6 +128,13 @@ Quando um dado parece errado, o melhor teste é comparar com **outra fonte que m
 
 Como ler: em 1999-2001 (já divididos por 1.000) e em 2006, as duas fontes ficam na mesma ordem de grandeza. A planilha dá, em média, 1,25 vez a monografia, o que é razoável: a monografia só conta emendas com beneficiário identificado. Isso **confirma a divisão por 1.000**. Em 2002-2005 a planilha dá de 18 a 87 vezes a fonte externa, sem um fator comum. Não há conserto; só substituição.
 
+**Uma segunda fonte, da própria Câmara.** A Consultoria de Orçamento da Câmara publica, para cada ano de 2002 a 2017, um banco Access com a execução do orçamento e a lista de emendas aprovadas. O passo 0 (`00_emendas_camara.py`) cruza as duas coisas e calcula, por ano, quanto das emendas individuais foi aprovado na lei, empenhado e pago ([`insumos/emendas_individuais_camara_anual.csv`](insumos/emendas_individuais_camara_anual.csv)). Dois resultados:
+
+- Em 2002-2005, o total de **todas** as emendas individuais aprovadas na lei ficou entre R$ 2,2 e 3,3 bi (reais de 2014). A planilha dá de 19 a 50 bi, de 8 a 18 vezes esse teto. Não dá para executar mais emenda do que foi aprovada: os números da planilha nesses anos estão errados, ponto.
+- Em 2006, o pago total (do ano mais restos a pagar) pelas bases da Câmara é R$ 0,86 bi; por Jesus, R$ 0,79 bi. As duas fontes medem o mesmo conceito.
+
+As bases não servem para substituir 2002-2004: só têm o fechamento do ano (nada mês a mês), a de 2003 é uma foto de abril, e sem as bases de 1999-2001 não dá para saber quais restos a pagar vieram de emendas.
+
 Três decisões, cada uma com o motivo:
 
 1. **2002-2005: substituídos.** Total anual de Jesus, deflacionado, vezes 1,25 (para ficar no nível da planilha), distribuído nos meses pelo **perfil médio** dos anos bons (janeiro tem 6,4% do ano; dezembro, 18,1%). Fica 1,30 / 0,36 / 1,28 / 1,44 bi. O 0,36 de 2003 é real: no primeiro ano, o governo Lula contingenciou as emendas.

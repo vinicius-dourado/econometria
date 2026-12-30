@@ -63,6 +63,24 @@ print("      vezes a fonte externa, sem um fator comum: não há conserto, só s
 print(f"   -> Jan/2001: R$ {br(jan01, 0)} depois da divisão. Nenhum outro mês de 1997-2013 tem menos de R$ 20 mi:")
 print("      tratamos como faltante (no log, esse mês sozinho viraria o mínimo da escala 0-100).")
 
+# Segunda fonte: bases de execução da Câmara (passo 0, 00_emendas_camara.py), anual, 2002-2017
+cam = pd.read_csv(INSUMOS / "emendas_individuais_camara_anual.csv").set_index("ano")
+for col in ["emendas_na_lei", "pago_no_ano", "restos_a_pagar_pagos"]:
+    cam[col + "_r"] = cam[col] * 1e6 * fator_ano.reindex(cam.index)
+cam["pago_total_r"] = cam.pago_no_ano_r + cam.restos_a_pagar_pagos_r.fillna(0)
+print("\n1b. Segunda fonte: bases de execução da Câmara (R$ bi de 2014)")
+print(f"   {'ano':5s} {'planilha':>9s} {'emendas na lei':>15s} {'pago (ano + restos)':>20s}")
+for a in range(2002, 2014):
+    print(f"   {a:<5d} {br(anual[a] / 1e9, 2):>9s} {br(cam.loc[a, 'emendas_na_lei_r'] / 1e9, 2):>15s} "
+          f"{br(cam.loc[a, 'pago_total_r'] / 1e9, 2):>20s}")
+print("   -> 'Emendas na lei' é o teto: tudo o que os parlamentares conseguiram pôr no orçamento. Em 2002-2005 a")
+print("      planilha dá de 8 a 18 vezes esse teto, o que é impossível: confirma que esses anos estão errados.")
+print("   -> De 2006 a 2013 a planilha fica entre 30% e 70% do pago total da Câmara: anda junto (correlação de")
+print("      0,6 no log), mas mede menos (ela soma só 16 partidos).")
+print("   -> Em 2006, o pago total da Câmara (R$ 0,86 bi) fica perto do de Jesus (R$ 0,79 bi): as duas fontes")
+print("      medem a mesma coisa (pago no ano mais restos a pagar). Em 2002-2004 a Câmara não serve para")
+print("      substituir: faltam os bancos de 1999-2001 para atribuir os restos a pagar, e o de 2003 é de abril.")
+
 # Hipótese descartada: a coluna seria acumulada no ano em 1999-2005
 dez = e[(mes == 12) & ano.between(1999, 2001)].groupby(ano[(mes == 12) & ano.between(1999, 2001)]).sum()
 print("\n2. Hipótese descartada: valores acumulados no ano. Em 1999-2002 a coluna quase não cai de um mês para")

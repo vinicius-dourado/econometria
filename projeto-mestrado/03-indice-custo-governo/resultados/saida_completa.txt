@@ -207,6 +207,28 @@ RÉPLICA DO ICG 1995-2013 COM AS EMENDAS CONSERTADAS
    -> Jan/2001: R$ 3.875 depois da divisão. Nenhum outro mês de 1997-2013 tem menos de R$ 20 mi:
       tratamos como faltante (no log, esse mês sozinho viraria o mínimo da escala 0-100).
 
+1b. Segunda fonte: bases de execução da Câmara (R$ bi de 2014)
+   ano    planilha  emendas na lei  pago (ano + restos)
+   2002      19,41            2,46                 0,25
+   2003      25,16            2,16                 0,02
+   2004      44,06            2,52                 0,61
+   2005      49,97            3,31                 0,62
+   2006       1,08            4,54                 0,86
+   2007       1,77            5,22                 1,61
+   2008       0,88            6,63                 1,38
+   2009       1,26            7,90                 1,95
+   2010       2,13            9,41                 2,98
+   2011       2,48            9,18                 3,26
+   2012       1,01           10,04                 2,04
+   2013       1,20            9,44                 2,98
+   -> 'Emendas na lei' é o teto: tudo o que os parlamentares conseguiram pôr no orçamento. Em 2002-2005 a
+      planilha dá de 8 a 18 vezes esse teto, o que é impossível: confirma que esses anos estão errados.
+   -> De 2006 a 2013 a planilha fica entre 30% e 70% do pago total da Câmara: anda junto (correlação de
+      0,6 no log), mas mede menos (ela soma só 16 partidos).
+   -> Em 2006, o pago total da Câmara (R$ 0,86 bi) fica perto do de Jesus (R$ 0,79 bi): as duas fontes
+      medem a mesma coisa (pago no ano mais restos a pagar). Em 2002-2004 a Câmara não serve para
+      substituir: faltam os bancos de 1999-2001 para atribuir os restos a pagar, e o de 2003 é de abril.
+
 2. Hipótese descartada: valores acumulados no ano. Em 1999-2002 a coluna quase não cai de um mês para
    o outro, como uma soma acumulada. Se fosse, o total do ano seria o valor de dezembro:
    1999: R$ 0,12 bi, 2000: R$ 0,27 bi, 2001: R$ 0,37 bi contra R$ 1,17 bi, R$ 1,04 bi, R$ 1,29 bi na fonte externa.
