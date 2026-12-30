@@ -140,6 +140,8 @@ Conta o partido que tinha pasta **como partido** (gabinetes do Ipea). Ministro d
 
 ## 8. Próximo passo
 
+O desenho causal que saiu daqui está em [DESENHO_MISTO](DESENHO_MISTO.md).
+
 Por que a separação só aparece no Lula 3? Uma hipótese é a troca de moedas: de 2020 a 2022 havia as emendas de relator, e o governo não precisava usar o relógio. Dá para testar: se for isso, quem mais apoiou emendas de relator deveria ter sido tratado de forma diferente na fila depois que elas acabaram.
 
 Para refazer: rode `00_montar_painel.py` da pasta 01 e depois `codigo/09_moedas.py`, `codigo/10_quem_recebe_antes.py` e `codigo/11_entrar_e_sair_do_governo.py`.

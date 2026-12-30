@@ -6,7 +6,7 @@
 
 **Para aprender com este exemplo:** o [GUIA](GUIA.md) explica cada passo e cada número para quem está começando.
 
-**Próximo passo:** o [DESENHO_CAUSAL](DESENHO_CAUSAL.md) propõe como testar se a regra causou a mudança e se a barganha acabou. O foco escolhido é a barganha: ver [MOEDAS](MOEDAS.md).
+**Próximo passo:** o [DESENHO_CAUSAL](DESENHO_CAUSAL.md) propõe como testar se a regra causou a mudança e se a barganha acabou. O foco escolhido é a barganha: ver [MOEDAS](MOEDAS.md). O desenho causal com etapa qualitativa está em [DESENHO_MISTO](DESENHO_MISTO.md).
 
 ## O que encontramos
 
@@ -42,6 +42,7 @@
 | [`tab11`](resultados/tab11_cesta_moedas.md), [`tab12`](resultados/tab12_premio_por_moeda.md), [`tab13`](resultados/tab13_moedas_por_partido.md) | as moedas: valores por ano, prêmio de cada uma e partidos |
 | [`tab14`](resultados/tab14_quem_recebe_antes.md), [`tab15`](resultados/tab15_espera_por_partido.md) | quem o governo paga primeiro: comissão contra individual, na saúde |
 | [`tab16`](resultados/tab16_mesmo_deputado.md), [`tab17`](resultados/tab17_fila_por_ano.md), [`tab18`](resultados/tab18_mudanca_por_partido.md) | o mesmo deputado antes e depois de o partido entrar ou sair do governo |
+| [`tab19`](resultados/tab19_perder_a_cadeira.md) | perder a reeleição e a posição na fila: 2018, 2022 e o plano para 2027 |
 
 ## Dados
 
