@@ -184,3 +184,73 @@ Lula 3         70.1      64.3                  50.7      57.5
    -> Um ano só, sem grupo de comparação: é descrição, não efeito da regra.
 
 Arquivos: resultados/icg_mensal.csv, icg_medias_mandato.md, fig2_icg_estendido.png, fig3_componentes.png
+
+##### 05_replica_corrigida.py
+==========================================================================================
+RÉPLICA DO ICG 1995-2013 COM AS EMENDAS CONSERTADAS
+==========================================================================================
+
+1. Emendas por ano: planilha (depois da divisão por 1.000) × Jesus (2007), R$ bi de 2014
+   ano    planilha   Jesus  razão
+   1999       1,10    1,17   0,94
+   2000       1,53    1,04   1,48
+   2001       1,65    1,29   1,28
+   2002      19,41    1,04  18,68
+   2003      25,16    0,29  87,05
+   2004      44,06    1,02  43,06
+   2005      49,97    1,15  43,44
+   2006       1,08    0,79   1,36
+   -> Em 1999-2001 e 2006 as duas fontes ficam perto (razão de 0,94 a 1,48; média 1,25): a divisão
+      por 1.000 está certa e a planilha mede o mesmo que a fonte externa, com uma diferença de nível
+      (a monografia só conta emendas com beneficiário identificado). Em 2002-2005 a planilha dá 18 a 87
+      vezes a fonte externa, sem um fator comum: não há conserto, só substituição.
+   -> Jan/2001: R$ 3.875 depois da divisão. Nenhum outro mês de 1997-2013 tem menos de R$ 20 mi:
+      tratamos como faltante (no log, esse mês sozinho viraria o mínimo da escala 0-100).
+
+2. Hipótese descartada: valores acumulados no ano. Em 1999-2002 a coluna quase não cai de um mês para
+   o outro, como uma soma acumulada. Se fosse, o total do ano seria o valor de dezembro:
+   1999: R$ 0,12 bi, 2000: R$ 0,27 bi, 2001: R$ 0,37 bi contra R$ 1,17 bi, R$ 1,04 bi, R$ 1,29 bi na fonte externa.
+   -> Dez vezes menos que a fonte externa: a coluna é de fluxo mensal, não acumulada.
+
+3. Perfil mensal médio dos anos bons (parte do ano em cada mês):
+   6,4% 6,6% 7,4% 6,8% 7,6% 8,2% 7,7% 7,7% 7,5% 7,6% 8,3% 18,1%
+   Emendas corrigidas por ano (R$ bi de 2014): 1997: 1,79, 1998: 2,05, 1999: 1,10, 2000: 1,53, 2001: 1,65, 2002: 1,30, 2003: 0,36, 2004: 1,28, 2005: 1,44, 2006: 1,08, 2007: 1,77, 2008: 0,88, 2009: 1,26, 2010: 2,13, 2011: 2,48, 2012: 1,01, 2013: 1,20
+   -> 2003 é baixo de verdade (R$ 159 mi nominais na fonte externa): o primeiro ano de Lula contingenciou
+      as emendas.
+
+4. Cargas do componente principal estimadas com cada versão (RAP: 0,619 / 0,608 / 0,497; 70,8%):
+   planilha sem consertos   ministérios 0,651, gasto 0,603, emendas -0,462; 68,4%
+   só a divisão por 1.000   ministérios 0,707, gasto 0,707, emendas 0,031; 59,0%
+   corrigida (principal)    ministérios 0,622, gasto 0,689, emendas 0,372; 63,7%
+   2002-2005 faltante       ministérios 0,643, gasto 0,691, emendas 0,330; 64,4%
+   -> Com as emendas consertadas, a carga das emendas fica POSITIVA (0,37), como na RAP, mas menor:
+      o sinal negativo vinha do erro de unidade. Só com a divisão por 1.000 (2002-2005 ainda inflados) a
+      carga cai para perto de zero: os anos inflados não andam junto com ministérios e gasto.
+
+5. Médias por mandato, pesos da RAP (0 a 100):
+         publicado na RAP  planilha sem consertos  só a divisão por 1.000  corrigida (principal)  2002-2005 faltante
+mandato                                                                                                             
+FHC 1                14.1                    20.7                    19.0                   19.1                18.5
+FHC 2                37.2                    55.6                    39.7                   38.4                37.4
+Lula 1               63.3                    65.1                    67.8                   50.6                54.2
+Lula 2               69.1                    72.1                    68.1                   68.5                67.6
+Dilma 1              76.0                    79.3                    74.8                   74.9                74.0
+   Distância média ao publicado (raiz do erro quadrático médio): planilha sem consertos 9,0; só a divisão por 1.000 3,3; corrigida (principal) 6,2; 2002-2005 faltante 4,7
+   -> Na versão corrigida, FHC 2, Lula 2 e Dilma 1 ficam a 1,5 ponto do artigo. FHC 1 fica 5 acima
+      (1995-96 sem emendas) e Lula 1 fica 13 abaixo: com a fonte externa, 2003 tem pouca emenda.
+   -> A versão mais perto das médias publicadas é 'só a divisão por 1.000', que mantém 2002-2005
+      inflados: Lula 1 sobe para perto de 63. Isso sugere que o artigo usou emendas de 1999-2001 na
+      unidade certa e as de 2002-2005 com o erro. Mas as cargas publicadas (emendas 0,497) não saem
+      dessa versão (0,03): nenhuma versão reproduz ao mesmo tempo as médias e as cargas do artigo.
+
+6. Correlação mês a mês com o ICG que os autores publicaram em 2022 (1995-2013):
+   planilha sem consertos   0,895
+   só a divisão por 1.000   0,973
+   corrigida (principal)    0,887
+   2002-2005 faltante       0,923
+   -> A série dos autores anda quase igual (0,97) à versão 'só a divisão por 1.000'. É mais um indício
+      de que eles tinham 1999-2001 na unidade certa e usaram 2002-2005 inflados. Os arquivos do
+      Dataverse (planilha, escores, script R e govs_LA.rds) não trazem outra série de emendas: o script
+      só lê os escores prontos, e govs_LA.rds é a ideologia de governos latino-americanos da figura 1.
+
+Arquivos: resultados/replica_corrigida.md, fig4_replica_corrigida.png, dados/emendas_corrigidas.parquet

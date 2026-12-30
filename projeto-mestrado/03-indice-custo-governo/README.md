@@ -10,11 +10,13 @@ Reconstrução do **Índice de Custo de Governo** de Bertholini e Pereira (2017)
 - [`resultados/icg_medias_mandato.md`](resultados/icg_medias_mandato.md): médias por mandato, de Lula 2 a Lula 3.
 - [`resultados/componentes_anuais.md`](resultados/componentes_anuais.md): os componentes por ano, 1995-2026.
 - [`resultados/replica_medias_mandato.md`](resultados/replica_medias_mandato.md): a réplica de 1995-2013 contra o publicado.
+- [`resultados/replica_corrigida.md`](resultados/replica_corrigida.md): a réplica de 1995-2013 com as emendas consertadas por uma fonte externa.
 
 ## Referências
 
 - Bertholini, F.; Pereira, C. (2017). Pagando o preço de governar: custos de gerência de coalizão no presidencialismo brasileiro. *Revista de Administração Pública*, 51(4), 528-550. [doi:10.1590/0034-7612154969](https://doi.org/10.1590/0034-7612154969)
 - Pereira, C.; Bertholini, F.; Melo, M. (2023). "Congruent we govern": cost of governance in multiparty presidentialism. *Government and Opposition*, 58(4), 843-861 (on-line em 2022). [doi:10.1017/gov.2022.15](https://doi.org/10.1017/gov.2022.15). Pacote de replicação: [doi:10.7910/DVN/IEK5UG](https://doi.org/10.7910/DVN/IEK5UG) (Harvard Dataverse, CC0), com a planilha mensal 1988-2017 (`dataset_coalmngm_brazil_v8.xlsx`) e os escores do ICG 1995-2016 (`ICG_scores.rds`).
+- Jesus, A. L. de (2007). *Execução das emendas orçamentárias individuais: segundo mandato do Governo Fernando Henrique Cardoso (1999 a 2002) e primeiro mandato do Governo Lula (2003 a 2006)*. Monografia de especialização, Cefor/Câmara dos Deputados. [Biblioteca Digital da Câmara](https://bd.camara.leg.br/bd/items/f6a49488-0cd8-458b-804c-099f9ac2ab38). Totais anuais nominais das emendas individuais executadas, base do Prodasem, em [`insumos/emendas_executadas_jesus2007.csv`](insumos/emendas_executadas_jesus2007.csv).
 - Almeida, A. (2021). Nota Técnica 53 (Ipea): gabinetes presidenciais, partido de cada ministro e proporcionalidade ministerial, de Sarney a Lula 3 (até abr/2024). Arquivos em [`insumos/gabinetes_ipea.csv`](insumos/gabinetes_ipea.csv) e [`insumos/ministros_ipea.csv`](insumos/ministros_ipea.csv).
 
 ## Dados
@@ -33,7 +35,8 @@ Reconstrução do **Índice de Custo de Governo** de Bertholini e Pereira (2017)
 | Problema | Tratamento |
 |---|---|
 | Emendas de fev/1999 a dez/2001 exatamente 1.000 vezes maiores que a aba de origem (`emendas_mens`) | divididas por 1.000 (soma anual corrigida: R$ 1,1 / 1,5 / 1,7 bi) |
-| Emendas de 2002-2005 infladas (R$ 19 a 50 bi por ano) sem fator único que conserte | faltantes; **a reconstrução começa em jan/2007** |
+| Emendas de 2002-2005 infladas (R$ 19 a 50 bi por ano) sem fator único que conserte | na reconstrução, que começa em **jan/2007**, ficam de fora; na réplica corrigida (passo 5), substituídas pelos totais de Jesus (2007) |
+| Jan/2001 com R$ 3,9 mil depois da divisão por 1.000 | faltante (passo 5) |
 | Emendas não existem em 1995-1996 | faltantes (só afeta a réplica) |
 | A Previdência some do gasto de out/2015 a 2016 | a partir de 2014 o gasto vem do Portal, que reclassifica o passado; e a versão ajustada tira a Previdência de todo o período |
 | Inflação e crescimento da economia | valores em R$ de 2014 pelo IPCA; a versão ajustada usa % do PIB |
@@ -42,6 +45,8 @@ Reconstrução do **Índice de Custo de Governo** de Bertholini e Pereira (2017)
 ## Resultados
 
 **Réplica (1995-2013).** Com os pesos da RAP, as médias por mandato ficam em 15,2 (FHC 1), 48,5 (FHC 2), 59,5 (Lula 1), 67,7 (Lula 2) e 76,0 (Dilma 1), contra 14,1; 37,2; 63,3; 69,1 e 76,0 no artigo. A ordem é a mesma; FHC 2 sobra 11 pontos, nos anos das emendas infladas.
+
+**Réplica com as emendas consertadas (passo 5).** A planilha foi conferida contra uma fonte externa (Jesus, 2007, totais anuais de 1999 a 2006). Em 1999-2001 e 2006 as duas fontes ficam perto (razão de 0,94 a 1,48), o que confirma a divisão por 1.000. Em 2002-2005 a planilha dá 18 a 87 vezes a fonte externa; esses anos foram substituídos pelo total da fonte externa, deflacionado e ajustado ao nível da planilha. Jan/2001 (R$ 3,9 mil depois da divisão) virou faltante. Resultado: a carga das emendas fica positiva (0,37) e as médias por mandato ficam em 19,1 / 38,4 / 50,6 / 68,5 / 74,9, contra 14,1 / 37,2 / 63,3 / 69,1 / 76,0 no artigo. FHC 2, Lula 2 e Dilma 1 ficam a 1,5 ponto; Lula 1 fica 13 abaixo, porque 2003 teve pouca emenda executada. As médias publicadas ficam mais perto (distância média de 3,3 pontos) de uma versão que só divide 1999-2001 por 1.000 e mantém 2002-2005 inflados, o que sugere que o artigo usou esses anos com o erro; a série mensal que os autores publicaram em 2022 também anda quase igual a essa versão (correlação de 0,97). Mas ela não reproduz as cargas publicadas. 1995-1996 continua sem fonte.
 
 **Reconstrução (2007-2026).** Régua de 2007-2026: 0 = mês mais barato e 100 = mês mais caro do período (antes da média móvel). Pesos da RAP (0,619 ministérios, 0,608 gasto, 0,497 emendas), porque os pesos estimados só com 2007-2026 dão sinal negativo aos ministérios (ver o GUIA, seção 6).
 
@@ -76,6 +81,7 @@ python codigo/rodar_tudo.py     # baixa a planilha do Dataverse e roda os passos
 | `02_replica_rap.py` | refaz o ICG de 1995-2013 e compara com a RAP e com a série de 2022 |
 | `03_componentes_publicos.py` | trata os problemas e emenda os componentes dos autores com os dados públicos, de 1995 a nov/2026 |
 | `04_serie_estendida.py` | calcula as quatro versões de 2007 a 2026; tabelas e figuras |
+| `05_replica_corrigida.py` | conserta as emendas de 1999-2005 com a fonte externa e refaz a réplica de 1995-2013 |
 
 ## Limites
 
@@ -89,4 +95,4 @@ python codigo/rodar_tudo.py     # baixa a planilha do Dataverse e roda os passos
 
 ## Status
 
-Réplica concluída como registro; reconstrução 2007-2026 concluída com as limitações acima.
+Réplica concluída, com e sem o conserto das emendas; reconstrução 2007-2026 concluída com as limitações acima. Falta fonte para as emendas de 1995-1996.

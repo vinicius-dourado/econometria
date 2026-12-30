@@ -105,11 +105,49 @@ O passo 1 (`01_dados_autores.py`) olha a planilha antes de calcular qualquer coi
 1. **Emendas com unidade errada em 1999-2005.** Soma anual das emendas, em R$ bi de 2014: 1,8 (1997), 2,0 (1998), **1.025 (1999), 1.533 (2000), 1.651 (2001)**, 19 a 50 (2002-2005), e de volta a 1-2,5 (2006-2013). R$ 1,5 trilhão em emendas num ano é mais que o orçamento federal inteiro.
    - *1999-2001 tem conserto.* A planilha guarda, numa aba de origem (`emendas_mens`), os valores que entraram na coluna principal. De fevereiro de 1999 a dezembro de 2001, a coluna principal é **exatamente 1.000 vezes** a aba de origem: alguém trocou "mil reais" por "reais". Dividindo por 1.000, as somas viram 1,1, 1,5 e 1,7 bi, no nível dos anos vizinhos.
    - *2002-2005 não tem.* Ali a razão entre as duas abas é 1 (as duas estão infladas do mesmo jeito) e os totais (19 a 50 bi) não correspondem a nenhum fator redondo. Parece outro conceito (talvez todo o valor autorizado, não o pago). Sem a fonte original, não dá para consertar.
-   - *Decisão:* a reconstrução começa em **janeiro de 2007**, o primeiro mandato inteiro depois do buraco. A réplica de 1995-2013 (seção 4) fica como registro de que o cálculo foi entendido.
+   - *Decisão:* a seção 5.1 substitui esses anos por uma fonte externa para a réplica; a reconstrução começa em **janeiro de 2007**, o primeiro mandato inteiro depois do buraco. A réplica de 1995-2013 (seção 4) fica como registro de que o cálculo foi entendido.
 2. **Emendas não existem em 1995-1996.** A série começa em janeiro de 1997. Só afeta a réplica.
 3. **A Previdência some do gasto entre outubro de 2015 e 2016.** O gasto mensal médio cai de R$ 90 bi (jan-set/2015) para R$ 47 bi (out/2015 a dez/2016). A Previdência foi fundida ao Trabalho e depois foi para a Fazenda; a planilha não acompanhou. *Tratamento:* de 2014 em diante o gasto vem do Portal da Transparência, que reclassifica o passado pela estrutura atual de órgãos; e a versão "ajustada" (seção 6) tira a Previdência do gasto em todo o período, de forma que mudanças de pasta da Previdência deixam de importar.
 4. **Inflação e crescimento da economia.** R$ 1 bi de 2026 compra uns 51% do que comprava em 2014; e a economia de 2025 é muito maior que a de 2007. *Tratamento:* todos os valores são levados a reais de 2014 pelo IPCA; e a versão ajustada mede o gasto como **porcentagem do PIB** do mês, que tira a inflação e o crescimento ao mesmo tempo.
 5. **Bolsonaro sem coalizão.** Em 2019-2020 Bolsonaro não entregou ministérios a partidos: segundo os gabinetes do Ipea, 16 a 18 ministros eram sem partido e a proporcionalidade ministerial foi 0. Contar "22 ministérios" trata esse governo como se tivesse repartido 22 pastas. *Tratamento:* a versão de coalizão conta só os **ministérios de aliados**, isto é, pastas com ministro filiado a um partido que não é o do presidente.
+
+### 5.1 Consertando as emendas com uma fonte de fora (passo 5)
+
+Quando um dado parece errado, o melhor teste é comparar com **outra fonte que mediu a mesma coisa**. Para as emendas, a fonte é a monografia de André Luís de Jesus (Câmara dos Deputados, 2007), que tabula, ano a ano, as emendas individuais executadas de 1999 a 2006 a partir da base do Prodasem, em reais da época ([`insumos/emendas_executadas_jesus2007.csv`](insumos/emendas_executadas_jesus2007.csv)). O passo 5 (`05_replica_corrigida.py`) leva esses totais a reais de 2014 pelo IPCA e compara com a planilha:
+
+| Ano | Planilha (R$ bi de 2014) | Jesus (R$ bi de 2014) | Razão |
+|---|---|---|---|
+| 1999 | 1,10 | 1,17 | 0,94 |
+| 2000 | 1,53 | 1,04 | 1,48 |
+| 2001 | 1,65 | 1,29 | 1,28 |
+| 2002 | 19,41 | 1,04 | 18,7 |
+| 2003 | 25,16 | 0,29 | 87,1 |
+| 2004 | 44,06 | 1,02 | 43,1 |
+| 2005 | 49,97 | 1,15 | 43,4 |
+| 2006 | 1,08 | 0,79 | 1,36 |
+
+Como ler: em 1999-2001 (já divididos por 1.000) e em 2006, as duas fontes ficam na mesma ordem de grandeza. A planilha dá, em média, 1,25 vez a monografia, o que é razoável: a monografia só conta emendas com beneficiário identificado. Isso **confirma a divisão por 1.000**. Em 2002-2005 a planilha dá de 18 a 87 vezes a fonte externa, sem um fator comum. Não há conserto; só substituição.
+
+Três decisões, cada uma com o motivo:
+
+1. **2002-2005: substituídos.** Total anual de Jesus, deflacionado, vezes 1,25 (para ficar no nível da planilha), distribuído nos meses pelo **perfil médio** dos anos bons (janeiro tem 6,4% do ano; dezembro, 18,1%). Fica 1,30 / 0,36 / 1,28 / 1,44 bi. O 0,36 de 2003 é real: no primeiro ano, o governo Lula contingenciou as emendas.
+2. **Jan/2001: faltante.** Depois da divisão por 1.000, esse mês tem R$ 3,9 mil, contra pelo menos R$ 20 milhões em todos os outros meses de 1997-2013. No log, um único mês assim vira o mínimo da escala 0-100 e empurra todo o resto para cima.
+3. **Hipótese descartada.** Em 1999-2002 a coluna quase não cai de um mês para o outro, como se fosse acumulada no ano. Se fosse, o total do ano seria o valor de dezembro: R$ 0,12 bi em 1999, dez vezes menos que a fonte externa. A coluna é de fluxo mensal.
+
+Resultado (pesos da RAP; 1995-1996 e jan/2001 sem emendas, com os pesos reescalados):
+
+| Mandato | Publicado na RAP | Planilha sem consertos | Só a divisão por 1.000 | Corrigida |
+|---|---|---|---|---|
+| FHC 1 | 14,1 | 20,7 | 19,0 | 19,1 |
+| FHC 2 | 37,2 | 55,6 | 39,7 | 38,4 |
+| Lula 1 | 63,3 | 65,1 | 67,8 | 50,6 |
+| Lula 2 | 69,1 | 72,1 | 68,1 | 68,5 |
+| Dilma 1 | 76,0 | 79,3 | 74,8 | 74,9 |
+
+- **A carga das emendas volta a ser positiva** (0,37 na versão corrigida, contra −0,46 na planilha sem consertos e 0,497 na RAP). O sinal negativo era efeito do erro de unidade.
+- **Na versão corrigida**, FHC 2, Lula 2 e Dilma 1 ficam a 1,5 ponto do artigo. Lula 1 fica 13 abaixo, por causa de 2003.
+- **A versão mais perto das médias publicadas** (distância média de 3,3 pontos) é a que só divide 1999-2001 por 1.000 e mantém 2002-2005 inflados. É um indício de que o artigo usou esses anos com o erro, o que explicaria o Lula 1 alto. A série mês a mês que os autores publicaram em 2022 confirma: a correlação dela com essa versão é 0,97, contra 0,89 com a corrigida. Mas essa versão dá carga quase zero às emendas (0,03), longe do 0,497 publicado: nenhuma versão reproduz ao mesmo tempo as médias e as cargas.
+- **1995-1996 continua sem fonte.** A monografia começa em 1999.
 
 ## 6. A reconstrução de 2007 a 2026
 
