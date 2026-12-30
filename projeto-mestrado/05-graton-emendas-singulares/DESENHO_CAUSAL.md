@@ -74,7 +74,7 @@ As assembleias copiaram a regra em anos diferentes, segundo o [Estudo da Consult
 | Emenda individual, valor | empenhado | testado aqui |
 | Emenda individual, momento | dias até o pagamento | 2015 em diante, no gold; antes, SIGA mensal desde 2010 |
 | Repasses livres | convênios a prefeitos aliados | sai do desenho principal |
-| Emendas de comissão e de relator | valor por apoiador | parcial: o gold tem apoiadores, sem valor |
+| Emendas de comissão e de relator | valor por apoiador | comissão na saúde, 2025-26: feito em [MOEDAS](MOEDAS.md); o resto só tem apoiadores, sem valor |
 | Ministérios | pastas por cadeira do partido | já temos |
 
 **O piloto sugere que não acabou.** Acompanhamos os mesmos deputados quando o partido deles entra ou sai da coligação:
@@ -89,6 +89,8 @@ Depois da regra, entrar na coligação ainda vai com mais **pagamento**. São s�
 **O mesmo piloto é um alerta para a afirmação 1.** Nele, a queda do prêmio de empenho não aparece: a diferença entre os períodos é −2,0 p.p. (p = 0,548; por permutação, 0,719). Parte dos 11,8 p.p. de antes de 2014 pode refletir quais partidos costumam estar no governo, e não o fato de estar nele.
 
 ## Ordem sugerida
+
+**Decisão de 30/12/2026:** o foco passa a ser a afirmação 2 (passo 3). Ver [MOEDAS](MOEDAS.md). Os passos 1, 2 e 4 ficam guardados.
 
 1. **Convênios:** baixar, separar emenda de repasse livre e fazer o gráfico de 2009 a 2013. Se os prêmios não andavam em paralelo, o desenho cai aqui, com pouco custo.
 2. **Diferença tripla** e, depois, a versão com eleições apertadas.
