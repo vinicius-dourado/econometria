@@ -41,6 +41,7 @@
 | [`tab10_viabilidade_causal.md`](resultados/tab10_viabilidade_causal.md) | pilotos dos desenhos causais |
 | [`tab11`](resultados/tab11_cesta_moedas.md), [`tab12`](resultados/tab12_premio_por_moeda.md), [`tab13`](resultados/tab13_moedas_por_partido.md) | as moedas: valores por ano, prêmio de cada uma e partidos |
 | [`tab14`](resultados/tab14_quem_recebe_antes.md), [`tab15`](resultados/tab15_espera_por_partido.md) | quem o governo paga primeiro: comissão contra individual, na saúde |
+| [`tab16`](resultados/tab16_mesmo_deputado.md), [`tab17`](resultados/tab17_fila_por_ano.md), [`tab18`](resultados/tab18_mudanca_por_partido.md) | o mesmo deputado antes e depois de o partido entrar ou sair do governo |
 
 ## Dados
 

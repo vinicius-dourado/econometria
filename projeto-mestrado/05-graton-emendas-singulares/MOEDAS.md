@@ -99,8 +99,47 @@ A barganha parece ter dois lugares:
 - **Só saúde.** Convênios e Pix têm outras etapas.
 - **Dias médios enganam em 2026**, porque só entram os já pagos. Por isso a medida principal é "pago em até 60 dias".
 
-## 7. Próximo passo
+## 7. O mesmo deputado, antes e depois
 
-Ver se a espera muda **quando o deputado muda**: o mesmo deputado, antes e depois de o partido entrar ou sair do governo, ou de ele passar a votar diferente. Isso chega mais perto de causa do que comparar deputados diferentes.
+Comparar deputados diferentes deixa uma dúvida: e se os do PL esperam mais por outro motivo, como o tipo de município ou de gabinete? Para tirar essa dúvida, comparamos **cada deputado com ele mesmo**, nas emendas individuais da saúde de 2014 a 2026.
 
-Para refazer: rode `00_montar_painel.py` da pasta 01 e depois `python codigo/09_moedas.py` e `python codigo/10_quem_recebe_antes.py`.
+**Medida:** a posição na fila entre empenhos do mesmo mês, ação e modalidade. 0 é o primeiro a receber, 100 é o último, e 50 é o meio.
+
+### Quando muda o presidente, a fila muda
+
+![Posição na fila antes e depois de 2023](resultados/fig5_fila_2023.png)
+
+São os mesmos deputados, com emenda paga nos dois governos ([tabela 17](resultados/tab17_fila_por_ano.md)):
+
+- De 2019 a 2021, os três grupos andavam juntos, perto do meio da fila. Em 2022 o PT e aliados já recuam um pouco (54,9).
+- Em 2023 eles se separam. O PL vai para o fim (60 a 68) e o PT, com PCdoB e PV, para a frente (35 a 43).
+- Ter o partido no governo, nessa troca, vale 6,8 posições a menos (IC 95%: 1,4 a 12,2) e 9,5 p.p. a mais de pagamentos em 60 dias ([tabela 16](resultados/tab16_mesmo_deputado.md)). O resultado se mantém dentro do mesmo município e ano.
+
+**A mudança acompanha o voto** ([tabela 18](resultados/tab18_mudanca_por_partido.md)). O partido que passou a votar mais com o governo avançou na fila; o que passou a votar menos recuou. São 2,4 posições a cada 10 p.p. (p = 0,002 por permutação, com 9 partidos).
+
+### Quando o partido entra ou sai do ministério no meio do governo, quase nada muda
+
+- Juntando as seis entradas e saídas dentro do mesmo governo, a diferença é −0,4 posição (IC 95%: −3,2 a 2,5).
+- Uma a uma, elas não formam padrão. Em setembro de 2023, PP e Republicanos entraram e os pagamentos em 60 dias subiram 7,4 p.p., mas a posição na fila não mudou com clareza (p = 0,190). Quando o PSDB saiu, em 2017, passou a receber **antes**, o contrário do esperado.
+- Já o **voto** pesa um pouco mesmo sem troca de governo: 10 p.p. a mais do mesmo deputado vão com 0,9 p.p. a mais em 60 dias (p < 0,001), embora a posição na fila não mude.
+
+### O que dá para afirmar
+
+> No Lula 3, a ordem de pagamento das emendas individuais da saúde passou a separar governo e oposição. Isso não é uma característica fixa dos deputados: os mesmos nomes estavam misturados na fila até 2022.
+
+E o que não dá:
+
+- **Que ganhar um ministério compra lugar na fila.** Os dados não mostram isso.
+- **Que foi uma decisão deliberada.** Vemos a ordem dos pagamentos, e não quem a definiu nem por quê.
+- **Que vale para qualquer governo.** Com Temer e com Bolsonaro, a separação é pequena ou não aparece.
+- **Que o efeito é geral entre partidos.** Ele vem sobretudo das pontas. Sem PL e PT, cai para −1,5 posição (IC 95%: −4,0 a 1,1). No teste mais duro, que sorteia os calendários de governo entre os partidos, o resultado de 2023 tem p = 0,113.
+
+### Como definimos "no governo"
+
+Conta o partido que tinha pasta **como partido** (gabinetes do Ipea). Ministro de escolha pessoal não conta. Ministro que sai para disputar eleição não tira o partido do governo. União e PP saem em 2/9/2025, data do [anúncio de saída](https://www.congressoemfoco.com.br/noticia/111534/uniao-brasil-e-pp-anunciam-ruptura-com-o-governo), embora tenham mantido cargos.
+
+## 8. Próximo passo
+
+Por que a separação só aparece no Lula 3? Uma hipótese é a troca de moedas: de 2020 a 2022 havia as emendas de relator, e o governo não precisava usar o relógio. Dá para testar: se for isso, quem mais apoiou emendas de relator deveria ter sido tratado de forma diferente na fila depois que elas acabaram.
+
+Para refazer: rode `00_montar_painel.py` da pasta 01 e depois `codigo/09_moedas.py`, `codigo/10_quem_recebe_antes.py` e `codigo/11_entrar_e_sair_do_governo.py`.
