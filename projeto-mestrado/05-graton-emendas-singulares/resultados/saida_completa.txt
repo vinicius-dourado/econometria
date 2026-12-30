@@ -1,0 +1,255 @@
+
+##### 03_painel.py
+ligação autor-deputado: {'nome': 9446, 'parte do nome': 186, 'código em outro ano': 63, 'nome parecido': 24, 'à mão': 14, 'sem ligação': 3}
+sem ligação:  ano                          nome uf
+2007                Valter Pereira MS
+2020 Dr. Luiz Antonio Teixeira Jr. RJ
+2020             Pastor Gildenemyr MA
+dois autores no mesmo deputado-ano: 0
+coligação por ano:
+  2002: MDB, PP, PSDB
+  2003: CIDADANIA, PCDOB, PDT, PL, PSB, PT, PTB, PV
+  2004: CIDADANIA, MDB, PCDOB, PL, PSB, PT, PTB, PV
+  2005: MDB, PCDOB, PL, PSB, PT, PTB
+  2006: MDB, PCDOB, PL, PP, PSB, PT, PTB
+  2007: MDB, PCDOB, PDT, PL, PP, PSB, PT, PTB, PV, REPUBLICANOS
+  2008: MDB, PCDOB, PDT, PL, PP, PSB, PT, PTB, PV, REPUBLICANOS
+  2009: MDB, PCDOB, PDT, PL, PP, PSB, PT, PTB, PV, REPUBLICANOS
+  2010: MDB, PCDOB, PDT, PL, PP, PSB, PT, REPUBLICANOS
+  2011: MDB, PCDOB, PDT, PL, PP, PSB, PT
+  2012: MDB, PCDOB, PDT, PP, PSB, PT, REPUBLICANOS
+  2013: MDB, PCDOB, PDT, PL, PP, PSB, PSD, PT, REPUBLICANOS
+  2014: MDB, PCDOB, PDT, PL, PP, PSD, PT, REPUBLICANOS
+  2015: MDB, PCDOB, PDT, PL, PP, PSD, PT, PTB, REPUBLICANOS
+  2016: CIDADANIA, DEM, MDB, PL, PP, PSB, PSD, PSDB, PTB, REPUBLICANOS
+  2017: DEM, MDB, PL, PP, PSD, PSDB, PTB, REPUBLICANOS
+  2018: DEM, MDB, PL, PP, PSD, PTB, REPUBLICANOS
+  2019: PSL
+  2020: 
+      dep  com_singular  apoio  tem_apoio  colig   esq   com
+ano                                                         
+2002  510           474   0.84        509   0.46  0.20   NaN
+2003  513           488   0.82        505   0.39  0.20   NaN
+2004  513           484   0.84        510   0.62  0.27   NaN
+2005  513           478   0.87        512   0.58  0.27   NaN
+2006  513           467   0.78        505   0.65  0.30   NaN
+2007  509           484   0.81        504   0.72  0.30  0.09
+2008  513           478   0.82        511   0.70  0.32  0.27
+2009  513           481   0.84        510   0.70  0.32  0.34
+2010  513           476   0.82        507   0.62  0.31  0.31
+2011  513           484   0.83        507   0.60  0.31  0.28
+2012  513           477   0.83        509   0.55  0.33  0.27
+2013  512           454   0.78        506   0.72  0.33  0.32
+2014  513           428   0.76        499   0.62  0.30  0.21
+2015  512           447   0.71        505   0.65  0.30  0.18
+2016  512           394   0.67        505   0.69  0.27  0.34
+2017  513           401   0.84        507   0.61  0.27  0.31
+2018  513           399   0.83        501   0.51  0.25  0.22
+2019  511           434   0.84        510   0.02  0.25  0.18
+2020  511           383   0.80        509   0.00  0.27  0.22
+
+##### 04_replica.py
+### Tabela 2: probit do 1º estágio (y = 1 se a emenda é singular). Artigo / nossa réplica
+
+| Variável | 51ª | 52ª | 53ª | 54ª | 55ª | 56ª (nova) |
+|---|---|---|---|---|---|---|
+| Ministério, partido e coligação | 0,212 / 0,048 (n.s.) | 0,256 / 0,232 | 0,212 / 0,212 | 0,461 / 0,165 | 0,360 / 0,156 | n/d |
+| Emenda para município | 1,863 / 1,832 | 1,823 / 1,758 | 1,683 / 1,561 | 1,535 / 1,516 | 1,791 / 1,636 | 1,995 |
+| Emenda de urbanismo | -0,404 / -0,794 | -0,669 / -0,773 | -0,594 / -0,619 | -0,314 / -0,390 | -0,387 / -0,442 | -0,482 |
+| Emenda de lazer | 0,349 / 0,279 | 0,083 / -0,023 (n.s.) | -0,164 / -0,201 | -0,131 / -0,207 | -0,239 / -0,304 | -0,293 |
+| Emenda de saúde | -0,116 / -0,498 | -0,464 / -0,561 | -0,380 / -0,420 | -0,957 / -0,705 | -0,586 / -0,676 | -0,601 |
+| Emendas | 26.925 / 7.682 | 33.833 / 31.587 | 38.310 / 37.082 | 42.754 / 35.134 | 27.413 / 24.732 | 18.074 |
+| Pseudo-R² | 0,328 / 0,265 | 0,361 / 0,283 | 0,279 / 0,225 | 0,274 / 0,226 | 0,302 / 0,262 | 0,328 |
+
+Dummies de UF em todas. Todos os coeficientes são significativos a 5%, salvo os marcados com (n.s.).
+A 51ª do artigo cobre 2000-2002; a nossa, só 2002. A 56ª cobre 2019-2020 e não existe no artigo;
+nela o governo só teve um partido com ministério (PSL, em 2019), e o primeiro coeficiente não se estima. 
+
+51 efeito médio de município (p.p.): 57,0 | ministério-coligação: 1,2
+52 efeito médio de município (p.p.): 57,1 | ministério-coligação: 6,0
+53 efeito médio de município (p.p.): 54,6 | ministério-coligação: 6,4
+54 efeito médio de município (p.p.): 51,5 | ministério-coligação: 4,8
+55 efeito médio de município (p.p.): 53,6 | ministério-coligação: 4,1
+
+### Tabela 3: modelo principal (y = ln do valor liquidado). Coeficiente (p-valor)
+
+| Variável | Artigo: coef. (p) | (1) Todas as singulares | (2) Só linhas exatas | (3) = (2), com comissão, 2007-2017 | (4) = (2), sem Mills | (5) = (2), sem proporção liquidada | (6) = (2), efeitos fixos |
+|---|---|---|---|---|---|---|---|
+| Votos com o governo no ano anterior (0 a 1) | 0,268 (0,088) | 0,174 (0,209) | 0,175 (0,079) | 0,108 (0,395) | 0,191 (0,055) | 0,423 (<0,001) | 0,182 (0,152) |
+| Proporção liquidada | 2,599 (<0,001) | 0,017 (<0,001) | 1,377 (<0,001) | 1,854 (<0,001) | 1,362 (<0,001) | | 1,305 (<0,001) |
+| Presidente ou vice de comissão | -0,002 (0,966) | | | -0,057 (0,151) | | | |
+| Partido de esquerda | 0,203 (<0,001) | 0,316 (<0,001) | 0,155 (<0,001) | 0,186 (<0,001) | 0,182 (<0,001) | 0,094 (0,009) | 0,087 (0,281) |
+| Partido da coligação | -0,160 (<0,001) | 0,490 (0,004) | 0,076 (0,485) | -0,073 (0,800) | 0,133 (0,237) | 0,169 (0,156) | 0,125 (0,377) |
+| Proporção em ministérios da coligação | 0,036 (0,702) | -0,617 (<0,001) | -0,183 (0,124) | -0,027 (0,927) | -0,153 (0,218) | -0,190 (0,150) | -0,178 (0,256) |
+| Proporção para municípios | 0,538 (<0,001) | 0,220 (0,190) | 0,652 (<0,001) | 0,919 (<0,001) | 1,479 (<0,001) | 0,646 (<0,001) | 1,008 (<0,001) |
+| Razão inversa de Mills | -0,538 (<0,001) | -0,865 (<0,001) | -0,977 (<0,001) | -0,962 (<0,001) | | -0,756 (<0,001) | -0,559 (0,005) |
+| Constante | 12,130 (<0,001) | 13,721 (<0,001) | 12,477 (<0,001) | 12,860 (<0,001) | 11,337 (<0,001) | 13,147 (<0,001) | 12,133 (<0,001) |
+| Observações | 2.718 | 5.491 | 5.306 | 3.508 | 5.306 | 5.306 | 5.306 |
+| R² | 0,428 | 0,590 | 0,793 | 0,787 | 0,804 | 0,751 | 0,387 |
+
+Dummies de ano em todas; erros agrupados por deputado. Hausman (EF contra EA, coluna 2): 32,4, p = <0,001.
+
+### Tabela 4: sem correção de seleção (y = número de emendas liquidadas)
+
+| Variável | Artigo: coef. (p) | Todas as singulares | Só linhas exatas |
+|---|---|---|---|
+| Votos com o governo no ano anterior (0 a 1) | 0,157 (0,819) | 0,870 (0,002) | 0,444 (0,085) |
+| Proporção liquidada | 1,567 (<0,001) | 0,004 (0,007) | 3,183 (<0,001) |
+| Presidente ou vice de comissão | 0,182 (0,392) | | |
+| Partido de esquerda | 1,045 (<0,001) | 1,087 (<0,001) | 1,014 (<0,001) |
+| Partido da coligação | -0,011 (0,950) | 1,235 (0,009) | 0,730 (0,108) |
+| Proporção em ministérios da coligação | 0,465 (0,249) | -1,011 (0,047) | -0,556 (0,254) |
+| Proporção para municípios | 12,304 (<0,001) | 6,269 (<0,001) | 6,313 (<0,001) |
+| Constante | 0,952 (0,073) | 1,867 (<0,001) | -0,030 (0,938) |
+| Observações | 2.948 | 6.827 | 6.770 |
+| R² | 0,499 | 0,483 | 0,555 |
+
+Deputado-ano com alguma singular: 7395 | com liquidado > 0: 5544 | de 8198
+liq/emp, linhas exatas, por ano: {2002: 1.0, 2003: nan, 2004: 1.0, 2005: 1.0, 2006: 1.0, 2007: 1.0, 2008: 1.0, 2009: 1.0, 2010: 1.0, 2011: 1.0, 2012: 1.0, 2013: 1.0, 2014: 1.0, 2015: 0.019, 2016: 0.194, 2017: 0.113}
+y = ln_valor {'apoio_t1': (np.float64(0.078), np.float64(0.307)), 'esquerda': (np.float64(0.146), np.float64(0.0)), 'coligacao': (np.float64(-0.024), np.float64(0.817))} 6770
+y = prop_liq {'apoio_t1': (np.float64(0.193), np.float64(0.0)), 'esquerda': (np.float64(-0.023), np.float64(0.015)), 'coligacao': (np.float64(0.057), np.float64(0.11))} 6770
+2002-2014 {'apoio_t1': (np.float64(0.266), np.float64(0.01)), 'prop_liq': (np.float64(1.31), np.float64(0.0)), 'esquerda': (np.float64(0.168), np.float64(0.0)), 'coligacao': (np.float64(0.121), np.float64(0.228)), 'prop_min_col': (np.float64(-0.275), np.float64(0.015)), 'prop_municipio': (np.float64(0.66), np.float64(0.0)), 'mills': (np.float64(-0.941), np.float64(0.0))} 4972
+2015-2017 {'apoio_t1': (np.float64(-0.044), np.float64(0.872)), 'prop_liq': (np.float64(3.515), np.float64(0.0)), 'esquerda': (np.float64(0.268), np.float64(0.103)), 'coligacao': (np.float64(-0.411), np.float64(0.637)), 'prop_min_col': (np.float64(0.544), np.float64(0.555)), 'prop_municipio': (np.float64(0.452), np.float64(0.478)), 'mills': (np.float64(-1.643), np.float64(0.011))} 334
+
+##### 05_antes_depois.py
+      deputados  emendas  valor_mi  tx_emp  tx_pago  tx_pago1  dp_tx_emp  dp_tx_pago1  zero_empenho
+ano                                                                                                
+2002      473.0   4824.0   637.252   0.721    0.087     0.155      0.239        0.198         0.023
+2004      484.0   4756.0   756.396   0.708    0.187     0.478      0.228        0.274         0.025
+2005      475.0   4413.0   885.577   0.753    0.046     0.430      0.269        0.271         0.029
+2006      463.0   3764.0   923.490   0.545    0.063     0.260      0.322        0.260         0.104
+2007      483.0   4253.0  1403.528   0.528    0.036     0.275      0.350        0.277         0.114
+2008      471.0   3551.0  1215.336   0.718    0.076     0.323      0.281        0.280         0.045
+2009      477.0   3618.0  1576.481   0.675    0.028     0.213      0.305        0.261         0.059
+2010      472.0   3662.0  1658.261   0.434    0.042     0.208      0.310        0.250         0.136
+2011      477.0   3661.0  2190.455   0.374    0.020     0.186      0.326        0.256         0.208
+2012      472.0   2962.0  1895.290   0.378    0.029     0.161      0.314        0.226         0.199
+2013      452.0   2446.0  1768.165   0.482    0.021     0.173      0.356        0.267         0.212
+2014      424.0   2291.0  1322.003   0.583    0.027     0.283      0.330        0.301         0.151
+2015      432.0   3414.0  2349.038   0.309    0.005     0.166      0.265        0.221         0.213
+2016      387.0   1922.0  1196.214   0.679    0.113     0.366      0.303        0.310         0.093
+2017      394.0   1846.0  1154.222   0.577    0.048     0.267      0.343        0.296         0.168
+2018      391.0   1890.0   965.275   0.825    0.174     0.455      0.288        0.353         0.061
+2019      399.0   2413.0  1548.926   0.840    0.342     0.568      0.239        0.340         0.035
+2020      381.0   1847.0  1014.831   0.746    0.223       NaN      0.322          NaN         0.087
+      b_apoio_t1_tx_emp  b_coligacao_tx_emp  b_apoio_t1_tx_pago  b_coligacao_tx_pago  b_apoio_t1_tx_pago1  b_coligacao_tx_pago1
+ano                                                                                                                            
+2002              0.287               0.098               0.105                0.006                0.100                 0.010
+2004              0.201               0.054               0.221                0.055                0.245                 0.055
+2005              0.669               0.112               0.122                0.036                0.522                 0.101
+2006              0.516               0.197               0.141                0.041                0.354                 0.125
+2007              0.379               0.150               0.065                0.012                0.302                 0.091
+2008              0.157               0.060               0.087                0.041                0.107                 0.057
+2009              0.432               0.196               0.008                0.007                0.195                 0.095
+2010              0.484               0.154               0.022                0.003                0.106                 0.031
+2011              0.386               0.078               0.021                0.001                0.112                 0.028
+2012              0.285               0.127               0.000                0.007                0.111                 0.080
+2013              0.167               0.068              -0.032               -0.011                0.038                 0.024
+2014             -0.005              -0.017               0.010                0.006               -0.019                -0.013
+2015              0.074               0.013               0.015               -0.002                0.021                 0.023
+2016              0.103              -0.010              -0.043               -0.005                0.083                -0.002
+2017              0.017              -0.036               0.008               -0.011               -0.066                -0.003
+2018             -0.025              -0.005              -0.027                0.019               -0.055                 0.048
+2019              0.136                 NaN               0.222                  NaN                0.127                   NaN
+2020              0.074                 NaN               0.056                  NaN                  NaN                   NaN
+
+### Tabela 5: execução das emendas singulares antes (2002, 2004-2013) e depois (2014-2020) da regra
+
+Médias simples dos anos. Cada ano conta uma vez, porque a regra varia por ano, e não por deputado.
+
+| Medida | Antes | Depois | Diferença | p (Welch, anos) | Depois, sem 2014-2015 |
+|---|---|---|---|---|---|
+| Empenhado (% do aprovado) | 57,4 | 65,1 | 7,7 | 0,367 | 73,3 |
+| Pago no ano (% do aprovado) | 5,8 | 13,3 | 7,5 | 0,162 | 18,0 |
+| Pago até o ano seguinte (% do aprovado) | 26,0 | 35,1 | 9,0 | 0,217 | 41,4 |
+| Deputados sem nada empenhado (%) | 10,5 | 11,5 | 1,1 | 0,754 | 8,9 |
+| Desigualdade entre deputados: desvio-padrão do empenhado (p.p.) | 30,0 | 29,9 | -0,1 | 0,943 | 29,9 |
+| Desigualdade entre deputados: desvio-padrão do pago no ano (p.p.) | 13,0 | 19,8 | 6,8 | 0,164 | 24,8 |
+| Desigualdade entre deputados: desvio-padrão do pago até o ano seguinte (p.p.) | 25,6 | 30,3 | 4,7 | 0,056 | 32,4 |
+| Empenhado: 100% contra 0% de votos com o governo (p.p.) | 36,0 | 5,4 | -30,7 | <0,001 | 6,1 |
+| Pago no ano: 100% contra 0% de votos com o governo (p.p.) | 6,9 | 3,4 | -3,5 | 0,411 | 4,3 |
+| Pago até o ano seguinte: 100% contra 0% de votos com o governo (p.p.) | 19,9 | 1,5 | -18,4 | 0,004 | 2,3 |
+| Empenhado: coligação menos os demais, até 2018 (p.p.) | 11,8 | -1,1 | -12,9 | <0,001 | -1,7 |
+| Pago no ano: coligação menos os demais, até 2018 (p.p.) | 1,8 | 0,1 | -1,7 | 0,065 | 0,1 |
+| Pago até o ano seguinte: coligação menos os demais, até 2018 (p.p.) | 6,3 | 1,1 | -5,3 | 0,006 | 1,4 |
+
+### Tabela 5b: painel deputado x ano, efeitos fixos de deputado e de ano
+
+Coeficientes em pontos percentuais (erro-padrão agrupado por deputado; p). 2002 e 2004-2018: em 2019-2020 o governo não tinha coligação de partidos.
+
+| Variável | Empenhado | Pago no ano | Pago até o ano seguinte |
+|---|---|---|---|
+| Votos com o governo (0 a 1), antes | 21,7 (4,1; <0,001) | 4,2 (2,1; 0,051) | 10,6 (3,6; 0,003) |
+| ... mudança depois de 2014 | -15,3 (6,4; 0,017) | -6,5 (3,4; 0,055) | -11,2 (6,0; 0,060) |
+| Partido na coligação, antes | 4,6 (1,7; 0,006) | 0,4 (0,9; 0,602) | 2,0 (1,5; 0,179) |
+| ... mudança depois de 2014 | -7,5 (2,7; 0,005) | -1,3 (1,3; 0,332) | -1,4 (2,4; 0,563) |
+| Deputado-anos | 7153 | 7153 | 7153 |
+
+### Tabela 6: a parcela de emendas singulares mudou com a regra?
+
+| Ano | Singulares (% das emendas) | Singulares (% do valor) | Com a composição fixa (%) | Para município (%) | Saúde (%) |
+|---|---|---|---|---|---|
+| 2002 | 76,8 | 63,1 | 76,8 | 82,0 | 29,1 |
+| 2003 | 80,4 | 69,3 | 79,5 | 83,2 | 28,7 |
+| 2004 | 76,4 | 59,8 | 84,7 | 69,9 | 43,9 |
+| 2005 | 67,7 | 50,3 | 79,3 | 62,6 | 30,3 |
+| 2006 | 55,7 | 36,6 | 75,0 | 49,8 | 34,9 |
+| 2007 | 61,1 | 46,8 | 73,3 | 62,9 | 35,2 |
+| 2008 | 51,6 | 34,4 | 68,7 | 50,4 | 24,2 |
+| 2009 | 48,8 | 31,5 | 66,9 | 48,2 | 22,0 |
+| 2010 | 45,7 | 26,6 | 66,0 | 43,3 | 21,3 |
+| 2011 | 52,7 | 37,4 | 67,2 | 54,1 | 20,5 |
+| 2012 | 40,6 | 25,7 | 63,6 | 40,0 | 27,9 |
+| 2013 | 37,2 | 23,4 | 61,5 | 39,3 | 30,4 |
+| 2014 | 34,8 | 18,2 | 60,8 | 39,2 | 41,7 |
+| 2015 | 46,0 | 28,7 | 63,1 | 56,7 | 45,4 |
+| 2016 | 31,3 | 15,9 | 62,2 | 30,0 | 41,0 |
+| 2017 | 30,3 | 15,1 | 62,9 | 27,2 | 40,8 |
+| 2018 | 28,8 | 13,0 | 61,4 | 25,9 | 37,4 |
+| 2019 | 43,3 | 26,4 | 65,5 | 48,1 | 48,4 |
+| 2020 | 26,1 | 12,5 | 61,0 | 20,2 | 36,9 |
+
+Tendência até 2013 (sem ajuste): -3,8 p.p. por ano. Salto em 2014 além da tendência: 5,1 p.p. (p = 0,359).
+
+Tendência até 2013 (com a composição fixa): -1,8 p.p. por ano. Salto em 2014 além da tendência: 2,1 p.p. (p = 0,404).
+
+### Tabela 8: o prêmio político caiu em 2014 ou já vinha caindo?
+
+Regressão com um ponto por ano: tendência até 2013, salto em 2014 e mudança de tendência. Em pontos percentuais.
+
+| Prêmio (inclinação de cada ano) | Tendência por ano até 2013 (p) | Previsto para 2014 pela tendência | Observado em 2014 | Salto em 2014 (p) |
+|---|---|---|---|---|
+| Empenhado, votos com o governo | -0,9 (0,498) | 30,7 | -0,5 | -27,9 (0,047) |
+| Pago até o ano seguinte, votos com o governo | -2,1 (0,069) | 6,9 | -1,9 | -8,0 (0,495) |
+| Empenhado, coligação | 0,0 (0,971) | 11,9 | -1,7 | -12,5 (0,024) |
+| Pago até o ano seguinte, coligação | -0,2 (0,652) | 5,4 | -1,3 | -6,3 (0,102) |
+
+##### 06_singulares_representam.py
+### Tabela 7: empenhado em % do autorizado, emendas de deputados, singulares e plurais (gold/SIGA)
+
+| Ano | Singulares | Plurais | Diferença (p.p.) | Singulares (% das emendas) |
+|---|---|---|---|---|
+| 2015 | 30,1 | 37,1 | -7,0 | 47,4 |
+| 2016 | 71,8 | 81,4 | -9,6 | 31,2 |
+| 2017 | 69,5 | 80,4 | -10,9 | 30,6 |
+| 2018 | 91,8 | 97,0 | -5,2 | 29,3 |
+| 2019 | 89,3 | 94,9 | -5,6 | 43,9 |
+| 2020 | 94,6 | 97,9 | -3,3 | 24,8 |
+| 2021 | 94,5 | 98,0 | -3,5 | 25,0 |
+| 2022 | 93,8 | 98,4 | -4,6 | 24,7 |
+| 2023 | 96,3 | 98,5 | -2,1 | 28,3 |
+| 2024 | 96,1 | 98,6 | -2,6 | 19,3 |
+| 2025 | 96,0 | 98,7 | -2,7 | 17,5 |
+
+### Tabela 9: prêmio político no empenho, 2015-2020, por três medidas (p.p.)
+
+| Ano | Votos: linhas exatas (nosso método) | Votos: singulares, gold | Votos: todas as emendas, gold | Coligação: linhas exatas | Coligação: todas, gold |
+|---|---|---|---|---|---|
+| 2015 | 7,4 | 5,8 | 3,6 | 1,3 | 1,5 |
+| 2016 | 10,3 | 10,7 | 6,5 | -1,0 | 0,5 |
+| 2017 | 1,7 | 0,3 | 4,2 | -3,6 | 0,3 |
+| 2018 | -2,5 | -0,7 | 5,2 | -0,5 | 1,5 |
+| 2019 | 13,6 | 8,7 | 5,5 | n/d | n/d |
+| 2020 | 7,4 | 7,9 | 4,3 | n/d | n/d |
+
+##### 07_figuras.py
