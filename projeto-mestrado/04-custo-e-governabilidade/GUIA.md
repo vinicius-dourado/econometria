@@ -16,9 +16,10 @@ Cada número aqui vem dos scripts de `codigo/`; a saída completa, com a leitura
 6. [O erro-padrão: quantas observações temos de verdade?](#6-o-erro-padrão-quantas-observações-temos-de-verdade)
 7. [Componente por componente](#7-componente-por-componente)
 8. [Quem vem antes? Defasagens, placebos e a oposição](#8-quem-vem-antes-defasagens-placebos-e-a-oposição)
-9. [O que fica de pé, e o que não dá para dizer](#9-o-que-fica-de-pé-e-o-que-não-dá-para-dizer)
-10. [Exercícios](#10-exercícios)
-11. [Glossário](#11-glossário)
+9. [Empenho, pagamento e andamento, no tempo da votação](#9-empenho-pagamento-e-andamento-no-tempo-da-votação)
+10. [O que fica de pé, e o que não dá para dizer](#10-o-que-fica-de-pé-e-o-que-não-dá-para-dizer)
+11. [Exercícios](#11-exercícios)
+12. [Glossário](#12-glossário)
 
 ---
 
@@ -181,7 +182,7 @@ O número de ministérios é a exceção: −2,15 p.p. de apoio por pasta a mais
 | 06/2020, 03/2021, 08/2021 | Bolsonaro | 22 → 23 → 22 → 23 |
 | 09/2023 | Lula 3 | 37 → 38 |
 
-Doze eventos, vários coincidindo com outras coisas (a pasta nova de abril de 2013 veio dois meses antes das manifestações de junho; o corte de Temer em outubro de 2017 caiu entre as duas denúncias). E dentro de cada governo o apoio da base tende a cair com o tempo. Quando damos a cada governo sua própria **tendência linear** (uma reta própria de queda ou subida do apoio ao longo do mandato), o coeficiente cai pela metade (−6,86 por DP) e o intervalo passa a incluir o zero. Conclusão: com poucos eventos, um coeficiente "significativo" pode ser coincidência de calendário. É um candidato para um desenho melhor (seção 9), não um achado.
+Doze eventos, vários coincidindo com outras coisas (a pasta nova de abril de 2013 veio dois meses antes das manifestações de junho; o corte de Temer em outubro de 2017 caiu entre as duas denúncias). E dentro de cada governo o apoio da base tende a cair com o tempo. Quando damos a cada governo sua própria **tendência linear** (uma reta própria de queda ou subida do apoio ao longo do mandato), o coeficiente cai pela metade (−6,86 por DP) e o intervalo passa a incluir o zero. Conclusão: com poucos eventos, um coeficiente "significativo" pode ser coincidência de calendário. É um candidato para um desenho melhor (seção 10), não um achado.
 
 Com todos juntos, ministérios de aliados ganham sinal positivo (+3,79, p = 0,09): com o total de pastas fixo, trocar um ministro sem partido por um aliado iria na direção de "pasta compra apoio". Com tendência por governo, cai para +0,72 e some.
 
@@ -212,18 +213,69 @@ O custo do mês anterior vem com **menos** apoio (−2,85 p.p.), não mais. Mas 
 
 A primeira linha parece dizer que, nos meses caros, a base se descola da oposição. Mas é de novo a comparação entre governos: Lula 2, caro, tem a maior distância (32,6 p.p., seção 2) e Bolsonaro, o mais barato, a menor (18,7 p.p.). Quando cada governo tem a sua distância média, sobra a variação de mês a mês, e ela não tem sinal claro. A mesma armadilha da seção 3, agora escondida dentro de uma interação.
 
-## 9. O que fica de pé, e o que não dá para dizer
+## 9. Empenho, pagamento e andamento, no tempo da votação
+
+Duas objeções ao que foi feito até aqui:
+
+1. **A negociação aparece antes do pagamento.** A despesa pública passa por três etapas: o **empenho** (o governo reserva o dinheiro para aquela emenda e se compromete a gastá-lo), a **liquidação** (confirma que o serviço ou a obra foi entregue) e o **pagamento** (o dinheiro sai). O ICG usa o valor **pago**. Mas o governo pode empenhar a emenda do aliado antes da votação e pagar meses depois. Qualquer uma das etapas mostra que a emenda **andou**, e o andamento já é sinal de que o governo quer negociar.
+2. **O efeito pode cair em outro mês.** O governo pode empenhar antes da votação (**compra**) ou pagar depois dela, a quem votou com ele (**prêmio**). Um mês de calendário corta esse movimento ao meio.
+
+Continuamos no **custo nacional** (o total do país, igual para todos os deputados), agora com três medidas das emendas individuais (RP-6), tiradas do gold do `emendas-parlamentares` pela data de cada evento ([`resultados/tab5_empenho_pagamento.md`](resultados/tab5_empenho_pagamento.md)):
+
+- **empenho**: valor reservado, na data da nota de empenho;
+- **pagamento**: valor pago, na data do primeiro pagamento (na saúde fundo a fundo, a do depósito do FNS);
+- **andamento**: valor das emendas que tiveram **empenho ou pagamento** no período. Uma emenda empenhada e paga no mesmo período conta uma vez só.
+
+A liquidação não tem data no gold; só o Portal da Transparência (documento por documento) teria. O período é 2016-2026: em 2014-2015 o gold só tem parte dos empenhos.
+
+![Empenho, pagamento e andamento por mês](resultados/fig4_fluxo_mensal.png)
+
+Por ano, em R$ bilhões: em 2024, por exemplo, o país empenhou 25,1, pagou 22,2 e movimentou (andamento) 27,3. O andamento é maior que cada etapa e menor que a soma, porque boa parte do que foi empenhado no ano também foi pago no ano. Mês a mês, empenho e pagamento não andam juntos (correlação de 0,67 entre os logs): o empenho vem, na mediana, uns 4 meses antes do primeiro pagamento, e se concentra em maio-junho e dezembro.
+
+**Teste A: o mesmo painel deputado × mês do passo 2**, de 2016 a 2026 (18.707 deputado-meses da base):
+
+| Medida (log, em DP) | Coeficiente | IC 95% |
+|---|---|---|
+| empenho | 0,58 | −1,4 a 2,6 |
+| pagamento | −0,69 | −2,9 a 1,5 |
+| andamento | −0,04 | −1,9 a 1,8 |
+| empenho e pagamento juntos | 1,12 e −1,09 | ambos incluem zero |
+
+Nenhuma das três medidas se relaciona com o apoio da base no mesmo mês.
+
+**Teste B: o tempo da votação, não o do calendário.** Mudamos a unidade para **deputado × votação** (362.850 votos de deputados da base em 2.458 votações de 2016 a 2026). Para cada votação, medimos o que andou **no país** nos 30 dias **antes** dela e nos 30 dias **depois**, e pomos as duas janelas juntas na regressão. O resultado é a chance (em p.p.) de o deputado votar com o governo. Efeitos fixos: deputado × governo, **ano** (a cota muda muito de um ano para outro; em 2023 dobrou) e mês do ano (a sazonalidade do empenho). Sobra só o empenho ou pagamento **acima ou abaixo do normal para aquela época daquele ano**.
+
+| Medida | 30 dias ANTES (compra) | 30 dias DEPOIS (prêmio) |
+|---|---|---|
+| empenho | −1,97 (IC −4,6 a 0,7) | 0,83 (IC −1,2 a 2,9) |
+| pagamento | −1,07 (IC −3,0 a 0,8) | −0,73 (IC −2,6 a 1,2) |
+| andamento | −1,59 (IC −3,7 a 0,6) | 0,07 (IC −1,8 a 1,9) |
+
+Nem compra nem prêmio: nenhum coeficiente é distinguível de zero, e os do "antes" são todos negativos.
+
+**Só nas votações apertadas** (margem menor que 10% do quórum exigido; 120 votações em 58 meses), onde cada voto pesa e a negociação deveria aparecer mais:
+
+| Medida | 30 dias ANTES | 30 dias DEPOIS |
+|---|---|---|
+| empenho | −0,35 (p = 0,84) | **−4,82** (p < 0,001) |
+| pagamento | −0,53 (p = 0,67) | **−3,44** (p = 0,004) |
+| andamento | −0,26 (p = 0,87) | **−5,43** (p < 0,001) |
+
+O "antes" continua nulo. O "depois" sai **negativo** e grande, nas três medidas, e resiste a tirar qualquer um dos governos (fica entre −4,1 e −7,0 p.p.). Como ler: nas votações apertadas em que a base foi **menos** fiel, o país movimentou **mais** emendas que o normal nos 30 dias seguintes. É o contrário de prêmio a quem apoiou. Combina com o governo **reagindo** a uma votação difícil, para preparar a próxima: a história do "sintoma" da seção 1, agora no tempo certo. Três cuidados: são só 120 votações em 58 meses; votações apertadas vêm em sequência, então a janela "depois" de uma é a "antes" da seguinte; e este é um entre muitos testes do passo, o que pede confirmação antes de virar achado.
+
+## 10. O que fica de pé, e o que não dá para dizer
 
 **Fica de pé:**
 
 1. **Entre governos**, custo e fidelidade da base andam em sentidos **opostos** (correlação de −0,63). Os dois mais caros no ICG ajustado (Lula 3 e Dilma 1) tiveram bases menos fiéis (83-85%); os dois mais baratos (Bolsonaro e Temer), as mais fiéis (93-94%).
 2. **Dentro do governo, mês a mês**, não há sinal de que custo maior venha com apoio maior. O intervalo descarta efeitos positivos acima de ~1 p.p. por DP de custo. Vale para o índice e para cada componente, inclusive as emendas discricionárias e os ministérios de aliados.
 3. Os poucos coeficientes "significativos" (ministérios, defasagens, interação com a base) somem quando se controla a tendência de cada governo ou a diferença entre governos.
+4. Medir as emendas pelo **empenho**, pelo **pagamento** ou pelo **andamento** (qualquer um dos dois) não muda isso, nem no mês nem nas janelas de 30 dias antes e depois de cada votação. A exceção são as votações apertadas: **depois** delas, quando a base falhou, mais emendas andam. É o indício mais forte, até aqui, de que o custo responde ao apoio, e não o contrário.
 
 **Não dá para dizer:**
 
 - **Que o custo não importa.** O desenho mede a resposta **mês a mês** a variações **agregadas** de custo. O custo pode importar na formação da coalizão (quem entra, com quantas pastas), que o efeito fixo de deputado × governo absorve por construção. E pode importar no nível do deputado (quem recebe a emenda), que o ICG nacional não vê.
-- **Que o custo piora o apoio.** A relação negativa entre governos é compatível com a história do sintoma (governo com base difícil paga mais), e a seção 8 dá um indício fraco nessa direção. Não há variação "como se sorteada" no custo para separar as duas direções.
+- **Que o custo piora o apoio.** A relação negativa entre governos é compatível com a história do sintoma (governo com base difícil paga mais), e as seções 8 e 9 dão indícios nessa direção (fraco no mês; mais forte depois das votações apertadas). Não há variação "como se sorteada" no custo para separar as duas direções.
 - **Nada sobre a impositividade** em si: aqui não há antes e depois da regra (ver [`../02-inferencia-cap-04/METODOS.md`](../02-inferencia-cap-04/METODOS.md)).
 
 **Ligação com as hipóteses do mestrado.** Para a hipótese C (outras moedas ganharam peso), o resultado é que nenhuma das moedas agregadas, nem as discricionárias, se move junto com o apoio mês a mês. Isso empurra a pergunta para o nível em que a moeda chega ao deputado: o partido dele ganhou pasta? Ele recebeu RP-8/RP-9? Ele foi pago antes dos outros?
@@ -231,18 +283,24 @@ A primeira linha parece dizer que, nos meses caros, a base se descola da oposiç
 **Desenhos melhores, como próximo passo:**
 
 - **Entrada do partido no ministério como evento, no nível do deputado.** Quando o partido de um deputado ganha uma pasta (PP e Republicanos em set/2023, o centrão em 2020-21 com Bolsonaro, o PMDB na reforma de out/2015), o apoio **desse deputado** muda, em comparação com deputados de partidos que não ganharam nada no mesmo mês? Aqui o tratamento varia entre deputados no mesmo mês, e o efeito fixo de mês tira a agenda. É um estudo de evento / diferenças em diferenças (cap. 13).
-- **Pagamento por deputado e por dia** (pasta 01) no lugar do custo agregado.
+- **Votações apertadas como eventos**, com o custo nacional diário (empenho, pagamento, andamento) nos dias antes e depois de cada uma: um estudo de evento que confirme ou derrube o resultado da seção 9.
+- **Liquidação com data**, coletada no Portal da Transparência, como quarta etapa.
 
-## 10. Exercícios
+## 11. Exercícios
 
 1. Em `00_montar_painel.py`, mude `MIN_VOTOS_MES` de 5 para 10. Quantos deputado-meses saem? O coeficiente principal muda?
 2. Em `02_painel_efeitos_fixos.py`, troque o efeito fixo de deputado × governo por um de **partido** × governo. O que a especificação passa a comparar? O coeficiente muda?
 3. Rode a especificação (4) só para Lula 3 (filtre `b[b.governo == "Lula 3"]`). Quantos meses sobram? O que acontece com o IC? Por quê?
 4. Na seção 6, por que o EP agrupado só por deputado (0,16) é igual ao homocedástico, enquanto o agrupado por mês é 8 vezes maior? Dica: pense em que nível os resíduos estão correlacionados.
 5. Refaça a figura de defasagens com o ICG de coalizão em vez do ajustado.
-6. (Desafio, cap. 13) Monte o estudo de evento da seção 9 para a entrada de PP e Republicanos no governo Lula 3 (set/2023): deputados desses dois partidos contra os de partidos que já estavam na base, 6 meses antes e 6 depois.
+6. (Desafio, cap. 13) Monte o estudo de evento da seção 10 para a entrada de PP e Republicanos no governo Lula 3 (set/2023): deputados desses dois partidos contra os de partidos que já estavam na base, 6 meses antes e 6 depois.
+7. Em `05_empenho_pagamento_andamento.py`, mude `JANELA` de 30 para 15 e para 60 dias. O resultado das votações apertadas resiste?
 
-## 11. Glossário
+## 12. Glossário
+
+- **Andamento:** aqui, o valor das emendas que tiveram empenho ou pagamento no período.
+- **Empenho:** primeira etapa da despesa pública: o governo reserva o dinheiro para um gasto específico.
+- **Liquidação:** segunda etapa: o governo confirma que o bem ou serviço foi entregue.
 
 - **Apoio (taxa de):** % das votações nominais do mês em que o deputado votou como o governo orientou.
 - **Base:** deputados de partidos com ministério (gabinetes do Ipea) na maior parte do mês.

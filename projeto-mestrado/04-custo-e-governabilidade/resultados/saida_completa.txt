@@ -205,3 +205,66 @@ Tabela: resultados/tab3_componentes.md; figura: resultados/fig2_componentes.png
   -> Na primeira linha, meses mais caros vêm com a base MAIS distante da oposição. Mas isso é de novo a comparação entre governos: Lula 2, caro, tem a maior distância entre base e oposição (33 p.p., passo 0) e Bolsonaro, o mais barato, a menor (19 p.p.). Quando cada governo tem a sua distância média (segunda linha), sobra só a variação de mês a mês dentro do governo, e ela não tem sinal claro.
 
 Tabela: resultados/tab4_direcao.md; figura: resultados/fig3_antes_e_depois.png
+
+##### 05_empenho_pagamento_andamento.py
+
+==============================================================================
+0. AS TRÊS MEDIDAS, POR ANO (RP-6, R$ bilhões correntes, pela data do evento)
+==============================================================================
+  2014: empenho   2,5  pagamento   0,0  andamento   2,5
+  2015: empenho   3,4  pagamento   0,0  andamento   3,4
+  2016: empenho   7,2  pagamento   4,0  andamento   9,1
+  2017: empenho   7,1  pagamento   4,6  andamento  10,2
+  2018: empenho   8,3  pagamento   8,1  andamento  12,3
+  2019: empenho   8,4  pagamento   7,5  andamento  11,8
+  2020: empenho   9,1  pagamento   8,7  andamento  12,4
+  2021: empenho   8,8  pagamento   9,1  andamento  11,7
+  2022: empenho  10,4  pagamento  10,8  andamento  14,0
+  2023: empenho  20,7  pagamento  21,4  andamento  24,4
+  2024: empenho  25,1  pagamento  22,2  andamento  27,3
+  2025: empenho  25,0  pagamento  24,2  andamento  29,1
+  2026: empenho  25,4  pagamento  22,0  andamento  28,7
+  -> Andamento é maior que cada um e menor que a soma: no mesmo ano, boa parte do que foi empenhado também foi paga. 2014-2015 ficam fora da análise (empenhos incompletos no gold).
+
+Correlação entre os logs mensais: empenho × pagamento 0,67; empenho × andamento 0,86; pagamento × andamento 0,92
+  -> Empenho e pagamento andam em meses diferentes (o empenho vem uns 4 meses antes, na mediana), por isso a correlação mensal entre os dois fica longe de 1. Por isso vale testar os dois, e o andamento junta os dois sinais.
+
+==============================================================================
+A. PAINEL DEPUTADO × MÊS DA BASE, 2016-2026 (em DP do log; EF deputado × governo, mês do ano, ano eleitoral)
+==============================================================================
+  18.707 deputado-meses, 91 meses.
+  empenho                                      0,58    (EP 1,01; IC95 -1,40 a 2,55; p = 0,567)
+  pagamento                                   -0,69    (EP 1,14; IC95 -2,92 a 1,54; p = 0,545)
+  andamento (empenho ou pagamento)            -0,04    (EP 0,94; IC95 -1,87 a 1,79; p = 0,966)
+  empenho (juntos)                             1,12    (EP 1,25; IC95 -1,32 a 3,56; p = 0,370)
+  pagamento (juntos)                          -1,09    (EP 1,35; IC95 -3,74 a 1,56; p = 0,423)
+  -> Lendo: 1 DP a mais no log do que o país empenhou (ou pagou, ou movimentou) no mês, e o mesmo deputado da base vota com o governo tantos p.p. a mais ou a menos, no mesmo governo.
+
+==============================================================================
+B. DEPUTADO × VOTAÇÃO: O QUE ANDOU NO PAÍS 30 DIAS ANTES E 30 DIAS DEPOIS DE CADA VOTAÇÃO
+==============================================================================
+  362.850 votos de deputados da base em 2.458 votações (558 dias com votação), 02/2016 a 10/2026.
+  empenho: 30 dias ANTES (compra)             -1,97    (EP 1,34; IC95 -4,59 a 0,66; p = 0,145)
+  empenho: 30 dias DEPOIS (prêmio)             0,83    (EP 1,05; IC95 -1,23 a 2,88; p = 0,431)
+  pagamento: 30 dias ANTES (compra)           -1,07    (EP 0,96; IC95 -2,96 a 0,82; p = 0,270)
+  pagamento: 30 dias DEPOIS (prêmio)          -0,73    (EP 0,96; IC95 -2,61 a 1,15; p = 0,450)
+  andamento (empenho ou pagamento): 30 dias ANTES (compra)    -1,59    (EP 1,10; IC95 -3,74 a 0,56; p = 0,150)
+  andamento (empenho ou pagamento): 30 dias DEPOIS (prêmio)     0,07    (EP 0,94; IC95 -1,77 a 1,91; p = 0,938)
+  -> Cada coeficiente: p.p. de chance de o deputado da base votar com o governo para 1 DP a mais no log do que andou no país na janela, com a outra janela fixa. Efeito fixo de ano (a cota anual muda muito, 2023 dobrou) e de mês do ano (o empenho se concentra em maio-junho e dezembro): sobra o empenho/pagamento a mais ou a menos que o normal para aquela época daquele ano. EP agrupados por deputado e por mês.
+
+  Só votações apertadas (120 votações, 21.784 votos da base):
+  (58 meses com votação apertada: é o número efetivo de agrupamentos)
+  empenho, apertadas: 30 dias ANTES (compra)    -0,35    (EP 1,69; IC95 -3,66 a 2,96; p = 0,837)
+  empenho, apertadas: 30 dias DEPOIS (prêmio)    -4,82*** (EP 0,94; IC95 -6,67 a -2,97; p = 0,000)
+  pagamento, apertadas: 30 dias ANTES (compra)    -0,53    (EP 1,23; IC95 -2,93 a 1,87; p = 0,667)
+  pagamento, apertadas: 30 dias DEPOIS (prêmio)    -3,44*** (EP 1,15; IC95 -5,70 a -1,18; p = 0,004)
+  andamento (empenho ou pagamento), apertadas: 30 dias ANTES (compra)    -0,26    (EP 1,64; IC95 -3,47 a 2,95; p = 0,874)
+  andamento (empenho ou pagamento), apertadas: 30 dias DEPOIS (prêmio)    -5,43*** (EP 1,27; IC95 -7,93 a -2,94; p = 0,000)
+  Tirando um governo de cada vez (andamento, 30 dias DEPOIS):
+     sem Dilma 2                              -5,35*** (EP 1,28; IC95 -7,85 a -2,85; p = 0,000)
+     sem Temer                                -4,60*** (EP 1,65; IC95 -7,83 a -1,38; p = 0,008)
+     sem Bolsonaro                            -4,12*** (EP 1,13; IC95 -6,34 a -1,90; p = 0,001)
+     sem Lula 3                               -7,04*** (EP 2,06; IC95 -11,08 a -2,99; p = 0,002)
+  -> Nas votações apertadas, onde cada voto conta e a negociação deveria aparecer mais, o 'antes' continua nulo (andamento -0,3 p.p.). O 'depois' sai NEGATIVO (-5,4 p.p., p = 0,000): nos dias seguintes a votações apertadas em que a base foi MENOS fiel, o país movimentou MAIS emendas que o normal. Isso é o contrário de prêmio a quem apoiou; combina com o governo reagindo a uma votação difícil, para a próxima (o 'sintoma' do passo 4). Não depende de um governo só: tirando qualquer um, fica entre -4 e -7 p.p. Cuidados: são 120 votações em 58 meses; votações apertadas vêm em sequência, então a janela 'depois' de uma é a 'antes' da seguinte; e este é um de muitos testes.
+
+Tabela: resultados/tab5_empenho_pagamento.md; figura: resultados/fig4_fluxo_mensal.png
